@@ -1148,6 +1148,7 @@ class BiliAudioService extends BaseAudioHandler
     final source = await _videos.fetchPlaybackSource(
       bvid: track.bvid,
       cid: track.cid,
+      includeAccount: SettingsRepository(_prefs).loadBiliPlaybackAccount(),
     );
     final preferred = quality ?? SettingsRepository(_prefs).loadBiliQuality();
     final stream = source.pick(preferred);
@@ -1193,9 +1194,7 @@ class BiliAudioService extends BaseAudioHandler
       File? cached;
       try {
         final uri = Uri.parse(playable.urls[i]);
-        if (i == 0 &&
-            cacheFile != null &&
-            _cache.claimStream(cacheFile)) {
+        if (i == 0 && cacheFile != null && _cache.claimStream(cacheFile)) {
           cached = cacheFile;
         }
         if (cached == null) {
@@ -1331,7 +1330,13 @@ class BiliAudioService extends BaseAudioHandler
     final preferred = NeteaseQuality.fromStorage(
       _prefs.getString(NeteaseQuality.storageKey),
     );
-    var result = await _netease.fetchSongUrl(songId, quality: preferred);
+    final includeAccount = SettingsRepository(_prefs)
+        .loadNeteasePlaybackAccount();
+    var result = await _netease.fetchSongUrl(
+      songId,
+      quality: preferred,
+      includeAccount: includeAccount,
+    );
     final served = result?.level;
     if (result != null &&
         preferred != NeteaseQuality.fallback &&
@@ -1339,6 +1344,7 @@ class BiliAudioService extends BaseAudioHandler
       final fallback = await _netease.fetchSongUrl(
         songId,
         quality: NeteaseQuality.fallback,
+        includeAccount: includeAccount,
       );
       if (fallback != null) result = fallback;
     }
@@ -1839,14 +1845,12 @@ class BiliAudioService extends BaseAudioHandler
   Future<void> _persistPosition([Duration? position]) async {
     final track = currentTrack;
     if (track == null) return;
-    final value = position ?? (_trackLoaded ? _player.position : _latestPosition);
+    final value =
+        position ?? (_trackLoaded ? _player.position : _latestPosition);
     final safe = value < Duration.zero ? Duration.zero : value;
     await _prefs.setString(
       _positionKey,
-      jsonEncode({
-        'trackId': track.id,
-        'positionMs': safe.inMilliseconds,
-      }),
+      jsonEncode({'trackId': track.id, 'positionMs': safe.inMilliseconds}),
     );
   }
 

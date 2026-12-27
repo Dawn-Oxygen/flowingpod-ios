@@ -123,13 +123,116 @@ class BiliQualityController extends Notifier<BiliAudioQuality> {
   }
 }
 
+/// Whether submitted search keywords are stored on the device.
+final NotifierProvider<RecordSearchHistoryController, bool>
+recordSearchHistoryProvider =
+    NotifierProvider<RecordSearchHistoryController, bool>(
+      RecordSearchHistoryController.new,
+    );
+
+class RecordSearchHistoryController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadRecordSearchHistory();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setRecordSearchHistory(value);
+    if (ref.mounted) state = value;
+  }
+}
+
+/// Whether played tracks are stored on the device.
+final NotifierProvider<RecordPlayHistoryController, bool>
+recordPlayHistoryProvider = NotifierProvider<RecordPlayHistoryController, bool>(
+  RecordPlayHistoryController.new,
+);
+
+class RecordPlayHistoryController extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).loadRecordPlayHistory();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setRecordPlayHistory(value);
+    if (ref.mounted) state = value;
+  }
+}
+
+/// Whether Bilibili search requests carry the login session.
+final NotifierProvider<BiliSearchAccountController, bool>
+biliSearchAccountProvider = NotifierProvider<BiliSearchAccountController, bool>(
+  BiliSearchAccountController.new,
+);
+
+class BiliSearchAccountController extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).loadBiliSearchAccount();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setBiliSearchAccount(value);
+    if (ref.mounted) state = value;
+  }
+}
+
+/// Whether Bilibili stream resolution carries the login session.
+final NotifierProvider<BiliPlaybackAccountController, bool>
+biliPlaybackAccountProvider =
+    NotifierProvider<BiliPlaybackAccountController, bool>(
+      BiliPlaybackAccountController.new,
+    );
+
+class BiliPlaybackAccountController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadBiliPlaybackAccount();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setBiliPlaybackAccount(value);
+    if (ref.mounted) state = value;
+  }
+}
+
+/// Whether NetEase search requests carry the login session.
+final NotifierProvider<NeteaseSearchAccountController, bool>
+neteaseSearchAccountProvider =
+    NotifierProvider<NeteaseSearchAccountController, bool>(
+      NeteaseSearchAccountController.new,
+    );
+
+class NeteaseSearchAccountController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadNeteaseSearchAccount();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setNeteaseSearchAccount(value);
+    if (ref.mounted) state = value;
+  }
+}
+
+/// Whether NetEase stream resolution carries the login session.
+final NotifierProvider<NeteasePlaybackAccountController, bool>
+neteasePlaybackAccountProvider =
+    NotifierProvider<NeteasePlaybackAccountController, bool>(
+      NeteasePlaybackAccountController.new,
+    );
+
+class NeteasePlaybackAccountController extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(settingsRepositoryProvider).loadNeteasePlaybackAccount();
+
+  Future<void> setEnabled(bool value) async {
+    await ref.read(settingsRepositoryProvider).setNeteasePlaybackAccount(value);
+    if (ref.mounted) state = value;
+  }
+}
+
 /// Subtitle language the user last picked for Bilibili lyrics; `null` lets the
 /// lyrics view choose the default (Chinese, else the first track).
 final NotifierProvider<BiliSubtitleLanController, String?>
-biliSubtitleLanProvider =
-    NotifierProvider<BiliSubtitleLanController, String?>(
-      BiliSubtitleLanController.new,
-    );
+biliSubtitleLanProvider = NotifierProvider<BiliSubtitleLanController, String?>(
+  BiliSubtitleLanController.new,
+);
 
 class BiliSubtitleLanController extends Notifier<String?> {
   @override

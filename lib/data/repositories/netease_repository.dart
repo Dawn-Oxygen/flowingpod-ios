@@ -50,7 +50,7 @@ class NeteaseRepository {
 
   /// Highest level a song was observed to support, so opening the quality
   /// sheet again does not probe the API from scratch.
-  final Map<int, List<NeteaseQuality>> _qualityCache = {};
+  final Map<String, List<NeteaseQuality>> _qualityCache = {};
 
   /// Lyrics already fetched, so toggling the lyrics view does not refetch.
   final Map<int, SongLyric> _lyricCache = {};
@@ -192,10 +192,12 @@ class NeteaseRepository {
   Future<PagedResult<MediaTrack>> searchSongs({
     required String keyword,
     int page = 1,
+    bool includeAccount = true,
   }) async {
     final response = _client.expectOk(
       await _client.request(
         NeteaseEndpoints.search,
+        includeAccount: includeAccount,
         data: {
           's': keyword,
           'type': 1,
@@ -221,10 +223,14 @@ class NeteaseRepository {
     );
   }
 
-  Future<List<String>> suggest(String keyword) async {
+  Future<List<String>> suggest(
+    String keyword, {
+    bool includeAccount = true,
+  }) async {
     final response = _client.expectOk(
       await _client.request(
         NeteaseEndpoints.searchSuggest,
+        includeAccount: includeAccount,
         data: {'s': keyword},
       ),
       NeteaseEndpoints.searchSuggest,
@@ -262,10 +268,12 @@ class NeteaseRepository {
   Future<NeteaseSongUrl?> fetchSongUrl(
     int songId, {
     NeteaseQuality quality = NeteaseQuality.exhigh,
+    bool includeAccount = true,
   }) async {
     final response = _client.expectOk(
       await _client.request(
         NeteaseEndpoints.songUrlV1,
+        includeAccount: includeAccount,
         data: {
           'ids': jsonEncode(['$songId']),
           'level': quality.apiValue,
@@ -293,20 +301,28 @@ class NeteaseRepository {
   /// The highest level is discovered by requesting the top of the ladder: the
   /// API answers with the best level it can deliver, so a single probe is
   /// usually enough. Lower levels are tried only when the request itself fails.
-  Future<List<NeteaseQuality>> fetchAvailableQualities(int songId) async {
-    final cached = _qualityCache[songId];
+  Future<List<NeteaseQuality>> fetchAvailableQualities(
+    int songId, {
+    bool includeAccount = true,
+  }) async {
+    final cacheKey = '$songId:$includeAccount';
+    final cached = _qualityCache[cacheKey];
     if (cached != null) return cached;
 
     for (final quality in NeteaseQuality.values.reversed) {
       try {
-        final result = await fetchSongUrl(songId, quality: quality);
+        final result = await fetchSongUrl(
+          songId,
+          quality: quality,
+          includeAccount: includeAccount,
+        );
         if (result == null) continue;
         final highest = result.level ?? quality;
         final available = [
           for (final level in NeteaseQuality.values)
             if (level.index <= highest.index) level,
         ];
-        _qualityCache[songId] = available;
+        _qualityCache[cacheKey] = available;
         return available;
       } on BiliApiException {
         // Unsupported levels are skipped in favour of the next one down.

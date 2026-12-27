@@ -28,6 +28,19 @@ class SettingsRepository {
 
   static const String audioCacheLimitKey = 'settings_audio_cache_limit_mb_v1';
 
+  static const String _recordSearchHistoryKey =
+      'settings_privacy_record_search_history_v1';
+  static const String _recordPlayHistoryKey =
+      'settings_privacy_record_play_history_v1';
+  static const String _biliSearchAccountKey =
+      'settings_privacy_bili_search_account_v1';
+  static const String _biliPlaybackAccountKey =
+      'settings_privacy_bili_playback_account_v1';
+  static const String _neteaseSearchAccountKey =
+      'settings_privacy_netease_search_account_v1';
+  static const String _neteasePlaybackAccountKey =
+      'settings_privacy_netease_playback_account_v1';
+
   /// Bounds and default of the playback cache, in megabytes.
   static const int defaultAudioCacheLimitMb = 1024;
   static const int minAudioCacheLimitMb = 128;
@@ -119,6 +132,46 @@ class SettingsRepository {
 
   Future<void> setBiliQuality(BiliAudioQuality quality) =>
       _prefs.setString(BiliAudioQuality.storageKey, quality.name);
+
+  /// Whether search keywords are kept on the device.
+  bool loadRecordSearchHistory() =>
+      _prefs.getBool(_recordSearchHistoryKey) ?? true;
+
+  Future<void> setRecordSearchHistory(bool value) =>
+      _prefs.setBool(_recordSearchHistoryKey, value);
+
+  /// Whether played tracks are kept on the device.
+  bool loadRecordPlayHistory() => _prefs.getBool(_recordPlayHistoryKey) ?? true;
+
+  Future<void> setRecordPlayHistory(bool value) =>
+      _prefs.setBool(_recordPlayHistoryKey, value);
+
+  /// Whether Bilibili search requests carry the login session.
+  bool loadBiliSearchAccount() => _prefs.getBool(_biliSearchAccountKey) ?? true;
+
+  Future<void> setBiliSearchAccount(bool value) =>
+      _prefs.setBool(_biliSearchAccountKey, value);
+
+  /// Whether Bilibili stream resolution requests carry the login session.
+  bool loadBiliPlaybackAccount() =>
+      _prefs.getBool(_biliPlaybackAccountKey) ?? true;
+
+  Future<void> setBiliPlaybackAccount(bool value) =>
+      _prefs.setBool(_biliPlaybackAccountKey, value);
+
+  /// Whether NetEase search requests carry the login session.
+  bool loadNeteaseSearchAccount() =>
+      _prefs.getBool(_neteaseSearchAccountKey) ?? true;
+
+  Future<void> setNeteaseSearchAccount(bool value) =>
+      _prefs.setBool(_neteaseSearchAccountKey, value);
+
+  /// Whether NetEase stream resolution requests carry the login session.
+  bool loadNeteasePlaybackAccount() =>
+      _prefs.getBool(_neteasePlaybackAccountKey) ?? true;
+
+  Future<void> setNeteasePlaybackAccount(bool value) =>
+      _prefs.setBool(_neteasePlaybackAccountKey, value);
 
   /// Subtitle language the user last picked for Bilibili lyrics; `null` keeps
   /// the automatic choice.

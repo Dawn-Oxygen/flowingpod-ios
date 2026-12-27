@@ -43,7 +43,10 @@ class _FakeNetease extends NeteaseRepository {
   _FakeNetease(super.client);
 
   @override
-  Future<List<String>> suggest(String keyword) async => ['来自网易云'];
+  Future<List<String>> suggest(
+    String keyword, {
+    bool includeAccount = true,
+  }) async => ['来自网易云'];
 }
 
 /// Empty queue, so the result tile's current-track lookup stays quiet.

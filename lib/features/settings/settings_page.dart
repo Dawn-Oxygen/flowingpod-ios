@@ -36,6 +36,11 @@ class SettingsPage extends StatelessWidget {
             builder: (_) => const _DownloadSettingsPage(),
           ),
           _CategoryTile(
+            icon: Icons.privacy_tip_outlined,
+            title: '隐私',
+            builder: (_) => const _PrivacySettingsPage(),
+          ),
+          _CategoryTile(
             icon: Icons.info_outline_rounded,
             title: '关于',
             builder: (_) => const AboutPage(),
@@ -62,9 +67,8 @@ class _CategoryTile extends StatelessWidget {
     leading: Icon(icon),
     title: Text(title),
     trailing: const Icon(Icons.chevron_right_rounded),
-    onTap: () => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: builder)),
+    onTap: () =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: builder)),
   );
 }
 
@@ -151,6 +155,104 @@ class _DisplaySettingsPage extends ConsumerWidget {
   }
 }
 
+class _PrivacySettingsPage extends ConsumerWidget {
+  const _PrivacySettingsPage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recordSearchHistory = ref.watch(recordSearchHistoryProvider);
+    final recordPlayHistory = ref.watch(recordPlayHistoryProvider);
+    final biliSearchAccount = ref.watch(biliSearchAccountProvider);
+    final biliPlaybackAccount = ref.watch(biliPlaybackAccountProvider);
+    final neteaseSearchAccount = ref.watch(neteaseSearchAccountProvider);
+    final neteasePlaybackAccount = ref.watch(neteasePlaybackAccountProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('隐私')),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          const _SettingsSectionHeader('本地'),
+          SwitchListTile(
+            secondary: const Icon(Icons.search_rounded),
+            title: const Text('记录搜索历史'),
+            subtitle: const Text('在搜索页保存输入过的关键词'),
+            value: recordSearchHistory,
+            onChanged: (value) => ref
+                .read(recordSearchHistoryProvider.notifier)
+                .setEnabled(value),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.history_rounded),
+            title: const Text('记录播放历史'),
+            subtitle: const Text('在本机保存最近播放的曲目'),
+            value: recordPlayHistory,
+            onChanged: (value) =>
+                ref.read(recordPlayHistoryProvider.notifier).setEnabled(value),
+          ),
+          const _SettingsSectionHeader('哔哩哔哩'),
+          SwitchListTile(
+            secondary: const Icon(Icons.manage_search_rounded),
+            title: const Text('搜索时携带账号信息'),
+            subtitle: const Text('关闭后搜索请求以匿名身份发送'),
+            value: biliSearchAccount,
+            onChanged: (value) =>
+                ref.read(biliSearchAccountProvider.notifier).setEnabled(value),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.play_circle_outline_rounded),
+            title: const Text('播放时携带账号信息'),
+            subtitle: const Text('关闭后解析播放地址以匿名身份发送'),
+            value: biliPlaybackAccount,
+            onChanged: (value) => ref
+                .read(biliPlaybackAccountProvider.notifier)
+                .setEnabled(value),
+          ),
+          const _SettingsSectionHeader('网易云音乐'),
+          SwitchListTile(
+            secondary: const Icon(Icons.manage_search_rounded),
+            title: const Text('搜索时携带账号信息'),
+            subtitle: const Text('关闭后搜索请求以匿名身份发送'),
+            value: neteaseSearchAccount,
+            onChanged: (value) => ref
+                .read(neteaseSearchAccountProvider.notifier)
+                .setEnabled(value),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.play_circle_outline_rounded),
+            title: const Text('播放时携带账号信息'),
+            subtitle: const Text('关闭后解析播放地址以匿名身份发送'),
+            value: neteasePlaybackAccount,
+            onChanged: (value) => ref
+                .read(neteasePlaybackAccountProvider.notifier)
+                .setEnabled(value),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsSectionHeader extends StatelessWidget {
+  const _SettingsSectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(
+        title,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
 class _DownloadSettingsPage extends ConsumerWidget {
   const _DownloadSettingsPage();
 
@@ -208,9 +310,8 @@ Future<void> _pickDownloadDirectory(BuildContext context, WidgetRef ref) async {
   if (selected == null || selected.isEmpty) return;
   await ref.read(downloadDirectoryProvider.notifier).setDirectory(selected);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(const SnackBar(content: Text('下载路径已更新')));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(const SnackBar(content: Text('下载路径已更新')));
 }
 
 String _formatCacheLimit(int megabytes) => megabytes >= 1024
@@ -241,8 +342,8 @@ Future<void> _editCacheLimit(
               max: SettingsRepository.maxAudioCacheLimitMb.toDouble(),
               divisions:
                   (SettingsRepository.maxAudioCacheLimitMb -
-                          SettingsRepository.minAudioCacheLimitMb) ~/
-                      128,
+                      SettingsRepository.minAudioCacheLimitMb) ~/
+                  128,
               label: _formatCacheLimit(value),
               onChanged: (next) => setState(() => value = next.round()),
             ),
@@ -286,7 +387,6 @@ Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
   if (confirmed != true) return;
   await ref.read(audioCacheStatusProvider.notifier).clear();
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(const SnackBar(content: Text('缓存已清除')));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(const SnackBar(content: Text('缓存已清除')));
 }

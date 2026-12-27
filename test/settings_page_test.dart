@@ -332,10 +332,60 @@ void main() {
     expect(find.text('播放'), findsOneWidget);
     expect(find.text('显示'), findsOneWidget);
     expect(find.text('下载与缓存'), findsOneWidget);
+    expect(find.text('隐私'), findsOneWidget);
 
     await _openCategory(tester, '关于');
 
     expect(find.byType(AboutPage), findsOneWidget);
+  });
+
+  testWidgets('隐私 switches default to on and are persisted', (tester) async {
+    final prefs = await _freshPrefs();
+    await tester.pumpWidget(_wrap(prefs, const SettingsPage()));
+    await tester.pumpAndSettle();
+    await _openCategory(tester, '隐私');
+
+    expect(find.text('本地'), findsOneWidget);
+    expect(find.text('哔哩哔哩'), findsOneWidget);
+    expect(find.text('网易云音乐'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNWidgets(6));
+
+    final searchHistoryTile = find.widgetWithText(SwitchListTile, '记录搜索历史');
+    expect(tester.widget<SwitchListTile>(searchHistoryTile).value, isTrue);
+    await tester.tap(searchHistoryTile);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(searchHistoryTile).value, isFalse);
+    expect(SettingsRepository(prefs).loadRecordSearchHistory(), isFalse);
+
+    final neteaseSearchAccountTile = find
+        .widgetWithText(SwitchListTile, '搜索时携带账号信息')
+        .last;
+    await tester.ensureVisible(neteaseSearchAccountTile);
+    await tester.pumpAndSettle();
+    await tester.tap(neteaseSearchAccountTile);
+    await tester.pumpAndSettle();
+    expect(SettingsRepository(prefs).loadNeteaseSearchAccount(), isFalse);
+
+    // A fresh provider container reads the stored values back.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_wrap(prefs, const SettingsPage()));
+    await tester.pumpAndSettle();
+    await _openCategory(tester, '隐私');
+
+    expect(
+      tester
+          .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, '记录搜索历史'))
+          .value,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, '搜索时携带账号信息').last,
+          )
+          .value,
+      isFalse,
+    );
   });
 
   testWidgets('关于 lists the version, the developer and the repository', (
@@ -349,7 +399,10 @@ void main() {
     expect(find.text('开发者'), findsOneWidget);
     expect(find.text(AboutPage.developerName), findsOneWidget);
     expect(find.text('开源仓库'), findsOneWidget);
-    expect(find.text('https://github.com/Thirhythm/flowingpod'), findsOneWidget);
+    expect(
+      find.text('https://github.com/Thirhythm/flowingpod'),
+      findsOneWidget,
+    );
     // Both the developer and the repository open a browser.
     expect(find.byIcon(Icons.open_in_new_rounded), findsNWidgets(2));
   });

@@ -55,10 +55,27 @@ class NeteaseCookieStore {
   /// `MUSIC_U` is only present once a user has logged in.
   bool get hasSession => (_cookies['MUSIC_U'] ?? '').isNotEmpty;
 
+  /// Cookies that identify the signed-in account rather than the device.
+  static const Set<String> _accountCookies = {
+    'MUSIC_U',
+    'MUSIC_A',
+    'MUSIC_U_INST',
+    'MUSIC_R_T',
+    'MUSIC_SNS',
+    '__csrf',
+  };
+
   /// Value for the API's `Cookie` header, scoped to NetEase hosts only.
-  String headerFor(Uri uri) {
+  ///
+  /// With [includeAccount] `false` the login cookies are dropped while the
+  /// anonymous device cookies stay, so the request still looks like a normal
+  /// signed-out browser.
+  String headerFor(Uri uri, {bool includeAccount = true}) {
     if (!_isNeteaseHost(uri.host)) return '';
-    return _cookies.entries.map((entry) => '${entry.key}=${entry.value}').join('; ');
+    return _cookies.entries
+        .where((e) => includeAccount || !_accountCookies.contains(e.key))
+        .map((entry) => '${entry.key}=${entry.value}')
+        .join('; ');
   }
 
   static bool _isNeteaseHost(String host) =>
@@ -156,6 +173,5 @@ class NeteaseCookieStore {
       String.fromCharCode(0x61 + _random.nextInt(26)),
   ].join();
 
-  Future<void> _persist() =>
-      _vault.write(storageKey, jsonEncode(_cookies));
+  Future<void> _persist() => _vault.write(storageKey, jsonEncode(_cookies));
 }

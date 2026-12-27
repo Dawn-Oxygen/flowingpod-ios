@@ -29,6 +29,7 @@ class _RecordingClient extends NeteaseClient {
     String path, {
     Map<String, Object?> data = const {},
     bool requireLogin = false,
+    bool includeAccount = true,
   }) async {
     paths.add(path);
     this.requireLogin = requireLogin;

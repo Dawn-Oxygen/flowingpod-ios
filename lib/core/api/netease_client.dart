@@ -42,6 +42,7 @@ class NeteaseClient {
     String path, {
     Map<String, Object?> data = const {},
     bool requireLogin = false,
+    bool includeAccount = true,
   }) async {
     if (requireLogin && !isLoggedIn) {
       throw BiliApiException(code: -101, message: '网易云账号未登录', path: path);
@@ -51,11 +52,11 @@ class NeteaseClient {
       ...data,
       // The web player always sends the CSRF token (empty before login) and
       // opts out of encrypted responses.
-      'csrf_token': cookies['__csrf'] ?? '',
+      'csrf_token': includeAccount ? cookies['__csrf'] ?? '' : '',
       'e_r': false,
     });
     final uri = Uri.parse('${NeteaseEndpoints.host}/weapi$path');
-    final cookie = cookies.headerFor(uri);
+    final cookie = cookies.headerFor(uri, includeAccount: includeAccount);
     try {
       final response = await _dio.postUri<dynamic>(
         uri,

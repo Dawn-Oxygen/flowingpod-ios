@@ -4,6 +4,7 @@ import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/search_controller.dart';
 import 'package:flowingpod/state/search_history_controller.dart';
+import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:flutter/foundation.dart';
@@ -65,11 +66,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
     }
   }
 
-  bool _showTabs(
-    SearchState bili,
-    SearchState netease,
-    String term,
-  ) {
+  bool _showTabs(SearchState bili, SearchState netease, String term) {
     final active = _source == TrackSource.bilibili ? bili : netease;
     final showSuggestions = term.isNotEmpty && term != active.keyword;
     return !showSuggestions &&
@@ -100,7 +97,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
       );
     }
     FocusScope.of(context).unfocus();
-    ref.read(searchHistoryProvider.notifier).record(trimmed);
+    if (ref.read(recordSearchHistoryProvider)) {
+      ref.read(searchHistoryProvider.notifier).record(trimmed);
+    }
     ref.read(searchControllerProvider(_source).notifier).search(trimmed);
   }
 
@@ -173,7 +172,11 @@ class _SearchPageState extends ConsumerState<SearchPage>
         physics: showTabs ? null : const NeverScrollableScrollPhysics(),
         children: [
           for (final source in TrackSource.values)
-            _SearchTab(source: source, query: _queryController, onSearch: _searchWith),
+            _SearchTab(
+              source: source,
+              query: _queryController,
+              onSearch: _searchWith,
+            ),
         ],
       ),
     );
@@ -341,9 +344,8 @@ class _SearchHistory extends ConsumerWidget {
                 trailing: IconButton(
                   tooltip: '删除',
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  onPressed: () => ref
-                      .read(searchHistoryProvider.notifier)
-                      .remove(keyword),
+                  onPressed: () =>
+                      ref.read(searchHistoryProvider.notifier).remove(keyword),
                 ),
                 onTap: () => onSelected(keyword),
               );

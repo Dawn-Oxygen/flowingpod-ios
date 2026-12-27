@@ -51,10 +51,28 @@ class CookieStore {
   /// CSRF token required by `POST` endpoints.
   String? get csrfToken => _cookies['bili_jct'];
 
+  /// Cookies that identify the signed-in account rather than the device.
+  static const Set<String> _accountCookies = {
+    'SESSDATA',
+    'bili_jct',
+    'DedeUserID',
+    'DedeUserID__ckMd5',
+    'sid',
+    'bili_ticket',
+    'bili_ticket_expires',
+  };
+
   /// Value for the `Cookie` request header, scoped to Bilibili hosts only.
-  String headerFor(Uri uri) {
+  ///
+  /// With [includeAccount] `false` the login cookies are dropped while the
+  /// anonymous device cookies stay, so the request still looks like a normal
+  /// signed-out browser.
+  String headerFor(Uri uri, {bool includeAccount = true}) {
     if (!_isBilibiliHost(uri.host)) return '';
-    return _cookies.entries.map((e) => '${e.key}=${e.value}').join('; ');
+    return _cookies.entries
+        .where((e) => includeAccount || !_accountCookies.contains(e.key))
+        .map((e) => '${e.key}=${e.value}')
+        .join('; ');
   }
 
   static bool _isBilibiliHost(String host) =>
@@ -93,6 +111,5 @@ class CookieStore {
     await _vault.delete(_storageKey);
   }
 
-  Future<void> _persist() =>
-      _vault.write(_storageKey, jsonEncode(_cookies));
+  Future<void> _persist() => _vault.write(_storageKey, jsonEncode(_cookies));
 }

@@ -2,6 +2,7 @@ import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/state/providers.dart';
+import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SearchState {
@@ -48,7 +49,9 @@ final searchSuggestionsProvider = FutureProvider.family<List<String>, String>((
   await Future<void>.delayed(const Duration(milliseconds: 300));
   if (!ref.mounted) return const [];
 
-  return ref.read(neteaseRepositoryProvider).suggest(trimmed);
+  return ref
+      .read(neteaseRepositoryProvider)
+      .suggest(trimmed, includeAccount: ref.read(neteaseSearchAccountProvider));
 }, isAutoDispose: true);
 
 /// Keyword search with pagination, kept separate per source so the two tabs
@@ -75,11 +78,17 @@ class SearchController extends Notifier<SearchState> {
         TrackSource.bilibili =>
           await ref
               .read(searchRepositoryProvider)
-              .searchVideos(keyword: trimmed),
+              .searchVideos(
+                keyword: trimmed,
+                includeAccount: ref.read(biliSearchAccountProvider),
+              ),
         TrackSource.netease =>
           await ref
               .read(neteaseRepositoryProvider)
-              .searchSongs(keyword: trimmed),
+              .searchSongs(
+                keyword: trimmed,
+                includeAccount: ref.read(neteaseSearchAccountProvider),
+              ),
       };
       if (!ref.mounted) return;
       state = SearchState(
@@ -115,11 +124,19 @@ class SearchController extends Notifier<SearchState> {
         TrackSource.bilibili =>
           await ref
               .read(searchRepositoryProvider)
-              .searchVideos(keyword: state.keyword, page: state.page + 1),
+              .searchVideos(
+                keyword: state.keyword,
+                page: state.page + 1,
+                includeAccount: ref.read(biliSearchAccountProvider),
+              ),
         TrackSource.netease =>
           await ref
               .read(neteaseRepositoryProvider)
-              .searchSongs(keyword: state.keyword, page: state.page + 1),
+              .searchSongs(
+                keyword: state.keyword,
+                page: state.page + 1,
+                includeAccount: ref.read(neteaseSearchAccountProvider),
+              ),
       };
       if (!ref.mounted) return;
       state = SearchState(

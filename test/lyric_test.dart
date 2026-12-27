@@ -83,6 +83,7 @@ class _RecordingClient extends NeteaseClient {
     String path, {
     Map<String, Object?> data = const {},
     bool requireLogin = false,
+    bool includeAccount = true,
   }) async {
     paths.add(path);
     payloads.add(data);
@@ -267,7 +268,10 @@ void main() {
         const Duration(seconds: 12, milliseconds: 345),
       );
       expect(lyric.lines[0].text, '第一行');
-      expect(lyric.lines[1].time, const Duration(seconds: 25, milliseconds: 500));
+      expect(
+        lyric.lines[1].time,
+        const Duration(seconds: 25, milliseconds: 500),
+      );
       expect(lyric.lines[1].text, '第二行');
     });
 
@@ -317,10 +321,8 @@ void main() {
             'code': -101,
             'data': {
               'wbi_img': {
-                'img_url':
-                    'https://i0.hdslb.com/bfs/wbi/abcdef0123456789abcdef0123456789.png',
-                'sub_url':
-                    'https://i0.hdslb.com/bfs/wbi/fedcba9876543210fedcba9876543210.png',
+                'img_url': 'https://i0.hdslb.com/bfs/wbi/abcdef0123456789abcdef0123456789.png',
+                'sub_url': 'https://i0.hdslb.com/bfs/wbi/fedcba9876543210fedcba9876543210.png',
               },
             },
           });
@@ -334,8 +336,7 @@ void main() {
                   {
                     'lan': 'zh-Hans',
                     'lan_doc': '中文（简体）',
-                    'subtitle_url':
-                        '//aisubtitle.hdslb.com/bfs/subtitle/zh.json?auth_key=1',
+                    'subtitle_url': '//aisubtitle.hdslb.com/bfs/subtitle/zh.json?auth_key=1',
                   },
                   {
                     'lan': 'zh-Hans',
@@ -376,10 +377,7 @@ void main() {
     test('lists usable subtitle tracks without duplicates', () async {
       await setUpClient();
 
-      final tracks = await repository.fetchSubtitleTracks(
-        bvid: 'BV1',
-        cid: 2,
-      );
+      final tracks = await repository.fetchSubtitleTracks(bvid: 'BV1', cid: 2);
 
       expect(tracks.map((track) => track.lan), ['zh-Hans', 'en-US']);
       expect(tracks.first.url, startsWith('https://aisubtitle.hdslb.com/'));
@@ -392,10 +390,7 @@ void main() {
 
     test('loads a subtitle document as timed lyrics and caches it', () async {
       await setUpClient();
-      final tracks = await repository.fetchSubtitleTracks(
-        bvid: 'BV1',
-        cid: 2,
-      );
+      final tracks = await repository.fetchSubtitleTracks(bvid: 'BV1', cid: 2);
 
       final first = await repository.fetchSubtitleDocument(
         cid: 2,
@@ -543,31 +538,32 @@ void main() {
       expect(find.byType(CoverImage), findsOneWidget);
     });
 
-    testWidgets('tapping blank space beside a lyric line brings the cover back', (
-      tester,
-    ) async {
-      await setUpRepository();
-      final player = _FakePlayer(_neteaseTrack);
-      await _pumpPlayer(tester, player: player, repository: repository);
-      await tester.tap(find.byType(CoverImage));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'tapping blank space beside a lyric line brings the cover back',
+      (tester) async {
+        await setUpRepository();
+        final player = _FakePlayer(_neteaseTrack);
+        await _pumpPlayer(tester, player: player, repository: repository);
+        await tester.tap(find.byType(CoverImage));
+        await tester.pumpAndSettle();
 
-      final line = find.text('第一行歌词');
-      final lineRect = tester.getRect(line);
-      final lyricRect = tester.getRect(find.byType(LyricView));
-      final tapPoint = Offset(
-        (lineRect.right + lyricRect.right) / 2,
-        lineRect.center.dy,
-      );
-      expect(tapPoint.dx, greaterThan(lineRect.right));
+        final line = find.text('第一行歌词');
+        final lineRect = tester.getRect(line);
+        final lyricRect = tester.getRect(find.byType(LyricView));
+        final tapPoint = Offset(
+          (lineRect.right + lyricRect.right) / 2,
+          lineRect.center.dy,
+        );
+        expect(tapPoint.dx, greaterThan(lineRect.right));
 
-      await tester.tapAt(tapPoint);
-      await tester.pumpAndSettle();
+        await tester.tapAt(tapPoint);
+        await tester.pumpAndSettle();
 
-      expect(player.seeks, isEmpty);
-      expect(find.byType(LyricView), findsNothing);
-      expect(find.byType(CoverImage), findsOneWidget);
-    });
+        expect(player.seeks, isEmpty);
+        expect(find.byType(LyricView), findsNothing);
+        expect(find.byType(CoverImage), findsOneWidget);
+      },
+    );
 
     testWidgets('tapping a Bilibili cover opens the subtitle as lyrics', (
       tester,
@@ -813,7 +809,10 @@ void main() {
       for (var i = 0; i < 40; i++) {
         lrc.writeln('[00:${i.toString().padLeft(2, '0')}.00]第${i + 1}行');
       }
-      repository = _FakeRepository(client, SongLyric.parse(lrc: lrc.toString()));
+      repository = _FakeRepository(
+        client,
+        SongLyric.parse(lrc: lrc.toString()),
+      );
       positions = StreamController<Duration>.broadcast();
       addTearDown(positions.close);
     }

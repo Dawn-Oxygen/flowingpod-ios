@@ -43,6 +43,7 @@ class VideoRepository {
   Future<PlaybackSource> fetchPlaybackSource({
     required String bvid,
     required int cid,
+    bool includeAccount = true,
   }) async {
     if (bvid.isEmpty || cid <= 0) {
       throw const BiliApiException(code: -400, message: '无效的视频标识');
@@ -50,6 +51,7 @@ class VideoRepository {
     final response = await _client.getJson(
       BiliEndpoints.videoPlayUrl,
       signed: true,
+      includeAccount: includeAccount,
       query: {
         'bvid': bvid,
         'cid': cid,

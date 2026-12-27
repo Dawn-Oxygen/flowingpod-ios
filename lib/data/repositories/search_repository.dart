@@ -16,10 +16,12 @@ class SearchRepository {
   Future<PagedResult<MediaTrack>> searchVideos({
     required String keyword,
     int page = 1,
+    bool includeAccount = true,
   }) async {
     final response = await _client.getJson(
       BiliEndpoints.searchType,
       signed: true,
+      includeAccount: includeAccount,
       query: {
         'search_type': 'video',
         'keyword': keyword,

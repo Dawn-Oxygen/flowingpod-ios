@@ -1,6 +1,7 @@
 import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/data/repositories/local_search_history_repository.dart';
+import 'package:flowingpod/data/repositories/settings_repository.dart';
 import 'package:flowingpod/features/search/search_page.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -91,9 +92,9 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         playerStateProvider.overrideWith(_IdlePlayer.new),
         for (final source in TrackSource.values)
-          search_state.searchControllerProvider(source).overrideWith(
-            () => _RecordingSearch(source, searched),
-          ),
+          search_state
+              .searchControllerProvider(source)
+              .overrideWith(() => _RecordingSearch(source, searched)),
       ],
       child: const MaterialApp(home: SearchPage()),
     );
@@ -117,6 +118,22 @@ void main() {
 
       expect(find.text('搜索历史'), findsOneWidget);
       expect(find.text('周杰伦'), findsOneWidget);
+    });
+
+    testWidgets('does not record searches when history is disabled', (
+      tester,
+    ) async {
+      await SettingsRepository(prefs).setRecordSearchHistory(false);
+      final searched = <String>[];
+      await tester.pumpWidget(wrap(searched));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), '周杰伦');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(searched, ['周杰伦']);
+      expect(LocalSearchHistoryRepository(prefs).load(), isEmpty);
     });
 
     testWidgets('tapping a history entry searches it again', (tester) async {
@@ -147,7 +164,10 @@ void main() {
 
       await tester.tap(
         find.descendant(
-          of: find.ancestor(of: find.text('删除'), matching: find.byType(ListTile)),
+          of: find.ancestor(
+            of: find.text('删除'),
+            matching: find.byType(ListTile),
+          ),
           matching: find.byTooltip('删除'),
         ),
       );

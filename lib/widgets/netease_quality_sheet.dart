@@ -54,7 +54,11 @@ class NeteaseQualitySheet extends ConsumerStatefulWidget {
 class _NeteaseQualitySheetState extends ConsumerState<NeteaseQualitySheet> {
   late final Future<List<NeteaseQuality>> _qualities = ref
       .read(neteaseRepositoryProvider)
-      .fetchAvailableQualities(widget.track.songId);
+      .fetchAvailableQualities(
+        widget.track.songId,
+        includeAccount:
+            widget.forDownload || ref.read(neteasePlaybackAccountProvider),
+      );
 
   /// Quality that will actually be served, mirroring the player's fallback.
   NeteaseQuality _effective(List<NeteaseQuality> available) {
@@ -115,9 +119,7 @@ class _NeteaseQualitySheetState extends ConsumerState<NeteaseQualitySheet> {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                   child: Text(
-                    error is BiliApiException
-                        ? error.message
-                        : '无法获取该歌曲的可用音质',
+                    error is BiliApiException ? error.message : '无法获取该歌曲的可用音质',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

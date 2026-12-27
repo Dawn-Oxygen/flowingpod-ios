@@ -41,6 +41,9 @@ class BiliClient {
 
   static const Duration _bootstrapTimeout = Duration(seconds: 8);
 
+  /// Per-request flag controlling whether login cookies are attached.
+  static const String _includeAccountExtra = 'includeAccount';
+
   /// Builds a client and starts the anonymous device identity in the
   /// background; app startup never blocks on the network.
   static Future<BiliClient> create() async {
@@ -62,7 +65,10 @@ class BiliClient {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           options.headers.addAll(client._requestHeaders());
-          final cookie = client.cookies.headerFor(options.uri);
+          final cookie = client.cookies.headerFor(
+            options.uri,
+            includeAccount: options.extra[_includeAccountExtra] != false,
+          );
           if (cookie.isNotEmpty) options.headers['Cookie'] = cookie;
           handler.next(options);
         },
@@ -127,20 +133,31 @@ class BiliClient {
     bool signed = false,
     String baseUrl = BiliEndpoints.apiBase,
     bool requireLogin = false,
+    bool includeAccount = true,
   }) async {
     _assertLogin(requireLogin, path);
     await _bootstrap;
     final params = _stringify(query);
 
     if (!signed) {
-      return _send(baseUrl, path, params);
+      return _send(baseUrl, path, params, includeAccount: includeAccount);
     }
 
-    var signer = await _ensureWbiSigner();
-    var result = await _send(baseUrl, path, signer.sign(params));
+    var signer = await _ensureWbiSigner(includeAccount: includeAccount);
+    var result = await _send(
+      baseUrl,
+      path,
+      signer.sign(params),
+      includeAccount: includeAccount,
+    );
     if (_isVoucher(result)) {
-      signer = await _refreshWbiSigner();
-      result = await _send(baseUrl, path, signer.sign(params));
+      signer = await _refreshWbiSigner(includeAccount: includeAccount);
+      result = await _send(
+        baseUrl,
+        path,
+        signer.sign(params),
+        includeAccount: includeAccount,
+      );
     }
     return result;
   }
@@ -190,9 +207,15 @@ class BiliClient {
   Future<Map<String, dynamic>> _send(
     String baseUrl,
     String path,
-    Map<String, String> params,
-  ) async {
-    final response = await _sendRaw(baseUrl, path, params);
+    Map<String, String> params, {
+    bool includeAccount = true,
+  }) async {
+    final response = await _sendRaw(
+      baseUrl,
+      path,
+      params,
+      includeAccount: includeAccount,
+    );
     _assertOk(response, path);
     return response;
   }
@@ -202,11 +225,15 @@ class BiliClient {
   Future<Map<String, dynamic>> _sendRaw(
     String baseUrl,
     String path,
-    Map<String, String> params,
-  ) async {
+    Map<String, String> params, {
+    bool includeAccount = true,
+  }) async {
     final uri = _buildUri(baseUrl, path, params);
     try {
-      final response = await _dio.getUri<dynamic>(uri);
+      final response = await _dio.getUri<dynamic>(
+        uri,
+        options: Options(extra: {_includeAccountExtra: includeAccount}),
+      );
       return _decodeBody(response, path);
     } on DioException catch (error) {
       throw _transportError(error, path);
@@ -263,7 +290,10 @@ class BiliClient {
 
   Uri _buildUri(String baseUrl, String path, Map<String, String> params) {
     final query = params.entries
-        .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .map(
+          (e) =>
+              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+        )
         .join('&');
     return Uri.parse(query.isEmpty ? '$baseUrl$path' : '$baseUrl$path?$query');
   }
@@ -286,7 +316,7 @@ class BiliClient {
     return BiliApiException(code: -1, message: message, path: path);
   }
 
-  Future<WbiSigner> _ensureWbiSigner() async {
+  Future<WbiSigner> _ensureWbiSigner({bool includeAccount = true}) async {
     final cached = _wbiSigner;
     final fetchedAt = _wbiSignerFetchedAt;
     if (cached != null &&
@@ -294,16 +324,17 @@ class BiliClient {
         DateTime.now().difference(fetchedAt) < _wbiKeyTtl) {
       return cached;
     }
-    return _refreshWbiSigner();
+    return _refreshWbiSigner(includeAccount: includeAccount);
   }
 
-  Future<WbiSigner> _refreshWbiSigner() async {
+  Future<WbiSigner> _refreshWbiSigner({bool includeAccount = true}) async {
     // `nav` answers with `code: -101` for anonymous visitors but still returns
     // the WBI keys in `data.wbi_img`, so the business code is ignored here.
     final response = await _sendRaw(
       BiliEndpoints.apiBase,
       BiliEndpoints.nav,
       const {},
+      includeAccount: includeAccount,
     );
     final data = response['data'];
     if (data is Map) {
@@ -337,6 +368,8 @@ class BiliClient {
   Future<Map<String, dynamic>> fetchNav() async {
     final response = await getJson(BiliEndpoints.nav);
     final data = response['data'];
-    return data is Map ? data.map((k, v) => MapEntry('$k', v)) : <String, dynamic>{};
+    return data is Map
+        ? data.map((k, v) => MapEntry('$k', v))
+        : <String, dynamic>{};
   }
 }

@@ -6,6 +6,7 @@ import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/state/local_history_controller.dart';
 import 'package:flowingpod/state/providers.dart';
+import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Mirror of the audio service state, consumed by the UI.
@@ -56,6 +57,7 @@ class PlayerController extends Notifier<PlayerState> {
   /// The Bilibili account is deliberately left out of this: play records are
   /// kept on the device only and never reported upstream.
   Future<void> _recordHistory(MediaTrack track) async {
+    if (!ref.read(recordPlayHistoryProvider)) return;
     await ref.read(localHistoryProvider.notifier).record(track);
   }
 
