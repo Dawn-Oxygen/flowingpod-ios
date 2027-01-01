@@ -603,8 +603,7 @@ class NeteaseRepository {
         : JsonUtils.list(JsonUtils.map(response['result'])['hots']);
     final items = <NeteaseHotSearchItem>[];
     for (final item in raw) {
-      if (item is! Map) continue;
-      final entry = NeteaseHotSearchItem.fromJson(item.cast<String, dynamic>());
+      final entry = NeteaseHotSearchItem.fromJson(item);
       if (entry.keyword.isNotEmpty) items.add(entry);
     }
     return items;
