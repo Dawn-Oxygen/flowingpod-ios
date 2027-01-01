@@ -6,6 +6,7 @@ import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/discovery/similar_songs_page.dart';
+import 'package:flowingpod/state/heart_mode_controller.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -30,6 +31,7 @@ enum TrackAction {
   dislikeTrack,
   addToPlaylist,
   share,
+  heartMode,
 }
 
 /// Shows the long-press menu for [track] and runs the chosen action.
@@ -133,6 +135,19 @@ Future<void> showTrackActions(
       }
     case TrackAction.share:
       await _shareTrack(context, track);
+    case TrackAction.heartMode:
+      try {
+        final count = await ref
+            .read(heartModeProvider.notifier)
+            .enable(seed: track);
+        if (context.mounted) {
+          _toast(context, '已开启心动模式（共 $count 首，含相似推荐）');
+        }
+      } on ApiException catch (error) {
+        if (context.mounted) _toast(context, error.message);
+      } catch (_) {
+        if (context.mounted) _toast(context, '心动模式开启失败，请稍后重试');
+      }
   }
 }
 
@@ -302,6 +317,11 @@ class _TrackActionSheet extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop(TrackAction.addToPlaylist),
             ),
           if (track.songId > 0) ...[
+            ListTile(
+              leading: const Icon(Icons.bolt_rounded),
+              title: const Text('心动模式'),
+              onTap: () => Navigator.of(context).pop(TrackAction.heartMode),
+            ),
             ListTile(
               leading: const Icon(Icons.share_outlined),
               title: const Text('分享歌曲'),

@@ -114,6 +114,8 @@ class _FakeCommentRepository extends NeteaseRepository {
     required int resourceId,
     int page = 1,
     int pageSize = 20,
+    int? sortType,
+    String? cursor,
   }) async => const [
     NeteaseComment(commentId: 501, content: '前排留名', nickname: '网友甲'),
   ];

@@ -20,6 +20,8 @@ import 'package:flowingpod/widgets/netease_quality_sheet.dart';
 import 'package:flowingpod/widgets/play_mode_button.dart';
 import 'package:flowingpod/widgets/playlist_sheet.dart';
 import 'package:flowingpod/widgets/storage_permission_dialog.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -280,9 +282,21 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
               IconButton(
                 tooltip: '均衡器',
                 icon: const Icon(Icons.equalizer_rounded),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const EffectsPage()),
-                ),
+                onPressed: () {
+                  if (defaultTargetPlatform == TargetPlatform.iOS) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('均衡器与音效增强仅在 Android 平台可用'),
+                      ),
+                    );
+                    return;
+                  }
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const EffectsPage(),
+                    ),
+                  );
+                },
               ),
               IconButton(
                 tooltip: '下载',

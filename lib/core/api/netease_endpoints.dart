@@ -4,6 +4,9 @@ abstract final class NeteaseEndpoints {
   /// Host serving the `weapi` routes.
   static const String host = 'https://music.163.com';
 
+  /// Host serving the `eapi` routes (`requestEapi` takes `/api/...` paths).
+  static const String eapiHost = 'https://interface.music.163.com';
+
   // --- Account / authentication -------------------------------------------
   static const String account = '/nuser/account/get';
   static const String logout = '/logout';
@@ -82,4 +85,31 @@ abstract final class NeteaseEndpoints {
   static const String playlistDelete = '/playlist/remove';
   static const String playlistTracks = '/playlist/manipulate/tracks';
   static const String playlistDetail = '/v6/playlist/detail';
+
+  // --- Private messages (私信) ---------------------------------------------
+  static const String msgPrivateUsers = '/msg/private/users';
+  static const String msgPrivateHistory = '/msg/private/history';
+  static const String msgPrivateSendApi = '/api/msg/private/send';
+
+  // --- Social graph & user profiles ----------------------------------------
+  static String userFollows(int userId) => '/user/getfollows/$userId';
+  static String userFollowedsApi(int userId) =>
+      '/api/user/getfolloweds/$userId';
+  static String userFollow(int userId) => '/user/follow/$userId';
+  static String userUnfollow(int userId) => '/user/delfollow/$userId';
+
+  // --- Album collections ----------------------------------------------------
+  static const String albumSub = '/album/sub';
+  static const String albumUnsub = '/album/unsub';
+  static const String albumSublist = '/album/sublist';
+
+  // --- Heart mode & similar artists -----------------------------------------
+  static const String playmodeIntelligenceApi =
+      '/api/playmode/intelligence/list';
+  static const String simiArtist = '/discovery/simiArtist';
+
+  // --- Comment management & floor -------------------------------------------
+  static const String commentDelete = '/resource/comments/delete';
+  static const String commentFloor = '/resource/comment/floor/get';
+  static const String commentNewApi = '/api/v2/resource/comments';
 }

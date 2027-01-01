@@ -96,43 +96,82 @@ class NeteaseComment {
   const NeteaseComment({
     required this.commentId,
     required this.content,
+    this.userId = 0,
     this.createdAt = 0,
     this.likedCount = 0,
     this.liked = false,
     this.nickname = '',
     this.avatarUrl = '',
+    this.images = const [],
+    this.replyCount = 0,
   });
 
   final int commentId;
   final String content;
+  final int userId;
   final int createdAt;
   final int likedCount;
   final bool liked;
   final String nickname;
   final String avatarUrl;
+  final List<String> images;
+  final int replyCount;
 
   factory NeteaseComment.fromJson(Map<String, dynamic> json) {
     final user = JsonUtils.map(json['user']);
+    final pics = <String>[];
+    for (final pic in JsonUtils.list(json['pics'])) {
+      final url = JsonUtils.string(
+        JsonUtils.map(pic)['originUrl'] ?? JsonUtils.map(pic)['url'],
+      );
+      if (url.isNotEmpty) pics.add(url);
+    }
+    final singlePic = JsonUtils.string(json['imageUrl']);
+    if (pics.isEmpty && singlePic.isNotEmpty) pics.add(singlePic);
     return NeteaseComment(
       commentId: JsonUtils.integer(json['commentId']),
       content: JsonUtils.string(json['content']),
+      userId: JsonUtils.integer(user['userId'] ?? json['userId']),
       createdAt: JsonUtils.integer(json['time']),
       likedCount: JsonUtils.integer(json['likedCount']),
       liked: JsonUtils.boolean(json['liked']),
       nickname: JsonUtils.string(user['nickname'], fallback: '匿名用户'),
       avatarUrl: JsonUtils.string(user['avatarUrl']),
+      images: pics,
+      replyCount: JsonUtils.integer(json['replyCount']),
     );
   }
 
-  NeteaseComment copyWith({int? likedCount, bool? liked}) => NeteaseComment(
+  NeteaseComment copyWith({
+    int? likedCount,
+    bool? liked,
+    List<String>? images,
+    int? replyCount,
+  }) => NeteaseComment(
     commentId: commentId,
     content: content,
+    userId: userId,
     createdAt: createdAt,
     likedCount: likedCount ?? this.likedCount,
     liked: liked ?? this.liked,
     nickname: nickname,
     avatarUrl: avatarUrl,
+    images: images ?? this.images,
+    replyCount: replyCount ?? this.replyCount,
   );
+}
+
+/// One page of replies inside a comment floor.
+class NeteaseCommentFloor {
+  const NeteaseCommentFloor({
+    required this.comments,
+    required this.hasMore,
+    required this.cursor,
+  });
+
+  final List<NeteaseComment> comments;
+  final bool hasMore;
+  final int cursor;
 }
 
 /// One entry of the NetEase hot-search ranking.
@@ -167,6 +206,7 @@ class NeteaseUserDetail {
     this.follows = 0,
     this.followeds = 0,
     this.eventCount = 0,
+    this.followed = false,
   });
 
   final int userId;
@@ -180,6 +220,7 @@ class NeteaseUserDetail {
   /// Number of followers (`followeds` in the API).
   final int followeds;
   final int eventCount;
+  final bool followed;
 
   factory NeteaseUserDetail.fromJson(Map<String, dynamic> json) {
     final profile = JsonUtils.map(json['profile']);
@@ -192,6 +233,7 @@ class NeteaseUserDetail {
       follows: JsonUtils.integer(json['follows']),
       followeds: JsonUtils.integer(json['followeds']),
       eventCount: JsonUtils.integer(json['eventCount']),
+      followed: JsonUtils.boolean(json['followed'] ?? profile['followed']),
     );
   }
 }

@@ -6,6 +6,8 @@ import 'package:flowingpod/data/services/storage_bridge.dart';
 import 'package:flowingpod/features/settings/about_page.dart';
 import 'package:flowingpod/state/cache_controller.dart';
 import 'package:flowingpod/state/settings_controller.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -95,7 +97,11 @@ class _PlaybackSettingsPage extends ConsumerWidget {
           SwitchListTile(
             secondary: const Icon(Icons.graphic_eq_rounded),
             title: const Text('音量均衡'),
-            subtitle: const Text('播放不同内容时保持响度一致'),
+            subtitle: Text(
+              defaultTargetPlatform == TargetPlatform.iOS
+                  ? '当前平台暂不支持原生音效处理，开关不会生效'
+                  : '播放不同内容时保持响度一致',
+            ),
             value: volumeLeveling,
             onChanged: (value) =>
                 ref.read(volumeLevelingProvider.notifier).setEnabled(value),
@@ -260,8 +266,20 @@ class _DownloadSettingsPage extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _pickDownloadDirectory(context, ref),
+            trailing: defaultTargetPlatform == TargetPlatform.iOS
+                ? null
+                : const Icon(Icons.chevron_right_rounded),
+            onTap: () {
+              if (defaultTargetPlatform == TargetPlatform.iOS) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('iOS 下载文件保存在应用沙盒目录，不支持自定义外部路径'),
+                  ),
+                );
+                return;
+              }
+              _pickDownloadDirectory(context, ref);
+            },
           ),
           ListTile(
             leading: const Icon(Icons.sd_storage_outlined),

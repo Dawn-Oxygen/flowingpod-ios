@@ -22,6 +22,12 @@ final artistAlbumsProvider = FutureProvider.family<List<NeteaseAlbumCard>, int>(
       ref.watch(neteaseRepositoryProvider).fetchArtistAlbums(artistId, pageSize: 50),
 );
 
+final similarArtistsProvider =
+    FutureProvider.family<List<NeteaseArtistCard>, int>(
+      (ref, artistId) =>
+          ref.watch(neteaseRepositoryProvider).fetchSimilarArtists(artistId),
+    );
+
 /// 歌手页：歌手信息、热门歌曲与专辑。
 class ArtistPage extends ConsumerWidget {
   const ArtistPage({
@@ -47,7 +53,7 @@ class ArtistPage extends ConsumerWidget {
           ),
         ),
         data: (data) => DefaultTabController(
-          length: 2,
+          length: 3,
           child: Column(
             children: [
               Padding(
@@ -82,6 +88,7 @@ class ArtistPage extends ConsumerWidget {
                 tabs: [
                   Tab(text: '热门歌曲'),
                   Tab(text: '专辑'),
+                  Tab(text: '相似歌手'),
                 ],
               ),
               Expanded(
@@ -89,6 +96,7 @@ class ArtistPage extends ConsumerWidget {
                   children: [
                     _HotSongsTab(tracks: data.hotSongs),
                     _ArtistAlbumsTab(artistId: artistId),
+                    _SimilarArtistsTab(artistId: artistId),
                   ],
                 ),
               ),
@@ -158,6 +166,51 @@ class _ArtistAlbumsTab extends ConsumerWidget {
               itemCount: items.length,
               itemBuilder: (context, index) =>
                   AlbumCard(album: items[index]),
+            ),
+    );
+  }
+}
+
+class _SimilarArtistsTab extends ConsumerWidget {
+  const _SimilarArtistsTab({required this.artistId});
+
+  final int artistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final artistsAsync = ref.watch(similarArtistsProvider(artistId));
+    return artistsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('$error', textAlign: TextAlign.center),
+        ),
+      ),
+      data: (artists) => artists.isEmpty
+          ? const Center(child: Text('暂无相似歌手'))
+          : ListView.builder(
+              itemCount: artists.length,
+              itemBuilder: (context, index) {
+                final artist = artists[index];
+                return ListTile(
+                  leading: CoverImage(
+                    url: artist.picUrl,
+                    size: 48,
+                    radius: 24,
+                  ),
+                  title: Text(artist.name),
+                  subtitle: Text('单曲 ${artist.musicSize}'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ArtistPage(
+                        artistId: artist.id,
+                        artistName: artist.name,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
     );
   }

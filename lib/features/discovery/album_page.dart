@@ -4,6 +4,7 @@ import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
+import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
@@ -45,6 +46,7 @@ class AlbumPage extends ConsumerWidget {
     return PlayerScaffold(
       title: Text(albumName),
       actions: [
+        if (albumId > 0) AlbumSubscribeButton(albumId: albumId),
         detail.maybeWhen(
           data: (data) => data.tracks.isNotEmpty
               ? IconButton(

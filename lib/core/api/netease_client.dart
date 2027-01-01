@@ -85,6 +85,109 @@ class NeteaseClient {
     }
   }
 
+  /// Sends an eapi-encrypted request to `interface.music.163.com`.
+  ///
+  /// [path] must be the `/api/...` route; it is used verbatim in the signature
+  /// while the HTTP request is sent to `/eapi/...`. `e_r: false` asks for plain
+  /// JSON responses, with hex-body decryption as a fallback.
+  Future<Map<String, dynamic>> requestEapi(
+    String path, {
+    Map<String, Object?> data = const {},
+    bool requireLogin = false,
+    bool includeAccount = true,
+  }) async {
+    if (!path.startsWith('/api/')) {
+      throw ArgumentError.value(path, 'path', 'eapi path must start with /api/');
+    }
+    if (requireLogin && !isLoggedIn) {
+      throw ApiException(code: -101, message: '网易云账号未登录', path: path);
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final headerMap = <String, String>{
+      'osver': '16.2',
+      'deviceId': cookies['deviceId'] ?? '',
+      'os': 'iOS',
+      'appver': '9.0.90',
+      'versioncode': '5038',
+      'mobilename': '',
+      'buildver': '${now ~/ 1000}',
+      'resolution': '1920x1080',
+      '__csrf': cookies['__csrf'] ?? '',
+      'channel': '',
+      'requestId': '${now}_${(now % 1000).toString().padLeft(3, '0')}',
+      if ((cookies['MUSIC_U'] ?? '').isNotEmpty)
+        'MUSIC_U': cookies['MUSIC_U']!,
+      if ((cookies['MUSIC_A'] ?? '').isNotEmpty)
+        'MUSIC_A': cookies['MUSIC_A']!,
+    };
+    final encrypted = NeteaseCrypto.eapi(path, {
+      ...data,
+      'header': headerMap,
+      'e_r': false,
+    });
+    final eapiPath = '/eapi${path.substring(4)}';
+    final uri = Uri.parse('${NeteaseEndpoints.eapiHost}$eapiPath');
+    final cookie = cookies.headerFor(uri, includeAccount: includeAccount);
+    try {
+      final response = await _dio.postUri<dynamic>(
+        uri,
+        data: encrypted,
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          headers: {
+            'User-Agent': 'NeteaseMusic 9.0.90/5038 (iPhone; iOS 16.2; zh_CN)',
+            'Accept': '*/*',
+            if (cookie.isNotEmpty) 'Cookie': cookie,
+          },
+        ),
+      );
+      final setCookie = response.headers['set-cookie'];
+      if (setCookie != null && setCookie.isNotEmpty) {
+        await cookies.applySetCookie(setCookie);
+      }
+      return _decodeEapiBody(response, path);
+    } on DioException catch (error) {
+      throw _transportError(error, path);
+    }
+  }
+
+  Map<String, dynamic> _decodeEapiBody(
+    Response<dynamic> response,
+    String path,
+  ) {
+    Object? body = response.data;
+    if (body is String) {
+      final trimmed = body.trim();
+      if (trimmed.isEmpty) {
+        body = null;
+      } else if (trimmed.startsWith('{')) {
+        body = jsonDecode(trimmed);
+      } else {
+        try {
+          return NeteaseCrypto.decryptEapiHex(trimmed);
+        } on FormatException {
+          try {
+            body = jsonDecode(trimmed);
+          } on FormatException {
+            throw ApiException(
+              code: response.statusCode ?? -1,
+              message: '网易云接口响应解析失败',
+              path: path,
+            );
+          }
+        }
+      }
+    }
+    if (body is! Map) {
+      throw ApiException(
+        code: response.statusCode ?? -1,
+        message: '网易云接口响应格式异常',
+        path: path,
+      );
+    }
+    return body.map((key, value) => MapEntry('$key', value));
+  }
+
   /// Throws unless the response carries a successful code.
   Map<String, dynamic> expectOk(Map<String, dynamic> response, String path) {
     final rawCode = response['code'];
@@ -132,8 +235,10 @@ class NeteaseClient {
       404: '资源不存在或已被删除',
       502: '网易云接口暂时不可用，请稍后重试',
     };
-    if (mapped.containsKey(code)) return mapped[code]!;
+    // Permission/privacy rejections (e.g. private messages, comments) carry a
+    // specific upstream message alongside code 400; prefer it over generic text.
     if (upstream.isNotEmpty && upstream != '0') return upstream;
+    if (mapped.containsKey(code)) return mapped[code]!;
     return '网易云请求失败（$code）';
   }
 

@@ -1,5 +1,8 @@
+import 'package:flowingpod/features/messages/private_messages_page.dart';
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
+import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
 import 'package:flowingpod/features/profile/user_assets_pages.dart';
+import 'package:flowingpod/features/profile/user_social_pages.dart';
 import 'package:flowingpod/features/settings/settings_page.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/widgets/netease_account_card.dart';
@@ -43,6 +46,25 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             ListTile(
+              leading: const Icon(Icons.album_outlined),
+              title: const Text('收藏的专辑'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SubscribedAlbumsPage(),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.mail_outline_rounded),
+              title: const Text('私信'),
+              subtitle: const Text('与网易云好友文字聊天、分享歌曲'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrivateMessagesPage(),
+                ),
+              ),
+            ),
+            ListTile(
               leading: const Icon(Icons.cloud_outlined),
               title: const Text('我的云盘'),
               subtitle: const Text('网易云盘音乐在线播放'),
@@ -79,9 +101,35 @@ class _UserStatsStrip extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(
           children: [
-            Text('关注 ${data.follows}'),
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FollowListPage(
+                    userId: userId,
+                    followers: false,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('关注 ${data.follows}'),
+              ),
+            ),
             const SizedBox(width: 16),
-            Text('粉丝 ${data.followeds}'),
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FollowListPage(
+                    userId: userId,
+                    followers: true,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('粉丝 ${data.followeds}'),
+              ),
+            ),
             const SizedBox(width: 16),
             Text('动态 ${data.eventCount}'),
           ],

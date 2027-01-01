@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:pointycastle/api.dart';
 import 'package:pointycastle/block/aes.dart';
+import 'package:pointycastle/block/modes/ecb.dart';
 import 'package:pointycastle/block/modes/cbc.dart';
 
 /// Port of the NetEase web API encryption (``weapi``).
@@ -36,6 +38,63 @@ abstract final class NeteaseCrypto {
       'params': _aesEncrypt(_aesEncrypt(text, _presetKey), secret),
       'encSecKey': _rsaEncrypt(_reverse(secret)),
     };
+  }
+
+  static const String _eapiKey = 'e82ckenh8dichen8';
+  static const String _eapiSeparator = '-36cd479b6b5-';
+
+  /// Encrypts [data] for the `/eapi` endpoints; [path] is the original
+  /// `/api/...` route used in the signature string.
+  static Map<String, String> eapi(String path, Map<String, Object?> data) {
+    final text = jsonEncode(data);
+    final digest = crypto.md5
+        .convert(utf8.encode('nobody${path}use${text}md5forencrypt'))
+        .toString();
+    final payload =
+        '$path$_eapiSeparator$text$_eapiSeparator$digest';
+    final cipher = ECBBlockCipher(AESEngine())
+      ..init(true, KeyParameter(utf8.encode(_eapiKey)));
+    final bytes = utf8.encode(payload);
+    final pad = 16 - bytes.length % 16;
+    final padded = Uint8List(bytes.length + pad)
+      ..setRange(0, bytes.length, bytes)
+      ..fillRange(bytes.length, bytes.length + pad, pad);
+    final output = Uint8List(padded.length);
+    for (var offset = 0; offset < padded.length; offset += 16) {
+      cipher.processBlock(padded, offset, output, offset);
+    }
+    final hex = output
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join()
+        .toUpperCase();
+    return {'params': hex};
+  }
+
+  /// Decrypts a hex-encoded eapi response body into its JSON object.
+  static Map<String, dynamic> decryptEapiHex(String hex) {
+    final clean = hex.trim();
+    if (clean.isEmpty || clean.length % 2 != 0) {
+      throw const FormatException('Invalid eapi hex length');
+    }
+    final bytes = Uint8List(clean.length ~/ 2);
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = int.parse(clean.substring(i * 2, i * 2 + 2), radix: 16);
+    }
+    final cipher = ECBBlockCipher(AESEngine())
+      ..init(false, KeyParameter(utf8.encode(_eapiKey)));
+    final decrypted = Uint8List(bytes.length);
+    for (var offset = 0; offset < bytes.length; offset += 16) {
+      cipher.processBlock(bytes, offset, decrypted, offset);
+    }
+    final pad = decrypted.last;
+    if (pad < 1 || pad > 16 || pad > decrypted.length) {
+      throw const FormatException('Invalid eapi padding');
+    }
+    final json = jsonDecode(
+      utf8.decode(decrypted.sublist(0, decrypted.length - pad)),
+    );
+    if (json is! Map) throw const FormatException('Invalid eapi JSON object');
+    return json.map((key, value) => MapEntry('$key', value));
   }
 
   static String _secretKey() => [

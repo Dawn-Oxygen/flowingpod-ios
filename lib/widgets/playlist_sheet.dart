@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/state/heart_mode_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
 import 'package:flowingpod/widgets/play_mode_button.dart';
@@ -136,6 +137,9 @@ class _PlaylistSheetState extends ConsumerState<PlaylistSheet> {
                           Navigator.of(context).maybePop();
                         },
                         onRemove: () => controller.removeAt(index),
+                        heartRecommended: ref
+                            .read(heartModeProvider)
+                            .isRecommended(state.queue[index].songId),
                       );
                     },
                   ),
@@ -181,10 +185,12 @@ class _QueueRow extends StatelessWidget {
     required this.rowKey,
     required this.onTap,
     required this.onRemove,
+    this.heartRecommended = false,
   });
 
   final MediaTrack track;
   final bool isCurrent;
+  final bool heartRecommended;
   final Key? rowKey;
   final VoidCallback onTap;
   final VoidCallback onRemove;
@@ -213,6 +219,14 @@ class _QueueRow extends StatelessWidget {
         ),
         subtitle: Row(
           children: [
+            if (heartRecommended) ...[
+              Icon(
+                Icons.bolt_rounded,
+                size: 14,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 4),
+            ],
             if (track.vip) ...[
               const TrackVipBadge(),
               const SizedBox(width: 6),

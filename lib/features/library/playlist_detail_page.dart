@@ -8,6 +8,8 @@ import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
+import 'package:flowingpod/features/library/playlist_import.dart';
+import 'package:flowingpod/state/heart_mode_controller.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -16,7 +18,9 @@ import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Data the current playlist exposes.
@@ -52,9 +56,12 @@ class PlaylistDetailPage extends ConsumerStatefulWidget {
 
 class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
   final Set<String> _selected = {};
   bool _selecting = false;
   bool _busy = false;
+  bool _showSearch = false;
+  String _query = '';
 
   @override
   void initState() {
@@ -64,6 +71,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -136,21 +144,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         PlaylistSubscribeButton(
           playlistId: widget.playlist.numericId,
         ),
-      if (widget.playlist.source == PlaylistSource.netease &&
-          widget.playlist.numericId > 0)
-        IconButton(
-          tooltip: '评论',
-          icon: const Icon(Icons.forum_outlined),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CommentsPage(
-                title: widget.playlist.title,
-                type: CommentResourceType.playlist,
-                resourceId: widget.playlist.numericId,
-              ),
-            ),
-          ),
-        ),
       if (data.tracks.isNotEmpty)
         IconButton(
           tooltip: '播放全部',
@@ -163,7 +156,133 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           icon: const Icon(Icons.checklist_rounded),
           onPressed: () => setState(() => _selecting = true),
         ),
+      PopupMenuButton<String>(
+        tooltip: '歌单更多操作',
+        icon: const Icon(Icons.more_vert_rounded),
+        onSelected: (value) => _handleMenu(value, data),
+        itemBuilder: (context) => [
+          const PopupMenuItem<String>(
+            value: 'search',
+            child: Text('歌单内搜索'),
+          ),
+          if (data.tracks.isNotEmpty)
+            const PopupMenuItem<String>(
+              value: 'heart',
+              child: Text('心动模式'),
+            ),
+          if (widget.playlist.source == PlaylistSource.netease &&
+              widget.playlist.numericId > 0)
+            const PopupMenuItem<String>(
+              value: 'comments',
+              child: Text('评论'),
+            ),
+          if (widget.playlist.source == PlaylistSource.netease &&
+              widget.playlist.numericId > 0)
+            const PopupMenuItem<String>(
+              value: 'share',
+              child: Text('分享歌单'),
+            ),
+          const PopupMenuItem<String>(
+            value: 'import',
+            child: Text('导入歌单'),
+          ),
+        ],
+      ),
     ];
+  }
+
+  Future<void> _handleMenu(String value, _PlaylistData data) async {
+    switch (value) {
+      case 'search':
+        setState(() {
+          _showSearch = !_showSearch;
+          if (!_showSearch) {
+            _query = '';
+            _searchController.clear();
+          }
+        });
+      case 'heart':
+        MediaTrack? seed;
+        for (final track in data.tracks) {
+          if (track.songId > 0) {
+            seed = track;
+            break;
+          }
+        }
+        if (seed == null) {
+          _toast('当前歌单没有可识别的在线歌曲');
+          return;
+        }
+        try {
+          final count = await ref.read(heartModeProvider.notifier).enable(
+                seed: seed,
+                playlistId: widget.playlist.source == PlaylistSource.netease
+                    ? widget.playlist.numericId
+                    : 0,
+              );
+          if (!mounted) return;
+          _toast('已开启心动模式（共 $count 首）');
+          await openPlayerIfEnabled(context, ref);
+        } on ApiException catch (error) {
+          if (mounted) _toast(error.message);
+        } catch (_) {
+          if (mounted) _toast('心动模式开启失败，请稍后重试');
+        }
+      case 'comments':
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CommentsPage(
+              title: widget.playlist.title,
+              type: CommentResourceType.playlist,
+              resourceId: widget.playlist.numericId,
+            ),
+          ),
+        );
+      case 'share':
+        await _sharePlaylist();
+      case 'import':
+        if (mounted) await showPlaylistImportDialog(context, ref);
+    }
+  }
+
+  Future<void> _sharePlaylist() async {
+    final id = widget.playlist.numericId;
+    final url = 'https://music.163.com/playlist?id=$id';
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: const Text('复制歌单链接'),
+              onTap: () => Navigator.of(sheetContext).pop('copy'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.open_in_browser_rounded),
+              title: const Text('在浏览器中打开'),
+              onTap: () => Navigator.of(sheetContext).pop('open'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'copy') {
+      await Clipboard.setData(
+        ClipboardData(text: '分享歌单「${widget.playlist.title}」\n$url'),
+      );
+      if (mounted) _toast('已复制歌单链接');
+      return;
+    }
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (mounted) _toast('无法打开浏览器');
+    }
   }
 
   Widget _body(_PlaylistData data, List<MediaTrack> selectedTracks) {
@@ -193,19 +312,48 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       );
     }
 
+    final filtered = _filteredTracks(data.tracks);
+    final searching = _query.trim().isNotEmpty;
     return Column(
       children: [
+        if (_showSearch)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              autofocus: true,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: '搜索歌单内歌曲或歌手',
+                prefixIcon: const Icon(Icons.search_rounded),
+                isDense: true,
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  tooltip: '关闭搜索',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => setState(() {
+                    _showSearch = false;
+                    _query = '';
+                    _searchController.clear();
+                  }),
+                ),
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             children: [
               Expanded(
                 child: Text(
-                  '共 ${data.tracks.length} 首',
+                  searching
+                      ? '筛选出 ${filtered.length} 首 / 共 ${data.tracks.length} 首'
+                      : '共 ${data.tracks.length} 首',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-              if (widget.playlist.source == PlaylistSource.netease &&
+              if (!searching &&
+                  widget.playlist.source == PlaylistSource.netease &&
                   widget.playlist.count > data.tracks.length)
                 Text(
                   '仅显示前 ${data.tracks.length} 首',
@@ -217,10 +365,27 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           ),
         ),
         Expanded(
-          child: data.canReorder ? _reorderableList(data) : _plainList(data),
+          child: filtered.isEmpty
+              ? const Center(child: Text('没有匹配的歌曲'))
+              : data.canReorder && !searching
+              ? _reorderableList(data)
+              : _plainList(data, filtered),
         ),
       ],
     );
+  }
+
+  List<MediaTrack> _filteredTracks(List<MediaTrack> tracks) {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return tracks;
+    return [
+      for (final track in tracks)
+        if (track.title.toLowerCase().contains(query) ||
+            track.displayTitle.toLowerCase().contains(query) ||
+            track.artist.toLowerCase().contains(query) ||
+            track.albumName.toLowerCase().contains(query))
+          track,
+    ];
   }
 
   Widget _reorderableList(_PlaylistData data) => ReorderableListView.builder(
@@ -242,13 +407,19 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     },
   );
 
-  Widget _plainList(_PlaylistData data) => ListView.builder(
-    controller: _scrollController,
-    padding: const EdgeInsets.only(bottom: 16),
-    itemCount: data.tracks.length,
-    itemBuilder: (context, index) =>
-        _row(context, data, data.tracks[index], index),
-  );
+  Widget _plainList(_PlaylistData data, List<MediaTrack> visibleTracks) =>
+      ListView.builder(
+        controller: _scrollController,
+        padding: const EdgeInsets.only(bottom: 16),
+        itemCount: visibleTracks.length,
+        itemBuilder: (context, index) => _row(
+          context,
+          data,
+          visibleTracks[index],
+          index,
+          playTracks: visibleTracks,
+        ),
+      );
 
   Widget _row(
     BuildContext context,
@@ -257,6 +428,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     int index, {
     Key? key,
     bool showDragHandle = false,
+    List<MediaTrack>? playTracks,
   }) {
     final selected = _selected.contains(track.id);
     return KeyedSubtree(
@@ -279,7 +451,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           if (_selecting) {
             _toggle(track);
           } else {
-            _play(data.tracks, index);
+            _play(playTracks ?? data.tracks, index);
           }
         },
         onLongPress: () {

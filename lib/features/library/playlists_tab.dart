@@ -3,6 +3,7 @@ import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
+import 'package:flowingpod/features/library/playlist_import.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -45,10 +46,20 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
           SliverToBoxAdapter(
             child: SectionHeader(
               title: '本地歌单',
-              action: IconButton(
-                tooltip: '新建本地歌单',
-                icon: const Icon(Icons.add_rounded),
-                onPressed: () => _createLocal(context, ref),
+              action: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: '导入歌单',
+                    icon: const Icon(Icons.playlist_add_circle_outline_rounded),
+                    onPressed: () => showPlaylistImportDialog(context, ref),
+                  ),
+                  IconButton(
+                    tooltip: '新建本地歌单',
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: () => _createLocal(context, ref),
+                  ),
+                ],
               ),
             ),
           ),

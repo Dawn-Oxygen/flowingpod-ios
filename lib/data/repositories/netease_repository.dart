@@ -6,6 +6,7 @@ import 'package:flowingpod/core/api/netease_endpoints.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/models/netease_message.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
@@ -522,13 +523,44 @@ class NeteaseRepository {
   // --- Comments -----------------------------------------------------------
 
   /// Reads comments of one resource by threadId (`R_SO_4_...` / `A_PL_0_...`).
+  /// When [sortType] is provided (99 推荐 / 2 最热 / 3 最新), queries the v2
+  /// comment feed via eapi; otherwise uses the classic weapi feed.
   Future<List<NeteaseComment>> fetchComments({
     required CommentResourceType type,
     required int resourceId,
     int page = 1,
     int pageSize = 20,
+    int? sortType,
+    String? cursor,
   }) async {
     final threadId = '${type.threadPrefix}$resourceId';
+    if (sortType != null) {
+      final effectiveSort = sortType == 1 ? 99 : sortType;
+      final offset = (page - 1) * pageSize;
+      final path = NeteaseEndpoints.commentNewApi;
+      final response = _client.expectOk(
+        await _client.requestEapi(
+          path,
+          data: {
+            'rid': resourceId,
+            'threadId': threadId,
+            'pageNo': page,
+            'showInner': 'true',
+            'pageSize': pageSize,
+            'cursor': cursor ?? (effectiveSort == 2 ? 'normalHot#$offset' : '$offset'),
+            'sortType': effectiveSort,
+          },
+        ),
+        path,
+      );
+      final body = JsonUtils.map(response['data']).isNotEmpty
+          ? JsonUtils.map(response['data'])
+          : response;
+      return [
+        for (final item in JsonUtils.list(body['comments']))
+          NeteaseComment.fromJson(item),
+      ];
+    }
     final response = _client.expectOk(
       await _client.request(
         NeteaseEndpoints.resourceCommentsThread(threadId),
@@ -948,6 +980,18 @@ class NeteaseRepository {
     );
   }
 
+  Future<NeteasePlaylist?> fetchPlaylistSummary(int playlistId) async {
+    final detail = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.playlistDetail,
+        data: {'id': playlistId, 'n': 1, 's': 0},
+      ),
+      NeteaseEndpoints.playlistDetail,
+    );
+    final playlist = JsonUtils.map(detail['playlist']);
+    return playlist.isEmpty ? null : NeteasePlaylist.fromJson(playlist);
+  }
+
   Future<List<MediaTrack>> fetchPlaylistTracks(int playlistId) async {
     final detail = _client.expectOk(
       await _client.request(
@@ -1056,6 +1100,354 @@ class NeteaseRepository {
             .join('; '),
       );
     }
+  }
+
+  // --- Private messages (私信) ----------------------------------------------
+
+  Future<List<NeteasePrivateSession>> fetchPrivateSessions({
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.msgPrivateUsers;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'limit': limit, 'offset': offset, 'total': 'true'},
+        requireLogin: true,
+      ),
+      path,
+    );
+    return NeteasePrivateSession.listFromResponse(response);
+  }
+
+  /// Returns messages sorted ascending by time (oldest first) for bubble lists.
+  Future<List<NeteasePrivateMessage>> fetchPrivateHistory({
+    required int userId,
+    int limit = 30,
+    int before = 0,
+  }) async {
+    final path = NeteaseEndpoints.msgPrivateHistory;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'userId': '$userId',
+          'limit': limit,
+          'time': before,
+          'total': 'true',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final body = JsonUtils.map(response['data']).isNotEmpty
+        ? JsonUtils.map(response['data'])
+        : response;
+    final items = [
+      for (final item in JsonUtils.list(body['msgs'] ?? body['messages']))
+        NeteasePrivateMessage.fromJson(item),
+    ]..sort((a, b) => a.time.compareTo(b.time));
+    return items;
+  }
+
+  Future<NeteasePrivateMessage> sendPrivateText({
+    required int targetUserId,
+    required String text,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      throw const ApiException(code: -1, message: '私信内容不能为空');
+    }
+    final path = NeteaseEndpoints.msgPrivateSendApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'type': 'text',
+          'msg': trimmed,
+          'userIds': '[$targetUserId]',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final msgId = JsonUtils.string(
+      response['msgId'] ?? response['newMsgId'] ?? JsonUtils.map(response['data'])['msgId'],
+      fallback: '-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    return NeteasePrivateMessage(
+      id: msgId,
+      senderId: 0,
+      receiverId: targetUserId,
+      time: DateTime.now().millisecondsSinceEpoch,
+      text: trimmed,
+    );
+  }
+
+  Future<NeteasePrivateMessage> sendPrivateSong({
+    required int targetUserId,
+    required int songId,
+    String message = '',
+  }) async {
+    if (songId <= 0) {
+      throw const ApiException(code: -1, message: '歌曲信息无效');
+    }
+    final path = NeteaseEndpoints.msgPrivateSendApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'type': 'song',
+          'id': songId,
+          'msg': message.trim(),
+          'userIds': '[$targetUserId]',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    return NeteasePrivateMessage(
+      id: JsonUtils.string(
+        response['msgId'] ?? response['newMsgId'],
+        fallback: '-${DateTime.now().millisecondsSinceEpoch}',
+      ),
+      senderId: 0,
+      receiverId: targetUserId,
+      time: DateTime.now().millisecondsSinceEpoch,
+      text: message.trim(),
+      song: NeteaseMessageSong(songId: songId, name: ''),
+    );
+  }
+
+  // --- Social graph (关注 / 粉丝 / 用户关注关系) -------------------------------
+
+  Future<List<NeteaseUser>> fetchUserFollows({
+    required int userId,
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.userFollows(userId);
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'offset': offset, 'limit': limit, 'order': true},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final body = JsonUtils.map(response['data']).isNotEmpty
+        ? JsonUtils.map(response['data'])
+        : response;
+    return [
+      for (final item in JsonUtils.list(body['follows'] ?? body['users']))
+        NeteaseUser.fromProfile(item),
+    ];
+  }
+
+  Future<List<NeteaseUser>> fetchUserFolloweds({
+    required int userId,
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.userFollowedsApi(userId);
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'userId': userId,
+          'time': '0',
+          'limit': limit,
+          'offset': offset,
+          'getcounts': 'true',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final body = JsonUtils.map(response['data']).isNotEmpty
+        ? JsonUtils.map(response['data'])
+        : response;
+    return [
+      for (final item in JsonUtils.list(body['followeds'] ?? body['users']))
+        NeteaseUser.fromProfile(item),
+    ];
+  }
+
+  Future<void> followUser(int userId, {required bool follow}) async {
+    final path = follow
+        ? NeteaseEndpoints.userFollow(userId)
+        : NeteaseEndpoints.userUnfollow(userId);
+    _client.expectOk(
+      await _client.request(path, data: const {}, requireLogin: true),
+      path,
+    );
+  }
+
+  /// Public playlists of a user; unlike [fetchUserPlaylists] it does not force
+  /// requiring the local session, so visiting another user's profile works
+  /// whenever the upstream endpoint allows guest reads.
+  Future<List<NeteasePlaylist>> fetchPublicUserPlaylists(int userId) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.userPlaylist,
+        data: {'uid': userId, 'limit': 1000, 'offset': 0, 'includeVideo': false},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.userPlaylist,
+    );
+    return [
+      for (final item in JsonUtils.list(response['playlist']))
+        NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  // --- Album collections (收藏专辑) -------------------------------------------
+
+  Future<void> subscribeAlbum(int albumId, {required bool subscribe}) async {
+    final path = subscribe
+        ? NeteaseEndpoints.albumSub
+        : NeteaseEndpoints.albumUnsub;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {'id': albumId},
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  Future<List<NeteaseAlbumCard>> fetchSubscribedAlbums({
+    int limit = 100,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.albumSublist;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'limit': limit, 'offset': offset, 'total': true},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final data = response['data'];
+    final rawList = data is List
+        ? data
+        : JsonUtils.list(
+            JsonUtils.map(data)['list'] ?? response['list'],
+          );
+    return [
+      for (final item in rawList)
+        if (item is Map) NeteaseAlbumCard.fromJson(JsonUtils.map(item)),
+    ];
+  }
+
+  // --- Heart mode & similar artists -------------------------------------------
+
+  Future<List<MediaTrack>> fetchIntelligenceSongs({
+    required int songId,
+    int playlistId = 0,
+    int count = 20,
+  }) async {
+    final path = NeteaseEndpoints.playmodeIntelligenceApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'songId': songId,
+          'type': 'fromPlayOne',
+          'playlistId': playlistId,
+          'startMusicId': songId,
+          'count': count,
+        },
+      ),
+      path,
+    );
+    final rawList = JsonUtils.list(
+      JsonUtils.map(response['data'])['songs'] ?? response['songs'],
+    );
+    final tracks = <MediaTrack>[];
+    for (final item in rawList) {
+      final map = JsonUtils.map(item);
+      final songInfo = JsonUtils.map(map['songInfo']);
+      final track = _toTrack(songInfo.isNotEmpty ? songInfo : map);
+      if (track.songId > 0) tracks.add(track);
+    }
+    return tracks;
+  }
+
+  Future<List<NeteaseArtistCard>> fetchSimilarArtists(
+    int artistId, {
+    int limit = 20,
+  }) async {
+    final path = NeteaseEndpoints.simiArtist;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'artistid': artistId, 'limit': limit},
+      ),
+      path,
+    );
+    return [
+      for (final item in JsonUtils.list(
+        response['artists'] ?? JsonUtils.map(response['data'])['artists'],
+      ))
+        NeteaseArtistCard.fromJson(item),
+    ];
+  }
+
+  // --- Comment moderation & floors --------------------------------------------
+
+  Future<void> deleteComment({
+    required CommentResourceType type,
+    required int resourceId,
+    required int commentId,
+  }) async {
+    final path = NeteaseEndpoints.commentDelete;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'threadId': '${type.threadPrefix}$resourceId',
+          'commentId': '$commentId',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  Future<NeteaseCommentFloor> fetchCommentFloor({
+    required CommentResourceType type,
+    required int resourceId,
+    required int parentCommentId,
+    int time = -1,
+    int limit = 20,
+  }) async {
+    final path = NeteaseEndpoints.commentFloor;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'parentCommentId': '$parentCommentId',
+          'threadId': '${type.threadPrefix}$resourceId',
+          'time': time,
+          'limit': limit,
+        },
+      ),
+      path,
+    );
+    final body = JsonUtils.map(response['data']).isNotEmpty
+        ? JsonUtils.map(response['data'])
+        : response;
+    return NeteaseCommentFloor(
+      comments: [
+        for (final item in JsonUtils.list(body['comments']))
+          NeteaseComment.fromJson(item),
+      ],
+      hasMore: JsonUtils.boolean(body['hasMore']),
+      cursor: JsonUtils.integer(body['time'] ?? body['cursor'], fallback: -1),
+    );
   }
 
   MediaTrack _toTrack(Map<String, dynamic> song) {
