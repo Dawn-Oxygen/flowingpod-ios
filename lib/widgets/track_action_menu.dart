@@ -1,6 +1,9 @@
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/features/discovery/album_page.dart';
+import 'package:flowingpod/features/discovery/artist_page.dart';
+import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
@@ -12,7 +15,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Entries the long-press menu can return.
-enum TrackAction { playNext, favorite, unfavorite, delete }
+enum TrackAction {
+  playNext,
+  favorite,
+  unfavorite,
+  delete,
+  openArtist,
+  openAlbum,
+  viewComments,
+}
 
 /// Shows the long-press menu for [track] and runs the chosen action.
 ///
@@ -61,6 +72,34 @@ Future<void> showTrackActions(
       await _removeFavorite(context, ref, track);
     case TrackAction.delete:
       await onDelete?.call();
+    case TrackAction.openArtist:
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ArtistPage(
+            artistId: track.artistId,
+            artistName: track.artist.split(' / ').first,
+          ),
+        ),
+      );
+    case TrackAction.openAlbum:
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AlbumPage(
+            albumId: track.albumId,
+            albumName: track.albumName.isEmpty ? track.title : track.albumName,
+          ),
+        ),
+      );
+    case TrackAction.viewComments:
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CommentsPage(
+            title: track.displayTitle,
+            resourceType: '4',
+            resourceId: track.songId,
+          ),
+        ),
+      );
   }
 }
 
@@ -173,6 +212,24 @@ class _TrackActionSheet extends ConsumerWidget {
               leading: const Icon(Icons.delete_outline_rounded),
               title: Text(deleteLabel!),
               onTap: () => Navigator.of(context).pop(TrackAction.delete),
+            ),
+          if (track.isNetease && track.artistId > 0)
+            ListTile(
+              leading: const Icon(Icons.person_outline_rounded),
+              title: const Text('查看歌手'),
+              onTap: () => Navigator.of(context).pop(TrackAction.openArtist),
+            ),
+          if (track.isNetease && track.albumId > 0)
+            ListTile(
+              leading: const Icon(Icons.album_outlined),
+              title: const Text('查看专辑'),
+              onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
+            ),
+          if (track.isNetease && track.songId > 0)
+            ListTile(
+              leading: const Icon(Icons.forum_outlined),
+              title: const Text('查看评论'),
+              onTap: () => Navigator.of(context).pop(TrackAction.viewComments),
             ),
         ],
       ),

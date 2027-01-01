@@ -31,7 +31,7 @@ class NeteasePlaylist {
         id: JsonUtils.integer(json['id']),
         name: JsonUtils.string(json['name'], fallback: '未命名歌单'),
         userId: JsonUtils.integer(json['userId']),
-        coverUrl: JsonUtils.string(json['coverImgUrl']),
+        coverUrl: JsonUtils.string(json['coverImgUrl'] ?? json['picUrl']),
         trackCount: JsonUtils.integer(json['trackCount']),
         specialType: JsonUtils.integer(json['specialType']),
         subscribed: JsonUtils.boolean(json['subscribed']),

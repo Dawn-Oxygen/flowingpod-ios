@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
+import 'package:flowingpod/features/discovery/daily_recommend_page.dart';
+import 'package:flowingpod/features/discovery/toplists_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
@@ -13,6 +16,7 @@ import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/personal_fm_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
+import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
 import 'package:flowingpod/widgets/section_header.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
@@ -49,6 +53,7 @@ class HomePage extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 24),
                   children: const [
                     _NeteasePersonalFmCard(),
+                    _DiscoverySection(),
                     _RecentPlaylists(),
                     _RecentPlays(),
                   ],
@@ -608,4 +613,168 @@ class _EmptyHint extends StatelessWidget {
           ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     ),
   );
+}
+
+/// 首页发现区：每日推荐与排行榜入口、网易云推荐歌单横滑列表。
+class _DiscoverySection extends ConsumerWidget {
+  const _DiscoverySection();
+
+  static final _recommendedPlaylistsProvider =
+      FutureProvider<List<NeteasePlaylist>>(
+        (ref) => ref.watch(neteaseRepositoryProvider).fetchRecommendedPlaylists(),
+      );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recommended = ref.watch(_recommendedPlaylistsProvider);
+    final scheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: _EntryCard(
+                  label: '每日推荐',
+                  icon: Icons.calendar_today_rounded,
+                  color: scheme.primaryContainer,
+                  onColor: scheme.onPrimaryContainer,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DailyRecommendPage(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _EntryCard(
+                  label: '排行榜',
+                  icon: Icons.bar_chart_rounded,
+                  color: scheme.secondaryContainer,
+                  onColor: scheme.onSecondaryContainer,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ToplistsPage(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        recommended.maybeWhen(
+          data: (items) => items.isEmpty
+              ? const SizedBox.shrink()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SectionHeader(title: '推荐歌单'),
+                    SizedBox(
+                      height: 206,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final playlist = items[index];
+                          return SizedBox(
+                            width: 136,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => PlaylistDetailPage(
+                                    playlist: PlaylistRef(
+                                      source: PlaylistSource.netease,
+                                      id: '${playlist.id}',
+                                      title: playlist.name,
+                                      count: playlist.trackCount,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CoverImage(
+                                    url: playlist.coverUrl,
+                                    width: 136,
+                                    height: 136,
+                                    radius: 12,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    playlist.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+          orElse: () => const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+}
+
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final Color onColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: Row(
+            children: [
+              Icon(icon, color: onColor),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: onColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

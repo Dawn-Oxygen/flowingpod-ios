@@ -6,6 +6,7 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
+import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
@@ -142,6 +143,21 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     }
 
     return [
+      if (widget.playlist.source == PlaylistSource.netease &&
+          widget.playlist.numericId > 0)
+        IconButton(
+          tooltip: '评论',
+          icon: const Icon(Icons.forum_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CommentsPage(
+                title: widget.playlist.title,
+                resourceType: '2',
+                resourceId: widget.playlist.numericId,
+              ),
+            ),
+          ),
+        ),
       if (data.tracks.isNotEmpty)
         IconButton(
           tooltip: '播放全部',

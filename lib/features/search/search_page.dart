@@ -8,6 +8,7 @@ import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flowingpod/features/search/netease_typed_results.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -205,6 +206,7 @@ class _SearchTab extends ConsumerStatefulWidget {
 
 class _SearchTabState extends ConsumerState<_SearchTab> {
   final ScrollController _scrollController = ScrollController();
+  NeteaseSearchCategory _category = NeteaseSearchCategory.song;
 
   @override
   void initState() {
@@ -267,7 +269,24 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
         }
         return child!;
       },
-      child: body,
+      child: widget.source == TrackSource.netease
+          ? Column(
+              children: [
+                NeteaseCategoryBar(
+                  selected: _category,
+                  onSelected: (c) => setState(() => _category = c),
+                ),
+                Expanded(
+                  child: _category == NeteaseSearchCategory.song
+                      ? body
+                      : NeteaseTypedResults(
+                          category: _category,
+                          keyword: state.keyword,
+                        ),
+                ),
+              ],
+            )
+          : body,
     );
   }
 }

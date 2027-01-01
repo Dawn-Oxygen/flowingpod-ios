@@ -599,6 +599,9 @@ class BiliAudioService extends BaseAudioHandler
     if (_trackLoaded) await _persistPosition();
   }
 
+  /// Playback rate shared by Android and iOS through `just_audio`.
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
   @override
   Future<void> seek(Duration position) async {
     final safe = position < Duration.zero ? Duration.zero : position;

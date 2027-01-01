@@ -6,7 +6,9 @@ import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/data/services/download_service.dart';
 import 'package:flowingpod/features/player/lyric_view.dart';
+import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/settings/effects_page.dart';
+import 'package:flowingpod/state/sleep_timer_controller.dart';
 import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -52,6 +54,22 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         actions: [
+          if (track != null && track.isNetease)
+            IconButton(
+              tooltip: '评论',
+              icon: const Icon(Icons.forum_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CommentsPage(
+                    title: track.displayTitle,
+                    resourceType: '4',
+                    resourceId: track.songId,
+                  ),
+                ),
+              ),
+            ),
+          const _SpeedMenu(),
+          const _SleepTimerButton(),
           if (showLyric && !track.isNetease)
             _SubtitlePicker(
               track: track,
@@ -473,6 +491,122 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Playback speed picker shown in the player app bar.
+class _SpeedMenu extends ConsumerWidget {
+  const _SpeedMenu();
+
+  static const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+
+  String _label(double value) =>
+      value == value.roundToDouble() ? '${value.toInt()}.0x' : '${value}x';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final speed = ref.watch(playbackSpeedProvider);
+    return PopupMenuButton<double>(
+      tooltip: '倍速',
+      initialValue: speed,
+      onSelected: (value) =>
+          ref.read(playbackSpeedProvider.notifier).setSpeed(value),
+      itemBuilder: (context) => [
+        for (final value in speeds)
+          CheckedPopupMenuItem<double>(
+            value: value,
+            checked: value == speed,
+            child: Text(_label(value)),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Center(
+          child: Text(
+            _label(speed),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SleepTimerButton extends ConsumerWidget {
+  const _SleepTimerButton();
+
+  String _formatRemaining(Duration d) {
+    final minutes = d.inMinutes;
+    final seconds = d.inSeconds % 60;
+    if (minutes == 0) return '不到 1 分钟';
+    return seconds > 0 ? '$minutes 分 ${seconds} 秒' : '$minutes 分钟';
+  }
+
+  Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
+    final state = ref.read(sleepTimerProvider);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (state.isActive)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  state.afterTrackId != null
+                      ? '当前已开启：播完本曲后停止'
+                      : '当前剩余 ${_formatRemaining(state.effectiveRemaining)}',
+                ),
+              ),
+            for (final minutes in [15, 30, 45, 60])
+              ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: Text('$minutes 分钟后停止'),
+                onTap: () {
+                  ref.read(sleepTimerProvider.notifier).startMinutes(minutes);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.music_note_outlined),
+              title: const Text('播完当前曲目后停止'),
+              onTap: () {
+                ref.read(sleepTimerProvider.notifier).startAfterCurrentTrack();
+                Navigator.of(sheetContext).pop();
+              },
+            ),
+            if (state.isActive)
+              ListTile(
+                leading: const Icon(Icons.timer_off_outlined),
+                title: const Text('取消定时'),
+                onTap: () {
+                  ref.read(sleepTimerProvider.notifier).cancel();
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(sleepTimerProvider);
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: state.isActive ? '睡眠定时（进行中）' : '睡眠定时',
+      icon: Icon(
+        state.isActive ? Icons.bedtime_rounded : Icons.bedtime_outlined,
+        color: state.isActive ? scheme.primary : null,
+      ),
+      onPressed: () => _openSheet(context, ref),
     );
   }
 }

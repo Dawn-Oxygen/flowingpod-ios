@@ -17,6 +17,8 @@ class MediaTrack {
     required this.cover,
     this.songId = 0,
     this.artistId = 0,
+    this.albumId = 0,
+    this.albumName = '',
     this.duration = Duration.zero,
     this.page = 1,
     this.partTitle,
@@ -35,6 +37,10 @@ class MediaTrack {
   /// NetEase song id; zero for Bilibili tracks.
   final int songId;
   final int artistId;
+
+  /// NetEase album id; zero when the entry does not carry album metadata.
+  final int albumId;
+  final String albumName;
   final Duration duration;
 
   /// Part index inside a multi-part video (`pages[].page`).
@@ -82,6 +88,8 @@ class MediaTrack {
     cover: JsonUtils.string(json['cover']),
     songId: JsonUtils.integer(json['songId']),
     artistId: JsonUtils.integer(json['artistId']),
+    albumId: JsonUtils.integer(json['albumId']),
+    albumName: JsonUtils.string(json['albumName']),
     duration: Duration(milliseconds: JsonUtils.integer(json['durationMs'])),
     page: JsonUtils.integer(json['page'], fallback: 1),
     partTitle: JsonUtils.nullableString(json['partTitle']),
@@ -99,6 +107,8 @@ class MediaTrack {
     'cover': cover,
     'songId': songId,
     'artistId': artistId,
+    'albumId': albumId,
+    'albumName': albumName,
     'durationMs': duration.inMilliseconds,
     'page': page,
     'partTitle': partTitle,
@@ -116,6 +126,8 @@ class MediaTrack {
     String? cover,
     int? songId,
     int? artistId,
+    int? albumId,
+    String? albumName,
     Duration? duration,
     int? page,
     String? partTitle,
@@ -131,6 +143,8 @@ class MediaTrack {
     cover: cover ?? this.cover,
     songId: songId ?? this.songId,
     artistId: artistId ?? this.artistId,
+    albumId: albumId ?? this.albumId,
+    albumName: albumName ?? this.albumName,
     duration: duration ?? this.duration,
     page: page ?? this.page,
     partTitle: partTitle ?? this.partTitle,

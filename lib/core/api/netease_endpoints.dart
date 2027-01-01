@@ -33,6 +33,20 @@ abstract final class NeteaseEndpoints {
   /// Returns a small batch of songs picked for the signed-in account.
   static const String personalFm = '/v1/radio/get';
 
+  // --- Discovery (每日推荐 / 推荐歌单 / 榜单) -------------------------------
+  static const String recommendResource = '/recommend/resource';
+  static const String dailyRecommendSongs = '/v3/discovery/recommend/songs';
+  static const String personalizedPlaylists = '/personalized';
+  static const String toplistDetail = '/toplist/detail';
+
+  // --- Artists & albums ---------------------------------------------------
+  static const String artistDetail = '/v1/artist';
+  static const String artistAlbums = '/artist/album';
+  static const String albumDetail = '/v1/album';
+
+  // --- Comments -----------------------------------------------------------
+  static const String resourceComments = '/resource/comments';
+
   // --- Playlists ----------------------------------------------------------
   static const String userPlaylist = '/user/playlist';
   static const String playlistCreate = '/playlist/create';

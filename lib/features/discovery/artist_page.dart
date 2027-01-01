@@ -1,0 +1,210 @@
+import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/features/discovery/album_page.dart';
+import 'package:flowingpod/features/player/player_navigation.dart';
+import 'package:flowingpod/state/player_controller.dart';
+import 'package:flowingpod/state/providers.dart';
+import 'package:flowingpod/widgets/cover_image.dart';
+import 'package:flowingpod/widgets/player_scaffold.dart';
+import 'package:flowingpod/widgets/track_action_menu.dart';
+import 'package:flowingpod/widgets/track_tile.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final artistDetailProvider = FutureProvider.family<NeteaseArtistDetail, int>(
+  (ref, artistId) =>
+      ref.watch(neteaseRepositoryProvider).fetchArtistDetail(artistId),
+);
+
+final artistAlbumsProvider = FutureProvider.family<List<NeteaseAlbumCard>, int>(
+  (ref, artistId) =>
+      ref.watch(neteaseRepositoryProvider).fetchArtistAlbums(artistId, pageSize: 50),
+);
+
+/// 歌手页：歌手信息、热门歌曲与专辑。
+class ArtistPage extends ConsumerWidget {
+  const ArtistPage({
+    super.key,
+    required this.artistId,
+    required this.artistName,
+  });
+
+  final int artistId;
+  final String artistName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(artistDetailProvider(artistId));
+    return PlayerScaffold(
+      title: Text(artistName),
+      body: detail.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('$error', textAlign: TextAlign.center),
+          ),
+        ),
+        data: (data) => DefaultTabController(
+          length: 2,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    CoverImage(url: data.artist.picUrl, size: 84, radius: 42),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            data.artist.name,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          if (data.artist.musicSize > 0)
+                            Text('单曲 ${data.artist.musicSize} 首'),
+                          if (data.artist.albumSize > 0)
+                            Text('专辑 ${data.artist.albumSize} 张'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const TabBar(
+                tabs: [
+                  Tab(text: '热门歌曲'),
+                  Tab(text: '专辑'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _HotSongsTab(tracks: data.hotSongs),
+                    _ArtistAlbumsTab(artistId: artistId),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HotSongsTab extends ConsumerWidget {
+  const _HotSongsTab({required this.tracks});
+
+  final List<MediaTrack> tracks;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (tracks.isEmpty) return const Center(child: Text('暂无热门歌曲'));
+    return ListView.builder(
+      itemCount: tracks.length,
+      itemBuilder: (context, index) {
+        final track = tracks[index];
+        return TrackTile(
+          track: track,
+          showSource: false,
+          onTap: () async {
+            await ref
+                .read(playerStateProvider.notifier)
+                .playTracks(tracks, startIndex: index);
+            if (!context.mounted) return;
+            await openPlayerIfEnabled(context, ref);
+          },
+          onLongPress: () =>
+              showTrackActions(context, ref, track: track),
+        );
+      },
+    );
+  }
+}
+
+class _ArtistAlbumsTab extends ConsumerWidget {
+  const _ArtistAlbumsTab({required this.artistId});
+
+  final int artistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final albums = ref.watch(artistAlbumsProvider(artistId));
+    return albums.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('$error', textAlign: TextAlign.center),
+        ),
+      ),
+      data: (items) => items.isEmpty
+          ? const Center(child: Text('暂无专辑'))
+          : GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 0.68,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+              ),
+              itemCount: items.length,
+              itemBuilder: (context, index) =>
+                  AlbumCard(album: items[index]),
+            ),
+    );
+  }
+}
+
+/// Square album cover with its title and artist below.
+class AlbumCard extends StatelessWidget {
+  const AlbumCard({super.key, required this.album});
+
+  final NeteaseAlbumCard album;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              AlbumPage(albumId: album.id, albumName: album.name),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final side = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : 100.0;
+              return CoverImage(
+                url: album.picUrl,
+                width: side,
+                height: side,
+                radius: 10,
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          Text(
+            album.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          Text(
+            album.artistName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

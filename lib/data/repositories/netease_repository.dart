@@ -5,6 +5,7 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_endpoints.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
@@ -384,6 +385,222 @@ class NeteaseRepository {
     ];
   }
 
+  // --- Discovery (推荐与榜单) ---------------------------------------------
+
+  /// Official personalised playlist recommendations on the home feed.
+  Future<List<NeteasePlaylist>> fetchRecommendedPlaylists({
+    int limit = 12,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.personalizedPlaylists,
+        data: {'limit': limit},
+      ),
+      NeteaseEndpoints.personalizedPlaylists,
+    );
+    return [
+      for (final item in JsonUtils.list(response['result']))
+        if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  /// Playlists recommended to the signed-in account for today.
+  Future<List<NeteasePlaylist>> fetchDailyRecommendPlaylists() async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.recommendResource,
+        data: {'limit': 30, 'offset': 0, 'total': true},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.recommendResource,
+    );
+    return [
+      for (final item in JsonUtils.list(response['recommend']))
+        if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  /// Today's personalised daily songs; requires a signed-in NetEase account.
+  Future<List<MediaTrack>> fetchDailyRecommendSongs() async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.dailyRecommendSongs,
+        data: const {'limit': 100, 'offset': 0, 'total': true},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.dailyRecommendSongs,
+    );
+    return [
+      for (final song in JsonUtils.list(response['recommend']))
+        if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+    ];
+  }
+
+  /// NetEase official rankings (飙升榜, 新歌榜, etc.).
+  Future<List<NeteasePlaylist>> fetchToplists() async {
+    final response = _client.expectOk(
+      await _client.request(NeteaseEndpoints.toplistDetail, data: const {}),
+      NeteaseEndpoints.toplistDetail,
+    );
+    return [
+      for (final item in JsonUtils.list(response['list']))
+        if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  // --- Artists & albums ---------------------------------------------------
+
+  Future<NeteaseArtistDetail> fetchArtistDetail(int artistId) async {
+    final path = NeteaseEndpoints.artistDetail;
+    final response = _client.expectOk(
+      await _client.request(path, data: {'id': artistId, 'limit': 50}),
+      path,
+    );
+    final inner = JsonUtils.map(response['data']);
+    final artistJson = JsonUtils.map(response['artist']).isNotEmpty
+        ? JsonUtils.map(response['artist'])
+        : JsonUtils.map(inner['artist']);
+    final hotJson = JsonUtils.list(response['hotSongs']).isNotEmpty
+        ? JsonUtils.list(response['hotSongs'])
+        : JsonUtils.list(inner['hotSongs']);
+    return NeteaseArtistDetail(
+      artist: NeteaseArtistCard.fromJson(artistJson),
+      hotSongs: [
+        for (final song in hotJson)
+          if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+      ],
+    );
+  }
+
+  Future<List<NeteaseAlbumCard>> fetchArtistAlbums(
+    int artistId, {
+    int page = 1,
+    int pageSize = 30,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.artistAlbums,
+        data: {
+          'id': artistId,
+          'limit': pageSize,
+          'offset': (page - 1) * pageSize,
+        },
+      ),
+      NeteaseEndpoints.artistAlbums,
+    );
+    return [
+      for (final album in JsonUtils.list(response['hotAlbums']))
+        if (JsonUtils.integer(album['id']) > 0) NeteaseAlbumCard.fromJson(album),
+    ];
+  }
+
+  Future<NeteaseAlbumDetail> fetchAlbumDetail(int albumId) async {
+    final path = NeteaseEndpoints.albumDetail;
+    final response = _client.expectOk(
+      await _client.request(path, data: {'id': albumId}),
+      path,
+    );
+    return NeteaseAlbumDetail(
+      album: NeteaseAlbumCard.fromJson(JsonUtils.map(response['album'])),
+      tracks: [
+        for (final song in JsonUtils.list(response['songs']))
+          if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+      ],
+    );
+  }
+
+  // --- Comments -----------------------------------------------------------
+
+  /// Reads comments of one resource: `resourceType` is `'4'` for songs and
+  /// `'2'` for playlists (the web API resource ids).
+  Future<List<NeteaseComment>> fetchComments({
+    required String resourceType,
+    required int resourceId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.resourceComments,
+        data: {
+          'resourceType': resourceType,
+          'resourceId': resourceId,
+          'limit': pageSize,
+          'offset': (page - 1) * pageSize,
+        },
+      ),
+      NeteaseEndpoints.resourceComments,
+    );
+    final body = JsonUtils.map(response['data']).isNotEmpty
+        ? JsonUtils.map(response['data'])
+        : response;
+    return [
+      for (final item in JsonUtils.list(body['comments']))
+        NeteaseComment.fromJson(item),
+    ];
+  }
+
+  // --- Typed search (歌手 / 专辑 / 歌单) -----------------------------------
+
+  Future<List<NeteaseArtistCard>> searchArtists(
+    String keyword, {
+    int page = 1,
+    bool includeAccount = true,
+  }) async {
+    final result = await _typedSearch(keyword, 100, page, includeAccount);
+    return [
+      for (final item in JsonUtils.list(result['artists']))
+        if (JsonUtils.integer(item['id']) > 0) NeteaseArtistCard.fromJson(item),
+    ];
+  }
+
+  Future<List<NeteaseAlbumCard>> searchAlbums(
+    String keyword, {
+    int page = 1,
+    bool includeAccount = true,
+  }) async {
+    final result = await _typedSearch(keyword, 10, page, includeAccount);
+    return [
+      for (final item in JsonUtils.list(result['albums']))
+        if (JsonUtils.integer(item['id']) > 0) NeteaseAlbumCard.fromJson(item),
+    ];
+  }
+
+  Future<List<NeteasePlaylist>> searchPlaylists(
+    String keyword, {
+    int page = 1,
+    bool includeAccount = true,
+  }) async {
+    final result = await _typedSearch(keyword, 1000, page, includeAccount);
+    return [
+      for (final item in JsonUtils.list(result['playlists']))
+        if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  Future<Map<String, dynamic>> _typedSearch(
+    String keyword,
+    int type,
+    int page,
+    bool includeAccount,
+  ) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.search,
+        includeAccount: includeAccount,
+        data: {
+          's': keyword,
+          'type': type,
+          'limit': pageSize,
+          'offset': (page - 1) * pageSize,
+          'total': true,
+        },
+      ),
+      NeteaseEndpoints.search,
+    );
+    return JsonUtils.map(response['result']);
+  }
+
   // --- Playlists ----------------------------------------------------------
 
   Future<List<NeteasePlaylist>> fetchUserPlaylists(int userId) async {
@@ -586,6 +803,9 @@ class NeteaseRepository {
                 .join(' / '),
       cover: JsonUtils.string(album['picUrl'] ?? song['picUrl']),
       duration: duration,
+      artistId: artists.isEmpty ? 0 : JsonUtils.integer(artists.first['id']),
+      albumId: JsonUtils.integer(album['id']),
+      albumName: JsonUtils.string(album['name']),
       vip: JsonUtils.integer(song['fee']) == 1,
     );
   }
