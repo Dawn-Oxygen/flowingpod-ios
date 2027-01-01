@@ -162,7 +162,10 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
       valueListenable: widget.query,
       builder: (context, value, child) {
         final term = value.text.trim();
-        if (term.isEmpty && state.results.isEmpty && !state.loading) {
+        if (term.isEmpty &&
+            state.keyword.isEmpty &&
+            state.results.isEmpty &&
+            !state.loading) {
           final history = ref.watch(searchHistoryProvider);
           return NeteaseEmptySearchView(
             history: history,

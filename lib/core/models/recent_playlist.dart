@@ -50,7 +50,7 @@ class RecentPlaylist {
     for (final source in PlaylistSource.values) {
       if (source.name == name) return source;
     }
-    return PlaylistSource.local;
+    return PlaylistSource.netease;
   }
 
   @override

@@ -197,72 +197,74 @@ class _TrackActionSheet extends ConsumerWidget {
     final favoured = showFavorite && ref.watch(trackFavouredProvider(track));
     return SafeArea(
       top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            title: Text(
-              track.displayTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.playlist_play_rounded),
-            title: const Text('添加到下一首播放'),
-            onTap: () => Navigator.of(context).pop(TrackAction.playNext),
-          ),
-          if (showFavorite)
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             ListTile(
-              leading: Icon(
-                favoured
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+              title: Text(
+                track.displayTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-              title: Text(favoured ? '取消收藏' : '收藏'),
-              onTap: () => Navigator.of(
-                context,
-              ).pop(favoured ? TrackAction.unfavorite : TrackAction.favorite),
             ),
-          if (deleteLabel != null)
+            const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded),
-              title: Text(deleteLabel!),
-              onTap: () => Navigator.of(context).pop(TrackAction.delete),
+              leading: const Icon(Icons.playlist_play_rounded),
+              title: const Text('添加到下一首播放'),
+              onTap: () => Navigator.of(context).pop(TrackAction.playNext),
             ),
-          if (track.artistId > 0)
-            ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
-              title: const Text('查看歌手'),
-              onTap: () => Navigator.of(context).pop(TrackAction.openArtist),
-            ),
-          if (track.albumId > 0)
-            ListTile(
-              leading: const Icon(Icons.album_outlined),
-              title: const Text('查看专辑'),
-              onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
-            ),
-          if (track.songId > 0) ...[
-            ListTile(
-              leading: const Icon(Icons.auto_awesome_outlined),
-              title: const Text('相似歌曲'),
-              onTap: () => Navigator.of(context).pop(TrackAction.similarSongs),
-            ),
-            ListTile(
-              leading: const Icon(Icons.forum_outlined),
-              title: const Text('查看评论'),
-              onTap: () => Navigator.of(context).pop(TrackAction.viewComments),
-            ),
-            ListTile(
-              leading: const Icon(Icons.thumb_down_outlined),
-              title: const Text('不喜欢（减少推荐）'),
-              onTap: () => Navigator.of(context).pop(TrackAction.dislikeTrack),
-            ),
+            if (showFavorite)
+              ListTile(
+                leading: Icon(
+                  favoured
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                ),
+                title: Text(favoured ? '取消收藏' : '收藏'),
+                onTap: () => Navigator.of(
+                  context,
+                ).pop(favoured ? TrackAction.unfavorite : TrackAction.favorite),
+              ),
+            if (deleteLabel != null)
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded),
+                title: Text(deleteLabel!),
+                onTap: () => Navigator.of(context).pop(TrackAction.delete),
+              ),
+            if (track.artistId > 0)
+              ListTile(
+                leading: const Icon(Icons.person_outline_rounded),
+                title: const Text('查看歌手'),
+                onTap: () => Navigator.of(context).pop(TrackAction.openArtist),
+              ),
+            if (track.albumId > 0)
+              ListTile(
+                leading: const Icon(Icons.album_outlined),
+                title: const Text('查看专辑'),
+                onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
+              ),
+            if (track.songId > 0) ...[
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: const Text('相似歌曲'),
+                onTap: () => Navigator.of(context).pop(TrackAction.similarSongs),
+              ),
+              ListTile(
+                leading: const Icon(Icons.forum_outlined),
+                title: const Text('查看评论'),
+                onTap: () => Navigator.of(context).pop(TrackAction.viewComments),
+              ),
+              ListTile(
+                leading: const Icon(Icons.thumb_down_outlined),
+                title: const Text('不喜欢（减少推荐）'),
+                onTap: () => Navigator.of(context).pop(TrackAction.dislikeTrack),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

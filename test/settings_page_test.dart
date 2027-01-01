@@ -338,9 +338,9 @@ void main() {
     await _openCategory(tester, '隐私');
 
     expect(find.text('本地'), findsOneWidget);
-    expect(find.text('哔哩哔哩'), findsOneWidget);
     expect(find.text('网易云音乐'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsNWidgets(6));
+    expect(find.text('哔哩哔哩'), findsNothing);
+    expect(find.byType(SwitchListTile), findsNWidgets(4));
 
     final searchHistoryTile = find.widgetWithText(SwitchListTile, '记录搜索历史');
     expect(tester.widget<SwitchListTile>(searchHistoryTile).value, isTrue);
