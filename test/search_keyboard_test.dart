@@ -111,6 +111,8 @@ void main() {
     _setViewport(tester, logicalSize: const Size(360, 640), keyboard: 340);
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'taylor');
+    await tester.pumpAndSettle();
 
     expect(find.text('重试'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: '搜索页在键盘展开时不应溢出');
