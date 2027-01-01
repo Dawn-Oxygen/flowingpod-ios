@@ -1,8 +1,8 @@
 name: Auto Retry Cancelled Build
 
-# 公共 macOS runner 排队满 15 分钟会被 GitHub 取消。
-# 这里监听 Build APK & IPA 完成事件：如果是 main 最新一次构建被取消，
-# 自动重跑失败/取消的 job，直到分到 runner（最多重试 8 次）。
+# 公共 macOS runner 排队满 15 分钟会被 GitHub 取消，表现为 iOS job cancelled、整个 run failure。
+# 监听 Build APK & IPA 完成事件：若 main 最新一次构建里没有真正失败的 job、只有被取消的 job，
+# 自动重跑被取消的 job，直到分到 runner（最多 8 次尝试）。真实编译/测试失败不会触发重跑。
 on:
   workflow_run:
     workflows: ["Build APK & IPA"]
@@ -21,9 +21,10 @@ jobs:
   retry:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'cancelled'
+    # 成功或跳过的 run 不用管；其余（cancelled / failure）进脚本细分是否只是排队被取消
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure'
     steps:
-      - name: Re-run cancelled build of main
+      - name: Re-run queued-cancelled build of main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -51,8 +52,12 @@ jobs:
           IFS=$'\t' read -r STATUS CONCLUSION ATTEMPT HEAD_BRANCH <<< "$INFO"
           echo "run=$ID status=$STATUS conclusion=$CONCLUSION attempt=$ATTEMPT branch=$HEAD_BRANCH"
 
-          if [ "$STATUS" != "completed" ] || [ "$CONCLUSION" != "cancelled" ]; then
-            echo "skip: not a completed cancelled run"
+          if [ "$STATUS" != "completed" ]; then
+            echo "skip: run is not completed"
+            exit 0
+          fi
+          if [ "$CONCLUSION" = "success" ] || [ "$CONCLUSION" = "skipped" ]; then
+            echo "skip: run already succeeded"
             exit 0
           fi
           if [ "$HEAD_BRANCH" != "main" ]; then
@@ -64,6 +69,20 @@ jobs:
             exit 0
           fi
 
+          JOBS=$(gh api "repos/$GH_REPO/actions/runs/$ID/jobs?per_page=100" --paginate \
+            --jq '.jobs[] | [.name, (.conclusion // "none")] | @tsv')
+          echo "$JOBS" | sed 's/^/  job: /'
+          FAILED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="failure" || $2=="timed_out" || $2=="startup_failure" {n++} END {print n+0}')
+          CANCELLED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="cancelled" {n++} END {print n+0}')
+          if [ "$FAILED" -gt 0 ]; then
+            echo "skip: run has a real failed job (not a queue cancellation)"
+            exit 0
+          fi
+          if [ "$CANCELLED" -eq 0 ]; then
+            echo "skip: no cancelled job to retry"
+            exit 0
+          fi
+
           LATEST=$(gh api "repos/$GH_REPO/actions/workflows/build.yml/runs?branch=main&per_page=1" \
             --jq '.workflow_runs[0].id // empty')
           if [ "$LATEST" != "$ID" ]; then
@@ -71,5 +90,5 @@ jobs:
             exit 0
           fi
 
-          echo "re-running cancelled jobs of run $ID (attempt $ATTEMPT -> $((ATTEMPT + 1)))"
+          echo "re-running cancelled job(s) of run $ID (attempt $ATTEMPT -> $((ATTEMPT + 1)))"
           gh api -X POST "repos/$GH_REPO/actions/runs/$ID/rerun-failed-jobs"
