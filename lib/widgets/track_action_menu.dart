@@ -6,6 +6,7 @@ import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/discovery/similar_songs_page.dart';
+import 'package:flowingpod/features/player/lyric_poster_page.dart';
 import 'package:flowingpod/state/heart_mode_controller.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -31,6 +32,7 @@ enum TrackAction {
   dislikeTrack,
   addToPlaylist,
   share,
+  lyricPoster,
   heartMode,
 }
 
@@ -135,6 +137,8 @@ Future<void> showTrackActions(
       }
     case TrackAction.share:
       await _shareTrack(context, track);
+    case TrackAction.lyricPoster:
+      await openLyricPoster(context, ref, track: track);
     case TrackAction.heartMode:
       try {
         final count = await ref
@@ -326,6 +330,11 @@ class _TrackActionSheet extends ConsumerWidget {
               leading: const Icon(Icons.share_outlined),
               title: const Text('分享歌曲'),
               onTap: () => Navigator.of(context).pop(TrackAction.share),
+            ),
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('生成歌词海报'),
+              onTap: () => Navigator.of(context).pop(TrackAction.lyricPoster),
             ),
             ListTile(
               leading: const Icon(Icons.auto_awesome_outlined),

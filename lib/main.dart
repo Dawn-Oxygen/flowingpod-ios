@@ -25,9 +25,13 @@ Future<void> main() async {
 
   if (!Platform.isAndroid) {
     try {
-      final supportDir = await getApplicationSupportDirectory();
+      // iOS exposes Documents in the system Files app once Info.plist turns on
+      // file sharing, so downloads stay visible and exportable there.
+      final baseDir = Platform.isIOS
+          ? await getApplicationDocumentsDirectory()
+          : await getApplicationSupportDirectory();
       StoragePaths.fallbackMusicDirectory =
-          '${supportDir.path}${Platform.pathSeparator}Music';
+          '${baseDir.path}${Platform.pathSeparator}Music';
     } catch (_) {
       // Keep StoragePaths' last-resort fallback when path_provider is missing.
     }

@@ -1,7 +1,7 @@
 name: flowingpod
 description: "网易云音乐第三方在线音乐播放器"
 publish_to: 'none'
-version: 1.6.0+12
+version: 1.7.0+13
 
 environment:
   sdk: ^3.13.5
@@ -37,12 +37,24 @@ dev_dependencies:
     sdk: flutter
   flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
 
 flutter_launcher_icons:
   android: "launcher_icon"
+  ios: true
   image_path: "assets/icon/ic_launcher.png"
+  image_path_ios: "assets/icon/ic_launcher_ios.png"  # 1024x1024 不透明，供 iOS 全套尺寸
+  remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"  # 背景色或图片路径
   adaptive_icon_foreground: "assets/icon/ic_launcher_foreground.png"  # 前景图片
+
+# 仅生成 iOS 启动屏；Android 启动页沿用 android/ 内已提交的配置
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/icon/ic_launcher_foreground.png"
+  android: false
+  ios: true
+  web: false

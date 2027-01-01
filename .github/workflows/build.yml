@@ -107,7 +107,16 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
-      # 音乐播放器必需配置：后台音频 + 允许 HTTP 流
+      # iOS 图标与启动屏不在仓库中固化，每次生成骨架后按 pubspec 配置重生成
+      - name: Generate app icon and launch screen
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+          test -f ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json
+          test -f ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json
+
+      # 音乐播放器必需配置：后台音频 + 允许 HTTP 流；
+      # 文件共享开关让下载歌曲与歌词海报在系统「文件」App 中可见
       - name: Configure Info.plist
         run: |
           PLIST=ios/Runner/Info.plist
@@ -117,6 +126,10 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$PLIST" 2>/dev/null || true
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            /usr/libexec/PlistBuddy -c "Set :$key true" "$PLIST" 2>/dev/null \
+              || /usr/libexec/PlistBuddy -c "Add :$key bool true" "$PLIST"
+          done
 
       # 无开发者证书时只能出未签名 ipa；导出后自行用证书/AltStore/Sideloadly 签名安装
       - name: Build IPA without codesign

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
+import 'package:flowingpod/features/player/lyric_poster_page.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +80,7 @@ class LyricView extends ConsumerWidget {
                   Positioned(
                     right: 8,
                     bottom: 8,
-                    child: _LyricToolsBar(lyric: data),
+                    child: _LyricToolsBar(track: track, lyric: data),
                   ),
                 ],
               ),
@@ -332,8 +333,9 @@ class _ActiveWordText extends ConsumerWidget {
 
 /// Bottom-right overlay tools: lyric sync calibration and copy all lyrics.
 class _LyricToolsBar extends ConsumerWidget {
-  const _LyricToolsBar({required this.lyric});
+  const _LyricToolsBar({required this.track, required this.lyric});
 
+  final MediaTrack track;
   final SongLyric lyric;
 
   Future<void> _copy(BuildContext context) async {
@@ -386,6 +388,16 @@ class _LyricToolsBar extends ConsumerWidget {
               onPressed: () => ref
                   .read(showLyricTranslationProvider.notifier)
                   .toggle(),
+            ),
+            IconButton(
+              tooltip: '生成歌词海报',
+              icon: const Icon(Icons.image_outlined, size: 18),
+              onPressed: () => openLyricPoster(
+                context,
+                ref,
+                track: track,
+                lyric: lyric,
+              ),
             ),
             IconButton(
               tooltip: '复制歌词',

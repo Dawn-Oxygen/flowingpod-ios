@@ -273,7 +273,7 @@ class _DownloadSettingsPage extends ConsumerWidget {
               if (defaultTargetPlatform == TargetPlatform.iOS) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('iOS 下载文件保存在应用沙盒目录，不支持自定义外部路径'),
+                    content: Text('iOS 下载文件保存在「文件」App 的 FlowingPod/Music 目录，无需设置'),
                   ),
                 );
                 return;
