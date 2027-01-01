@@ -318,6 +318,7 @@ class _PasswordLoginViewState extends ConsumerState<_PasswordLoginView> {
           .loginWithPassword(account: account, password: password);
       await ref.read(savedAccountsProvider.notifier).rememberCurrent();
       if (!mounted) return;
+      setState(() => _busy = false);
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('登录成功')));
       Navigator.of(context).maybePop();
@@ -441,6 +442,7 @@ class _CookieLoginViewState extends ConsumerState<_CookieLoginView> {
       await ref.read(neteaseAuthProvider.notifier).loginWithCookie(raw);
       await ref.read(savedAccountsProvider.notifier).rememberCurrent();
       if (!mounted) return;
+      setState(() => _busy = false);
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('登录成功')));
       Navigator.of(context).maybePop();

@@ -77,6 +77,20 @@ class _FakeAuth extends NeteaseAuthController {
   );
 }
 
+class _FakeQrController extends NeteaseQrController {
+  @override
+  NeteaseQrViewState build() => const NeteaseQrViewState(
+    status: NeteaseQrViewStatus.waiting,
+    qrContent: 'https://music.163.com/login?codekey=test',
+  );
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  void setActive(bool active) {}
+}
+
 class _IdlePlayer extends PlayerController {
   static List<List<MediaTrack>> played = [];
   static int? lastStartIndex;
@@ -678,7 +692,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('好友乙 提到了你'), findsOneWidget);
       expect(find.text('来听这首歌'), findsOneWidget);
+    });
 
+    testWidgets('NotificationsPage prompts when signed out', (tester) async {
+      final repo = _FakeThreeRepo(client);
       await tester.pumpWidget(
         _wrapPage(
           const NotificationsPage(),
@@ -796,6 +813,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             neteaseClientProvider.overrideWithValue(loginClient),
             neteaseRepositoryProvider.overrideWithValue(repo),
+            neteaseQrProvider.overrideWith(_FakeQrController.new),
             playerStateProvider.overrideWith(_IdlePlayer.new),
           ],
           child: const MaterialApp(home: NeteaseLoginPage()),
