@@ -600,6 +600,7 @@ class BiliAudioService extends BaseAudioHandler
   }
 
   /// Playback rate shared by Android and iOS through `just_audio`.
+  @override
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
 
   @override

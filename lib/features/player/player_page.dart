@@ -543,7 +543,7 @@ class _SleepTimerButton extends ConsumerWidget {
     final minutes = d.inMinutes;
     final seconds = d.inSeconds % 60;
     if (minutes == 0) return '不到 1 分钟';
-    return seconds > 0 ? '$minutes 分 ${seconds} 秒' : '$minutes 分钟';
+    return seconds > 0 ? '$minutes 分 $seconds 秒' : '$minutes 分钟';
   }
 
   Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
