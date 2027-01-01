@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/play_mode.dart';
 import 'package:flowingpod/core/models/player_state.dart';
@@ -64,11 +65,13 @@ Future<void> _pumpPlayer(
       ]),
   });
   final prefs = await SharedPreferences.getInstance();
+  final netease = await NeteaseClient.create(prefs);
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        neteaseClientProvider.overrideWithValue(netease),
         playerStateProvider.overrideWith(player ?? _FakePlayer.new),
         playbackPositionProvider.overrideWithValue(
           const AsyncValue.data(Duration(seconds: 30)),

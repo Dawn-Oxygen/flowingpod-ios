@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
@@ -14,7 +13,6 @@ import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/download_service.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
@@ -579,6 +577,8 @@ void main() {
       expect(repo.sent.single['content'], '写得好！');
       expect(repo.sent.single['replyToCommentId'], isNull);
 
+      // Let the success SnackBar expire so it does not cover the send button.
+      await tester.pump(const Duration(seconds: 3));
       await tester.tap(find.text('回复'));
       await tester.pumpAndSettle();
       expect(find.textContaining('回复 @网友甲'), findsOneWidget);
@@ -645,40 +645,25 @@ void main() {
   });
 
   group('DownloadsTab', () {
-    testWidgets('lists downloaded files and matches library metadata', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
+    test('scanDownloadedTracks matches files and ignores partial downloads', () async {
       final tempDir = await Directory.systemTemp.createTemp('fp_dl_tab_test');
       addTearDown(() async {
         if (await tempDir.exists()) await tempDir.delete(recursive: true);
       });
-      final musicFile = File('${tempDir.path}/周杰伦 - 夜曲.mp3');
-      await musicFile.writeAsBytes(const [1, 2, 3]);
-      await LocalPlaylistRepository(prefs).addTracks(
-        LocalPlaylist.likedId,
-        [const MediaTrack(songId: 77, title: '夜曲', artist: '周杰伦', cover: '')],
-      );
+      await File('${tempDir.path}/周杰伦 - 夜曲.mp3').writeAsBytes(const [1, 2, 3]);
+      await File('${tempDir.path}/ unknown.part').writeAsBytes(const [1]);
+      await File('${tempDir.path}/.hidden.mp3').writeAsBytes(const [1]);
 
-      StoragePaths.fallbackMusicDirectory = tempDir.path;
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            playerStateProvider.overrideWith(_IdlePlayer.new),
-            playbackPositionProvider.overrideWithValue(
-              const AsyncValue.data(Duration.zero),
-            ),
-          ],
-          child: const MaterialApp(home: Scaffold(body: DownloadsTab())),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final result = await scanDownloadedTracks(tempDir.path, const [
+        MediaTrack(songId: 77, title: '夜曲', artist: '周杰伦', cover: ''),
+      ]);
 
-      expect(find.text('已下载 1 首'), findsOneWidget);
-      expect(find.text('夜曲'), findsOneWidget);
-      expect(find.text('周杰伦'), findsOneWidget);
+      final track = result.tracks.single;
+      expect(track.title, '夜曲');
+      expect(track.artist, '周杰伦');
+      expect(track.songId, 77);
+      expect(track.localFilePath, endsWith('周杰伦 - 夜曲.mp3'));
+      expect(result.totalBytes, 3);
     });
   });
 }

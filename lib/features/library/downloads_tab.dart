@@ -25,8 +25,8 @@ class DownloadsTab extends ConsumerStatefulWidget {
 }
 
 class _DownloadsTabState extends ConsumerState<DownloadsTab> {
-  final Map<String, File> _files = {};
-  final Map<String, int> _sizes = {};
+  final List<MediaTrack> _tracksCache = [];
+  int _totalBytes = 0;
   StreamSubscription<DownloadProgress>? _progressSub;
   Map<String, DownloadProgress> _active = const {};
   bool _loading = true;
@@ -68,32 +68,15 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
     final directory =
         ref.read(downloadDirectoryProvider) ??
         StoragePaths.defaultMusicDirectory;
-    final folder = Directory(directory);
     try {
-      final files = <String, File>{};
-      final sizes = <String, int>{};
-      if (await folder.exists()) {
-        await for (final entity in folder.list()) {
-          if (entity is! File) continue;
-          final name = entity.path.split(Platform.pathSeparator).last;
-          if (name.startsWith('.')) continue;
-          final dot = name.lastIndexOf('.');
-          if (dot <= 0) continue;
-          final ext = name.substring(dot + 1).toLowerCase();
-          if (!LocalMedia.extensions.contains(ext)) continue;
-          files[name] = entity;
-          sizes[name] = await entity.length();
-        }
-      }
+      final result = await scanDownloadedTracks(directory, _knownTracks());
       if (!mounted) return;
       setState(() {
         _directory = directory;
-        _files
+        _tracksCache
           ..clear()
-          ..addAll(files);
-        _sizes
-          ..clear()
-          ..addAll(sizes);
+          ..addAll(result.tracks);
+        _totalBytes = result.totalBytes;
         _loading = false;
         _error = null;
       });
@@ -106,6 +89,16 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
     }
   }
 
+  List<MediaTrack> _knownTracks() {
+    final known = <MediaTrack>[
+      ...ref.read(likedTracksProvider),
+      for (final playlist in ref.read(localPlaylistsProvider))
+        ...playlist.tracks,
+      ...ref.read(localHistoryProvider),
+    ];
+    return known;
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(localPlaylistsProvider);
@@ -114,8 +107,8 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
     _ensureSubscription();
     _active = service.activeDownloads;
 
-    final tracks = _tracks();
-    final totalBytes = _sizes.values.fold<int>(0, (sum, v) => sum + v);
+    final tracks = _tracksCache;
+    final totalBytes = _totalBytes;
 
     return RefreshIndicator(
       onRefresh: _scan,
@@ -194,55 +187,6 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
               },
             ),
     );
-  }
-
-  List<MediaTrack> _tracks() {
-    final byStem = <String, MediaTrack>{};
-    void collect(List<MediaTrack> items) {
-      for (final track in items) {
-        if (track.songId > 0) {
-          byStem.putIfAbsent(
-            LocalMedia.fileStem(track).toLowerCase(),
-            () => track,
-          );
-        }
-      }
-    }
-
-    collect(ref.read(likedTracksProvider));
-    for (final playlist in ref.read(localPlaylistsProvider)) {
-      collect(playlist.tracks);
-    }
-    collect(ref.read(localHistoryProvider));
-
-    final names = _files.keys.toList()..sort((a, b) => b.compareTo(a));
-    final tracks = <MediaTrack>[];
-    for (final name in names) {
-      final dot = name.lastIndexOf('.');
-      final stem = name.substring(0, dot);
-      final baseStem = stem.replaceAll(RegExp(r' \(\d+\)$'), '');
-      final known =
-          byStem[stem.toLowerCase()] ?? byStem[baseStem.toLowerCase()];
-      final path = _files[name]!.path;
-      if (known != null) {
-        tracks.add(known.copyWith(localFilePath: path));
-      } else {
-        final parts = stem.split(' - ');
-        final artist = parts.length > 1 ? parts.first.trim() : '本地音乐';
-        final title = parts.length > 1
-            ? parts.sublist(1).join(' - ').trim()
-            : stem;
-        tracks.add(
-          MediaTrack(
-            title: title.isEmpty ? stem : title,
-            artist: artist.isEmpty ? '本地音乐' : artist,
-            cover: '',
-            localFilePath: path,
-          ),
-        );
-      }
-    }
-    return tracks;
   }
 
   Future<void> _play(List<MediaTrack> tracks, int index) async {
@@ -338,4 +282,70 @@ String _formatSize(int bytes) {
   }
   if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
   return '$bytes B';
+}
+
+/// Scans [directory] for downloaded audio files and maps them to known library
+/// tracks (by filename stem), falling back to parsing `artist - title`.
+///
+/// Runs on the plain Dart event loop (kept outside widgets so tests never touch
+/// real file IO inside FakeAsync).
+Future<({List<MediaTrack> tracks, int totalBytes})> scanDownloadedTracks(
+  String directory,
+  List<MediaTrack> knownTracks,
+) async {
+  final folder = Directory(directory);
+  final files = <String, File>{};
+  final sizes = <String, int>{};
+  if (await folder.exists()) {
+    await for (final entity in folder.list()) {
+      if (entity is! File) continue;
+      final name = entity.path.split(Platform.pathSeparator).last;
+      if (name.startsWith('.')) continue;
+      final dot = name.lastIndexOf('.');
+      if (dot <= 0) continue;
+      final ext = name.substring(dot + 1).toLowerCase();
+      if (!LocalMedia.extensions.contains(ext)) continue;
+      files[name] = entity;
+      sizes[name] = await entity.length();
+    }
+  }
+
+  final byStem = <String, MediaTrack>{};
+  for (final track in knownTracks) {
+    if (track.songId > 0) {
+      byStem.putIfAbsent(
+        LocalMedia.fileStem(track).toLowerCase(),
+        () => track,
+      );
+    }
+  }
+
+  final names = files.keys.toList()..sort((a, b) => b.compareTo(a));
+  final tracks = <MediaTrack>[];
+  for (final name in names) {
+    final dot = name.lastIndexOf('.');
+    final stem = name.substring(0, dot);
+    final baseStem = stem.replaceAll(RegExp(r' \(\d+\)$'), '');
+    final known = byStem[stem.toLowerCase()] ?? byStem[baseStem.toLowerCase()];
+    final path = files[name]!.path;
+    if (known != null) {
+      tracks.add(known.copyWith(localFilePath: path));
+    } else {
+      final parts = stem.split(' - ');
+      final artist = parts.length > 1 ? parts.first.trim() : '本地音乐';
+      final title = parts.length > 1
+          ? parts.sublist(1).join(' - ').trim()
+          : stem;
+      tracks.add(
+        MediaTrack(
+          title: title.isEmpty ? stem : title,
+          artist: artist.isEmpty ? '本地音乐' : artist,
+          cover: '',
+          localFilePath: path,
+        ),
+      );
+    }
+  }
+  final totalBytes = sizes.values.fold<int>(0, (sum, v) => sum + v);
+  return (tracks: tracks, totalBytes: totalBytes);
 }
