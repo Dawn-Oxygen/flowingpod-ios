@@ -220,7 +220,7 @@ class NeteaseRepository {
     );
     final code = JsonUtils.integer(response['code'], fallback: 200);
     if (code == 502 || code == 501) {
-      throw const ApiException(code: 502, message: '账号或密码错误', path: path);
+      throw ApiException(code: 502, message: '账号或密码错误', path: path);
     }
     if (code != 200) {
       throw ApiException(
@@ -234,7 +234,7 @@ class NeteaseRepository {
     }
     await _storeLoginCookie(response);
     if (!isLoggedIn) {
-      throw const ApiException(
+      throw ApiException(
         code: -1,
         message: '登录失败，请检查账号和密码',
         path: path,

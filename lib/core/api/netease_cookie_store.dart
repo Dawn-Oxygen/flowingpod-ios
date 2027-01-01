@@ -137,7 +137,14 @@ class NeteaseCookieStore {
   static Map<String, String> parseCookieHeader(String raw) {
     final result = <String, String>{};
     final normalized = raw
-        .replaceAll(RegExp(r'(?im)^\s*cookie\s*:\s*'), '')
+        .replaceAll(
+          RegExp(
+            r'^\s*cookie\s*:\s*',
+            caseSensitive: false,
+            multiLine: true,
+          ),
+          '',
+        )
         .replaceAll(RegExp(r'[\r\n]+'), '; ');
     for (final part in normalized.split(';')) {
       final pair = part.trim();
