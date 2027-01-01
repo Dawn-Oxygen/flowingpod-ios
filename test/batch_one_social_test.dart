@@ -559,7 +559,8 @@ void main() {
       await tester.tap(find.byTooltip('发送私信'));
       await tester.pumpAndSettle();
       expect(find.text('对方仅接收关注人的私信'), findsOneWidget);
-      expect(find.text('发不出去的消息'), findsNothing);
+      // Only the TextField draft remains; the optimistic bubble was removed.
+      expect(find.text('发不出去的消息'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
@@ -603,7 +604,7 @@ void main() {
       await tester.tap(find.text('关注'));
       await tester.pumpAndSettle();
       expect(repo.followCalls.single, (88, true));
-      expect(find.text('已关注'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, '已关注'), findsOneWidget);
 
       await tester.tap(find.text('发私信'));
       await tester.pumpAndSettle();
@@ -617,7 +618,11 @@ void main() {
       final repo = _FakeBatchRepo(baseClient);
       await tester.pumpWidget(
         await wrap(
-          const FollowListPage(userId: 7, followers: true),
+          const FollowListPage(
+            key: ValueKey('fans'),
+            userId: 7,
+            followers: true,
+          ),
           repo: repo,
         ),
       );
@@ -626,7 +631,11 @@ void main() {
 
       await tester.pumpWidget(
         await wrap(
-          const FollowListPage(userId: 7, followers: false),
+          const FollowListPage(
+            key: ValueKey('follows'),
+            userId: 7,
+            followers: false,
+          ),
           repo: repo,
         ),
       );
@@ -754,7 +763,8 @@ void main() {
 
       await tester.enterText(find.byType(TextField), '夜曲');
       await tester.pump();
-      expect(find.text('夜曲'), findsOneWidget);
+      // One in the search field, one in the filtered track list.
+      expect(find.text('夜曲'), findsNWidgets(2));
       expect(find.text('晴天'), findsNothing);
       expect(find.textContaining('筛选出 1 首'), findsOneWidget);
     });
