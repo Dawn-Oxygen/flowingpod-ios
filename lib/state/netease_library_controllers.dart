@@ -59,6 +59,29 @@ class NeteasePlaylistTracksController extends AsyncNotifier<List<MediaTrack>> {
     return _repository.fetchPlaylistTracks(playlistId);
   }
 
+  /// Adds [tracks] to the playlist and persists them on the server.
+  Future<void> addTracks(List<MediaTrack> tracks) async {
+    final current = state.value;
+    if (tracks.isEmpty) return;
+    final ids = [
+      for (final track in tracks)
+        if (track.songId > 0) track.songId,
+    ];
+    if (ids.isEmpty) return;
+    await _repository.addTracksToPlaylist(playlistId, ids);
+    if (!ref.mounted) return;
+    if (current == null) {
+      ref.invalidateSelf();
+      return;
+    }
+    final existingIds = {for (final track in current) track.songId};
+    final fresh = [
+      for (final track in tracks)
+        if (track.songId > 0 && !existingIds.contains(track.songId)) track,
+    ];
+    state = AsyncData([...current, ...fresh]);
+  }
+
   /// Removes [tracks] from the playlist, updating the list optimistically.
   Future<void> removeTracks(List<MediaTrack> tracks) async {
     final current = state.value;
@@ -100,6 +123,67 @@ class NeteasePlaylistTracksController extends AsyncNotifier<List<MediaTrack>> {
       ]);
     } on ApiException {
       state = AsyncData(previous);
+      rethrow;
+    }
+  }
+}
+
+/// Song ids in the NetEase cloud 我喜欢的音乐 playlist.
+///
+/// Sourced from the account's `specialType == 5` playlist so a like made on
+/// another device also lights the heart here. Optimistic writes roll back when
+/// the API rejects them.
+final AsyncNotifierProvider<CloudLikedSongsController, Set<int>>
+cloudLikedSongIdsProvider =
+    AsyncNotifierProvider<CloudLikedSongsController, Set<int>>(
+      CloudLikedSongsController.new,
+    );
+
+class CloudLikedSongsController extends AsyncNotifier<Set<int>> {
+  NeteaseRepository get _repository => ref.read(neteaseRepositoryProvider);
+
+  @override
+  Future<Set<int>> build() async {
+    final userId = ref.watch(
+      neteaseAuthProvider.select((state) => state.user?.userId),
+    );
+    if (userId == null || !_repository.isLoggedIn) return const <int>{};
+    final playlists = await ref.watch(neteasePlaylistsProvider.future);
+    int? likedPlaylistId;
+    for (final playlist in playlists) {
+      if (playlist.isLiked) {
+        likedPlaylistId = playlist.id;
+        break;
+      }
+    }
+    if (likedPlaylistId == null) return const <int>{};
+    final tracks = await ref.watch(
+      neteasePlaylistTracksProvider(likedPlaylistId).future,
+    );
+    return {
+      for (final track in tracks)
+        if (track.songId > 0) track.songId,
+    };
+  }
+
+  Future<void> setLike(int songId, {required bool like}) async {
+    if (songId <= 0) return;
+    final previous = state.value ?? const <int>{};
+    if (state.hasValue &&
+        (like ? previous.contains(songId) : !previous.contains(songId))) {
+      return;
+    }
+    final next = {...previous};
+    if (like) {
+      next.add(songId);
+    } else {
+      next.remove(songId);
+    }
+    state = AsyncData(next);
+    try {
+      await _repository.likeSong(songId, like: like);
+    } catch (_) {
+      if (ref.mounted) state = AsyncData(previous);
       rethrow;
     }
   }

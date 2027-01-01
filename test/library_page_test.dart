@@ -81,6 +81,7 @@ void main() {
     expect(find.text('媒体库'), findsOneWidget);
     expect(find.text('歌单'), findsOneWidget);
     expect(find.text('播放历史'), findsOneWidget);
+    expect(find.text('已下载'), findsOneWidget);
     expect(find.text('本地歌单'), findsOneWidget);
     expect(find.text(LocalPlaylist.likedName), findsOneWidget);
     expect(find.text('1 首'), findsOneWidget);

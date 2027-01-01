@@ -156,3 +156,42 @@ class NeteaseHotSearchItem {
         iconUrl: JsonUtils.string(json['iconUrl'] ?? json['imgUrl']),
       );
 }
+
+/// Public profile summary of a NetEase user (`/v1/user/detail/{uid}`).
+class NeteaseUserDetail {
+  const NeteaseUserDetail({
+    required this.userId,
+    required this.nickname,
+    this.avatarUrl = '',
+    this.signature = '',
+    this.follows = 0,
+    this.followeds = 0,
+    this.eventCount = 0,
+  });
+
+  final int userId;
+  final String nickname;
+  final String avatarUrl;
+  final String signature;
+
+  /// Number of accounts this user follows (`follows` in the API).
+  final int follows;
+
+  /// Number of followers (`followeds` in the API).
+  final int followeds;
+  final int eventCount;
+
+  factory NeteaseUserDetail.fromJson(Map<String, dynamic> json) {
+    final profile = JsonUtils.map(json['profile']);
+    final source = profile.isNotEmpty ? profile : json;
+    return NeteaseUserDetail(
+      userId: JsonUtils.integer(source['userId'] ?? json['userId']),
+      nickname: JsonUtils.string(source['nickname'], fallback: '网易云用户'),
+      avatarUrl: JsonUtils.string(source['avatarUrl']),
+      signature: JsonUtils.string(source['signature']),
+      follows: JsonUtils.integer(json['follows']),
+      followeds: JsonUtils.integer(json['followeds']),
+      eventCount: JsonUtils.integer(json['eventCount']),
+    );
+  }
+}

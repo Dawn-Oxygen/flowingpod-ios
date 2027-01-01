@@ -56,9 +56,13 @@ final Provider<NeteaseRepository> neteaseRepositoryProvider =
 
 /// Resolves and saves downloadable audio files.
 final Provider<DownloadService> downloadServiceProvider =
-    Provider<DownloadService>(
-      (ref) => DownloadService(ref.watch(neteaseRepositoryProvider)),
-    );
+    Provider<DownloadService>((ref) {
+      final service = DownloadService(
+        ref.watch(neteaseRepositoryProvider),
+      );
+      ref.onDispose(service.dispose);
+      return service;
+    });
 
 /// Playback cache shared by the audio service and the settings page.
 final Provider<AudioCache> audioCacheProvider = Provider<AudioCache>(

@@ -26,6 +26,8 @@ class PlaylistsTab extends ConsumerStatefulWidget {
 
 class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
   bool _neteaseExpanded = false;
+  bool _createdExpanded = true;
+  bool _collectedExpanded = true;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +61,7 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
             SliverToBoxAdapter(
               child: _cloudHeader(
                 title: '网易云音乐',
-                addTooltip: '新建歌单',
+                addTooltip: '新建网易云歌单',
                 expanded: _neteaseExpanded,
                 onToggle: () =>
                     setState(() => _neteaseExpanded = !_neteaseExpanded),
@@ -119,15 +121,76 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
             const SliverToBoxAdapter(child: _EmptyRow(message: '暂无歌单')),
           ];
         }
+        final userId = ref.watch(
+          neteaseAuthProvider.select((state) => state.user?.userId),
+        );
+        final created = <NeteasePlaylist>[];
+        final collected = <NeteasePlaylist>[];
+        for (final playlist in list) {
+          final owned =
+              playlist.isLiked ||
+              playlist.userId == userId ||
+              (!playlist.subscribed && (userId == null || playlist.userId == 0));
+          (owned ? created : collected).add(playlist);
+        }
         return [
-          SliverList.builder(
-            itemCount: list.length,
-            itemBuilder: (context, index) =>
-                _NeteaseTile(playlist: list[index]),
+          ..._groupSlivers(
+            title: '我创建的',
+            items: created,
+            owned: true,
+            expanded: _createdExpanded,
+            onToggle: () =>
+                setState(() => _createdExpanded = !_createdExpanded),
+          ),
+          ..._groupSlivers(
+            title: '我收藏的',
+            items: collected,
+            owned: false,
+            expanded: _collectedExpanded,
+            onToggle: () =>
+                setState(() => _collectedExpanded = !_collectedExpanded),
           ),
         ];
       },
     );
+  }
+
+  List<Widget> _groupSlivers({
+    required String title,
+    required List<NeteasePlaylist> items,
+    required bool owned,
+    required bool expanded,
+    required VoidCallback onToggle,
+  }) {
+    if (items.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(
+        child: ListTile(
+          dense: true,
+          visualDensity: VisualDensity.compact,
+          title: Text(
+            '$title (${items.length})',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          trailing: IconButton(
+            tooltip: expanded ? '收起' : '展开',
+            icon: Icon(
+              expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+            ),
+            onPressed: onToggle,
+          ),
+          onTap: onToggle,
+        ),
+      ),
+      if (expanded)
+        SliverList.builder(
+          itemCount: items.length,
+          itemBuilder: (context, index) =>
+              _NeteaseTile(playlist: items[index], owned: owned),
+        ),
+    ];
   }
 
   Future<void> _refresh(
@@ -179,6 +242,8 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
         await _renameLocal(context, ref, playlist);
       case _TileAction.delete:
         await _deleteLocal(context, ref, playlist);
+      case _TileAction.unsubscribe:
+        break;
     }
   }
 
@@ -241,16 +306,26 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
 }
 
 /// Entries the long-press menu of a playlist row can return.
-enum _TileAction { rename, delete }
+enum _TileAction { rename, delete, unsubscribe }
 
 /// Shows the long-press menu for the row named [title].
-Future<_TileAction?> _showTileMenu(BuildContext context, String title) =>
-    showModalBottomSheet<_TileAction>(
-      context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => _TileActionSheet(title: title),
-    );
+Future<_TileAction?> _showTileMenu(
+  BuildContext context,
+  String title, {
+  bool canRename = true,
+  bool canDelete = true,
+  bool canUnsubscribe = false,
+}) => showModalBottomSheet<_TileAction>(
+  context: context,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (_) => _TileActionSheet(
+    title: title,
+    canRename: canRename,
+    canDelete: canDelete,
+    canUnsubscribe: canUnsubscribe,
+  ),
+);
 
 Future<String?> _askName(
   BuildContext context, {
@@ -296,9 +371,17 @@ Future<bool> _confirm(
 }
 
 class _TileActionSheet extends StatelessWidget {
-  const _TileActionSheet({required this.title});
+  const _TileActionSheet({
+    required this.title,
+    this.canRename = true,
+    this.canDelete = true,
+    this.canUnsubscribe = false,
+  });
 
   final String title;
+  final bool canRename;
+  final bool canDelete;
+  final bool canUnsubscribe;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -316,25 +399,34 @@ class _TileActionSheet extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        ListTile(
-          leading: const Icon(Icons.drive_file_rename_outline_rounded),
-          title: const Text('重命名'),
-          onTap: () => Navigator.of(context).pop(_TileAction.rename),
-        ),
-        ListTile(
-          leading: const Icon(Icons.delete_outline_rounded),
-          title: const Text('删除'),
-          onTap: () => Navigator.of(context).pop(_TileAction.delete),
-        ),
+        if (canRename)
+          ListTile(
+            leading: const Icon(Icons.drive_file_rename_outline_rounded),
+            title: const Text('重命名'),
+            onTap: () => Navigator.of(context).pop(_TileAction.rename),
+          ),
+        if (canDelete)
+          ListTile(
+            leading: const Icon(Icons.delete_outline_rounded),
+            title: const Text('删除'),
+            onTap: () => Navigator.of(context).pop(_TileAction.delete),
+          ),
+        if (canUnsubscribe)
+          ListTile(
+            leading: const Icon(Icons.bookmark_remove_outlined),
+            title: const Text('取消收藏歌单'),
+            onTap: () => Navigator.of(context).pop(_TileAction.unsubscribe),
+          ),
       ],
     ),
   );
 }
 
 class _NeteaseTile extends ConsumerWidget {
-  const _NeteaseTile({required this.playlist});
+  const _NeteaseTile({required this.playlist, required this.owned});
 
   final NeteasePlaylist playlist;
+  final bool owned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -360,13 +452,33 @@ class _NeteaseTile extends ConsumerWidget {
   }
 
   Future<void> _actions(BuildContext context, WidgetRef ref) async {
-    final action = await _showTileMenu(context, playlist.name);
+    final action = await _showTileMenu(
+      context,
+      playlist.name,
+      canRename: owned,
+      canDelete: owned,
+      canUnsubscribe: !owned,
+    );
     if (action == null || !context.mounted) return;
     switch (action) {
       case _TileAction.rename:
         await _rename(context, ref);
       case _TileAction.delete:
         await _delete(context, ref);
+      case _TileAction.unsubscribe:
+        await _unsubscribe(context, ref);
+    }
+  }
+
+  Future<void> _unsubscribe(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref
+          .read(neteaseRepositoryProvider)
+          .subscribePlaylist(playlist.id, subscribe: false);
+      await ref.read(neteasePlaylistsProvider.notifier).reload();
+      if (context.mounted) _toast(context, '已取消收藏该歌单');
+    } on ApiException catch (error) {
+      if (context.mounted) _toast(context, error.message);
     }
   }
 

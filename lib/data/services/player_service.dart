@@ -1030,6 +1030,12 @@ class FlowingAudioService extends BaseAudioHandler
         }
       }
 
+      if (local == null &&
+          resolved.localFilePath != null &&
+          resolved.songId <= 0) {
+        throw const ApiException(code: -404, message: '本地文件不存在，可能已被删除');
+      }
+
       if (local == null) {
         final playable = await _playableFor(resolved);
         if (token != _loadToken) return;
@@ -1207,7 +1213,13 @@ class FlowingAudioService extends BaseAudioHandler
   }
 
   /// The already-downloaded file for [track], if any.
-  Future<File?> _findLocalAudio(MediaTrack track) {
+  Future<File?> _findLocalAudio(MediaTrack track) async {
+    final explicitPath = track.localFilePath;
+    if (explicitPath != null && explicitPath.isNotEmpty) {
+      final file = File(explicitPath);
+      if (await file.exists()) return file;
+      return null;
+    }
     final directory = SettingsRepository(_prefs).loadDownloadDirectory();
     return LocalMedia.find(track, directory);
   }
@@ -1298,6 +1310,7 @@ class FlowingAudioService extends BaseAudioHandler
   /// Validates that the entry at [index] carries a playable song id.
   Future<int> _resolveIndexIfNeeded(int index) async {
     if (index < 0 || index >= _queue.length) return index;
+    if (_queue[index].localFilePath != null) return index;
     if (_queue[index].songId <= 0) {
       throw const ApiException(code: -400, message: '无效的歌曲');
     }

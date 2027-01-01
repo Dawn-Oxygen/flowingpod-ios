@@ -1,6 +1,7 @@
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
+import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,9 +66,15 @@ class LocalPlaylistsController extends Notifier<List<LocalPlaylist>> {
   }
 }
 
-/// Whether [track] is stored in the built-in 我喜欢的音乐 playlist.
+/// Whether [track] is stored in 我喜欢的音乐 locally or on the NetEase cloud.
 final trackFavouredProvider = Provider.family<bool, MediaTrack>((ref, track) {
-  return ref.watch(
-    likedTracksProvider.select((tracks) => tracks.any((item) => item.id == track.id)),
+  final local = ref.watch(
+    likedTracksProvider.select(
+      (tracks) => tracks.any((item) => item.id == track.id),
+    ),
   );
+  if (local) return true;
+  if (track.songId <= 0) return false;
+  final cloudIds = ref.watch(cloudLikedSongIdsProvider).value;
+  return cloudIds?.contains(track.songId) ?? false;
 }, isAutoDispose: true);

@@ -16,6 +16,7 @@ class MediaTrack {
     this.duration = Duration.zero,
     this.playCount = 0,
     this.vip = false,
+    this.localFilePath,
   });
 
   final String title;
@@ -33,8 +34,14 @@ class MediaTrack {
   /// NetEase VIP-only song (`fee == 1`).
   final bool vip;
 
+  /// Absolute path when this entry points at an on-device audio file; local
+  /// entries play directly from disk even when they have no NetEase `songId`.
+  final String? localFilePath;
+
   /// A stable identity for a queue entry.
-  String get id => 'netease:$songId';
+  String get id => localFilePath != null
+      ? 'local:$localFilePath'
+      : 'netease:$songId';
 
   /// `true` once the entry carries a playable NetEase song id.
   bool get isResolved => songId > 0;
@@ -55,6 +62,9 @@ class MediaTrack {
     duration: Duration(milliseconds: JsonUtils.integer(json['durationMs'])),
     playCount: JsonUtils.integer(json['playCount']),
     vip: json['vip'] == true,
+    localFilePath: json['localFilePath'] is String
+        ? json['localFilePath'] as String
+        : null,
   );
 
   Map<String, dynamic> toJson() => {
@@ -68,6 +78,7 @@ class MediaTrack {
     'durationMs': duration.inMilliseconds,
     'playCount': playCount,
     'vip': vip,
+    if (localFilePath != null) 'localFilePath': localFilePath,
   };
 
   MediaTrack copyWith({
@@ -81,6 +92,7 @@ class MediaTrack {
     Duration? duration,
     int? playCount,
     bool? vip,
+    String? localFilePath,
   }) => MediaTrack(
     title: title ?? this.title,
     artist: artist ?? this.artist,
@@ -92,14 +104,14 @@ class MediaTrack {
     duration: duration ?? this.duration,
     playCount: playCount ?? this.playCount,
     vip: vip ?? this.vip,
+    localFilePath: localFilePath ?? this.localFilePath,
   );
 
   @override
-  bool operator ==(Object other) =>
-      other is MediaTrack && other.songId == songId;
+  bool operator ==(Object other) => other is MediaTrack && other.id == id;
 
   @override
-  int get hashCode => songId.hashCode;
+  int get hashCode => id.hashCode;
 
   @override
   String toString() => 'MediaTrack($id, $title)';

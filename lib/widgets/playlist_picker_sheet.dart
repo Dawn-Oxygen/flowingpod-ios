@@ -80,36 +80,53 @@ Future<String?> applyPlaylistSelections(
       }
     }
 
-    final neteasePlaylists = {
+    final neteaseToAdd = {
       for (final selection in selected)
-        if (selection.source == PlaylistSource.netease)
+        if (selection.source == PlaylistSource.netease &&
+            !initial.contains(selection))
           int.tryParse(selection.id) ?? 0,
     }..remove(0);
-    if (neteasePlaylists.isNotEmpty) {
-      final songIds = [
-        for (final track in tracks)
-          if (track.songId > 0) track.songId,
-      ];
-      if (songIds.isNotEmpty) {
-        final repository = ref.read(neteaseRepositoryProvider);
-        final errors = <ApiException>[];
-        await _forEachConcurrent(
-          neteasePlaylists.toList(),
-          _maxConcurrentWrites,
-          (playlistId) async {
-            try {
-              await repository.addTracksToPlaylist(playlistId, songIds);
-            } on ApiException catch (error) {
-              errors.add(error);
-            }
-          },
-        );
-        ref.invalidate(neteasePlaylistsProvider);
-        for (final playlistId in neteasePlaylists) {
-          ref.invalidate(neteasePlaylistTracksProvider(playlistId));
-        }
-        if (errors.isNotEmpty) throw errors.first;
+    final neteaseToRemove = {
+      for (final selection in initial)
+        if (selection.source == PlaylistSource.netease &&
+            !selected.contains(selection))
+          int.tryParse(selection.id) ?? 0,
+    }..remove(0);
+    final songIds = [
+      for (final track in tracks)
+        if (track.songId > 0) track.songId,
+    ];
+    if ((neteaseToAdd.isNotEmpty || neteaseToRemove.isNotEmpty) &&
+        songIds.isNotEmpty) {
+      final repository = ref.read(neteaseRepositoryProvider);
+      final errors = <ApiException>[];
+      await _forEachConcurrent(
+        neteaseToAdd.toList(),
+        _maxConcurrentWrites,
+        (playlistId) async {
+          try {
+            await repository.addTracksToPlaylist(playlistId, songIds);
+          } on ApiException catch (error) {
+            errors.add(error);
+          }
+        },
+      );
+      await _forEachConcurrent(
+        neteaseToRemove.toList(),
+        _maxConcurrentWrites,
+        (playlistId) async {
+          try {
+            await repository.removeTracksFromPlaylist(playlistId, songIds);
+          } on ApiException catch (error) {
+            errors.add(error);
+          }
+        },
+      );
+      ref.invalidate(neteasePlaylistsProvider);
+      for (final playlistId in {...neteaseToAdd, ...neteaseToRemove}) {
+        ref.invalidate(neteasePlaylistTracksProvider(playlistId));
       }
+      if (errors.isNotEmpty) throw errors.first;
     }
     return null;
   } on ApiException catch (error) {
@@ -177,8 +194,7 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
     final neteaseLoggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
-    final showNetease =
-        widget.origin == PlaylistSource.netease && neteaseLoggedIn;
+    final showNetease = neteaseLoggedIn;
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.72,
@@ -277,13 +293,21 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
 
   Widget _neteasePlaylists() {
     final playlists = ref.watch(neteasePlaylistsProvider);
+    final userId = ref.watch(
+      neteaseAuthProvider.select((state) => state.user?.userId),
+    );
     return playlists.when(
       loading: () => const _LoadingRow(),
       error: (error, _) => _ErrorRow(message: '$error'),
       data: (list) {
         final visible = [
           for (final playlist in list)
-            if (_show('${playlist.id}', PlaylistSource.netease)) playlist,
+            // Only playlists the account owns accept track additions.
+            if (_show('${playlist.id}', PlaylistSource.netease) &&
+                (playlist.isLiked ||
+                    playlist.userId == userId ||
+                    (userId != null && !playlist.subscribed)))
+              playlist,
         ];
         if (visible.isEmpty) return const _EmptyRow(message: '暂无歌单');
         return Column(

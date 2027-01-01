@@ -28,10 +28,14 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
   static const int _pageSize = 20;
 
   final ScrollController _controller = ScrollController();
+  final TextEditingController _composer = TextEditingController();
+  final FocusNode _composerFocus = FocusNode();
   final List<NeteaseComment> _items = [];
   final Set<int> _pendingLikes = {};
+  NeteaseComment? _replyTo;
   int _page = 1;
   bool _loading = false;
+  bool _sending = false;
   bool _hasMore = true;
   String? _error;
 
@@ -47,7 +51,60 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
     _controller
       ..removeListener(_onScroll)
       ..dispose();
+    _composer.dispose();
+    _composerFocus.dispose();
     super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_sending) return;
+    final text = _composer.text.trim();
+    if (text.isEmpty) return;
+    if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请先登录网易云账号再发表评论')),
+      );
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await ref.read(neteaseRepositoryProvider).sendComment(
+            type: widget.type,
+            resourceId: widget.resourceId,
+            content: text,
+            replyToCommentId: _replyTo?.commentId,
+          );
+      if (!mounted) return;
+      setState(() {
+        _replyTo = null;
+        _composer.clear();
+      });
+      _composerFocus.unfocus();
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('评论已发布'), duration: Duration(seconds: 2)),
+      );
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message), duration: const Duration(seconds: 2)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('发布失败，请稍后重试'), duration: Duration(seconds: 2)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _startReply(NeteaseComment comment) {
+    setState(() => _replyTo = comment);
+    _composerFocus.requestFocus();
   }
 
   void _onScroll() {
@@ -148,64 +205,156 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final list = RefreshIndicator(
+      onRefresh: _refresh,
+      child: _items.isEmpty && !_loading
+          ? ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Center(child: Text(_error ?? '暂无评论')),
+                ),
+              ],
+            )
+          : ListView.builder(
+              controller: _controller,
+              padding: const EdgeInsets.only(bottom: 24),
+              itemCount: _items.length + 1,
+              itemBuilder: (context, index) {
+                if (index == _items.length) {
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : (_error != null
+                                ? TextButton(
+                                    onPressed: _loadMore,
+                                    child: Text(_error!),
+                                  )
+                                : Text(
+                                    _hasMore ? '' : '没有更多了',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  )),
+                    ),
+                  );
+                }
+                return _CommentRow(
+                  comment: _items[index],
+                  onLike: () => _toggleLike(index),
+                  onReply: () => _startReply(_items[index]),
+                );
+              },
+            ),
+    );
+
     return PlayerScaffold(
       title: Text('评论 · ${widget.title}', maxLines: 1, overflow: TextOverflow.ellipsis),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: _items.isEmpty && !_loading
-            ? ListView(
+      body: Column(
+        children: [
+          Expanded(child: list),
+          _buildComposer(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComposer(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final replyTo = _replyTo;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 8, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (replyTo != null)
+              Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Center(child: Text(_error ?? '暂无评论')),
+                  Expanded(
+                    child: Text(
+                      '回复 @${replyTo.nickname}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '取消回复',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                    onPressed: () => setState(() => _replyTo = null),
                   ),
                 ],
-              )
-            : ListView.builder(
-                controller: _controller,
-                padding: const EdgeInsets.only(bottom: 24),
-                itemCount: _items.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == _items.length) {
-                    return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Center(
-                        child: _loading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : (_error != null
-                                  ? TextButton(
-                                      onPressed: _loadMore,
-                                      child: Text(_error!),
-                                    )
-                                  : Text(
-                                      _hasMore ? '' : '没有更多了',
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    )),
-                      ),
-                    );
-                  }
-                  return _CommentRow(
-                    comment: _items[index],
-                    onLike: () => _toggleLike(index),
-                  );
-                },
               ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _composer,
+                    focusNode: _composerFocus,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 200,
+                    decoration: InputDecoration(
+                      counterText: '',
+                      hintText: replyTo == null
+                          ? '发表你的评论…'
+                          : '回复 ${replyTo.nickname}…',
+                      isDense: true,
+                      filled: true,
+                      fillColor: scheme.surfaceContainerHighest.withValues(
+                        alpha: 0.5,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onSubmitted: (_) => _send(),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '发送评论',
+                  onPressed: _sending ? null : _send,
+                  icon: _sending
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(Icons.send_rounded, color: scheme.primary),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _CommentRow extends StatelessWidget {
-  const _CommentRow({required this.comment, required this.onLike});
+  const _CommentRow({
+    required this.comment,
+    required this.onLike,
+    required this.onReply,
+  });
 
   final NeteaseComment comment;
   final VoidCallback onLike;
+  final VoidCallback onReply;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +396,19 @@ class _CommentRow extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              InkWell(
+                onTap: onReply,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Text(
+                    '回复',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.outline,
+                    ),
+                  ),
+                ),
+              ),
               InkWell(
                 onTap: onLike,
                 borderRadius: BorderRadius.circular(12),

@@ -167,6 +167,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
     _syncKeys();
     final lines = widget.lyric.lines;
     final offsetMs = ref.watch(lyricOffsetProvider);
+    final showTranslation = ref.watch(showLyricTranslationProvider);
     final activeIndex = ref.watch(
       playbackPositionProvider.select((position) {
         final value = position.value;
@@ -200,6 +201,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
                     key: _keys[index],
                     line: lines[index],
                     active: index == activeIndex,
+                    showTranslation: showTranslation,
                     onDoubleTap: () {
                       final ms =
                           lines[index].time.inMilliseconds - offsetMs;
@@ -224,11 +226,13 @@ class _LyricLineTile extends StatelessWidget {
     super.key,
     required this.line,
     required this.active,
+    required this.showTranslation,
     required this.onDoubleTap,
   });
 
   final LyricLine line;
   final bool active;
+  final bool showTranslation;
   final VoidCallback onDoubleTap;
 
   @override
@@ -274,7 +278,7 @@ class _LyricLineTile extends StatelessWidget {
                   textAlign: TextAlign.left,
                   style: textStyle,
                 ),
-              if (line.translation != null)
+              if (showTranslation && line.translation != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
@@ -351,6 +355,7 @@ class _LyricToolsBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offsetMs = ref.watch(lyricOffsetProvider);
+    final showTranslation = ref.watch(showLyricTranslationProvider);
     final scheme = Theme.of(context).colorScheme;
     // Absorb taps so the surrounding player view does not close on tool clicks.
     return GestureDetector(
@@ -370,6 +375,17 @@ class _LyricToolsBar extends ConsumerWidget {
                     : '偏移 ${(offsetMs / 1000).toStringAsFixed(1)}s',
                 style: const TextStyle(fontSize: 12),
               ),
+            ),
+            IconButton(
+              tooltip: showTranslation ? '隐藏翻译' : '显示翻译',
+              icon: Icon(
+                Icons.translate_rounded,
+                size: 18,
+                color: showTranslation ? scheme.primary : scheme.outline,
+              ),
+              onPressed: () => ref
+                  .read(showLyricTranslationProvider.notifier)
+                  .toggle(),
             ),
             IconButton(
               tooltip: '复制歌词',

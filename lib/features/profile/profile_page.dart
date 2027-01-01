@@ -1,5 +1,7 @@
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
+import 'package:flowingpod/features/profile/user_assets_pages.dart';
 import 'package:flowingpod/features/settings/settings_page.dart';
+import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/widgets/netease_account_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,12 +12,45 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final userId = ref.watch(
+      neteaseAuthProvider.select((state) => state.user?.userId),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('我的')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           const NeteaseAccountCard(),
+          if (userId != null) ...[
+            _UserStatsStrip(userId: userId),
+            ListTile(
+              leading: const Icon(Icons.bar_chart_rounded),
+              title: const Text('听歌排行'),
+              subtitle: const Text('最近一周与所有时间播放记录'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => UserRecordPage(userId: userId),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.people_outline_rounded),
+              title: const Text('收藏的歌手'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SubscribedArtistsPage(),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_outlined),
+              title: const Text('我的云盘'),
+              subtitle: const Text('网易云盘音乐在线播放'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CloudMusicPage()),
+              ),
+            ),
+          ],
           ListTile(
             leading: const Icon(Icons.settings_outlined),
             title: const Text('设置'),
@@ -23,15 +58,34 @@ class ProfilePage extends ConsumerWidget {
               MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.cloud_outlined),
-            title: const Text('我的云盘'),
-            subtitle: const Text('网易云盘音乐在线播放'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CloudMusicPage()),
-            ),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _UserStatsStrip extends ConsumerWidget {
+  const _UserStatsStrip({required this.userId});
+
+  final int userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(userDetailProvider(userId));
+    return detail.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (data) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Row(
+          children: [
+            Text('关注 ${data.follows}'),
+            const SizedBox(width: 16),
+            Text('粉丝 ${data.followeds}'),
+            const SizedBox(width: 16),
+            Text('动态 ${data.eventCount}'),
+          ],
+        ),
       ),
     );
   }

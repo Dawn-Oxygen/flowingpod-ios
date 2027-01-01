@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flowingpod/core/models/media_track.dart';
@@ -237,7 +238,9 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
             quality: quality,
             directory: ref.read(downloadDirectoryProvider),
           );
-      message = '已开始下载（${result.qualityLabel}），进度可在通知栏查看';
+      message = Platform.isAndroid
+          ? '已开始下载（${result.qualityLabel}），进度可在通知栏查看'
+          : '已下载完成（${result.qualityLabel}），可在「已下载」中播放';
     } on DownloadException catch (error) {
       message = error.message;
     } catch (_) {
@@ -304,7 +307,7 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
                         : null,
                   ),
                   onPressed: () =>
-                      FavoriteSheet.show(context, ref, track: track),
+                      FavoriteSheet.toggle(context, ref, track: track),
                 ),
             ],
           ),

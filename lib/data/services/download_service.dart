@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
@@ -18,8 +20,7 @@ class DownloadException implements Exception {
   String toString() => message;
 }
 
-/// A download handed to the Android service; progress is shown by a
-/// notification, so no further work happens on the Dart side.
+/// Where the finished download was written and at which served quality.
 class QueuedDownload {
   const QueuedDownload({required this.file, required this.qualityLabel});
 
@@ -27,9 +28,44 @@ class QueuedDownload {
   final String qualityLabel;
 }
 
-/// Resolves a playable stream and hands it to the background downloader.
+/// Progress event of an in-app (non-Android bridge) download.
+class DownloadProgress {
+  const DownloadProgress({
+    required this.track,
+    required this.received,
+    required this.total,
+    this.done = false,
+    this.error,
+  });
+
+  final MediaTrack track;
+  final int received;
+  final int total;
+  final bool done;
+  final String? error;
+
+  double? get fraction =>
+      total > 0 ? (received / total).clamp(0.0, 1.0) : null;
+}
+
+/// Resolves a playable stream and downloads it to local storage.
+///
+/// Android hands the transfer to the native foreground service (progress in a
+/// system notification). Other platforms (such as iOS) stream the file directly
+/// into place with Dio and report progress through [progressStream].
 class DownloadService {
-  DownloadService(this._neteaseRepository);
+  DownloadService(
+    this._neteaseRepository, {
+    Dio? dio,
+    bool? directDownload,
+  })  : _dio = dio ??
+            Dio(
+              BaseOptions(
+                connectTimeout: const Duration(seconds: 15),
+                receiveTimeout: const Duration(minutes: 5),
+              ),
+            ),
+        _directDownload = directDownload;
 
   static const Map<String, String> _neteaseHeaders = {
     'User-Agent':
@@ -41,9 +77,25 @@ class DownloadService {
   static const Set<String> _knownExtensions = LocalMedia.extensions;
 
   final NeteaseRepository _neteaseRepository;
+  final Dio _dio;
+  final bool? _directDownload;
+  final StreamController<DownloadProgress> _progressController =
+      StreamController<DownloadProgress>.broadcast();
+  final Map<String, DownloadProgress> _active = {};
 
-  /// Resolves [track] and starts downloading it into [directory], defaulting to
-  /// the shared Music folder. Uses [quality], or 极高 when not specified.
+  Stream<DownloadProgress> get progressStream => _progressController.stream;
+
+  /// In-flight direct downloads keyed by `track.id`.
+  Map<String, DownloadProgress> get activeDownloads => Map.unmodifiable(_active);
+
+  bool get _useDirectDownload => _directDownload ?? !Platform.isAndroid;
+
+  void dispose() {
+    _progressController.close();
+  }
+
+  /// Resolves [track] and downloads it into [directory], defaulting to
+  /// the Music folder. Uses [quality], or 极高 when not specified.
   Future<QueuedDownload> enqueue(
     MediaTrack track, {
     NeteaseQuality? quality,
@@ -68,19 +120,99 @@ class DownloadService {
     }
 
     final file = await _availableFile(folder, track, resolved.extension);
-    final started = await DownloadBridge.enqueueDownload(
-      urls: [resolved.url],
-      headers: resolved.headers,
-      filePath: file.path,
-      title: track.title,
-      subtitle: [track.artist, resolved.qualityLabel]
-          .where((part) => part.trim().isNotEmpty)
-          .join(' · '),
-    );
-    if (!started) {
-      throw const DownloadException('无法启动后台下载，请稍后重试');
+    if (_useDirectDownload) {
+      await _downloadDirect(track, resolved, file);
+    } else {
+      final started = await DownloadBridge.enqueueDownload(
+        urls: [resolved.url],
+        headers: resolved.headers,
+        filePath: file.path,
+        title: track.title,
+        subtitle: [track.artist, resolved.qualityLabel]
+            .where((part) => part.trim().isNotEmpty)
+            .join(' · '),
+      );
+      if (!started) {
+        throw const DownloadException('无法启动后台下载，请稍后重试');
+      }
     }
     return QueuedDownload(file: file, qualityLabel: resolved.qualityLabel);
+  }
+
+  Future<void> _downloadDirect(
+    MediaTrack track,
+    _ResolvedDownload resolved,
+    File target,
+  ) async {
+    final part = File('${target.path}.part');
+    var latest = DownloadProgress(track: track, received: 0, total: 0);
+    _active[track.id] = latest;
+    _progressController.add(latest);
+    try {
+      await _dio.download(
+        resolved.url,
+        part.path,
+        options: Options(
+          headers: resolved.headers,
+          responseType: ResponseType.stream,
+        ),
+        onReceiveProgress: (received, total) {
+          latest = DownloadProgress(
+            track: track,
+            received: received,
+            total: total,
+          );
+          _active[track.id] = latest;
+          if (!_progressController.isClosed) _progressController.add(latest);
+        },
+      );
+      if (await target.exists()) await target.delete();
+      await part.rename(target.path);
+      final done = DownloadProgress(
+        track: track,
+        received: latest.received,
+        total: latest.total,
+        done: true,
+      );
+      _active.remove(track.id);
+      if (!_progressController.isClosed) _progressController.add(done);
+    } on DioException catch (error) {
+      await _cleanupPart(part);
+      _active.remove(track.id);
+      final message = switch (error.type) {
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.receiveTimeout => '下载超时，请检查网络后重试',
+        _ => '下载失败：网络中断或服务器无响应',
+      };
+      final failed = DownloadProgress(
+        track: track,
+        received: latest.received,
+        total: latest.total,
+        error: message,
+      );
+      if (!_progressController.isClosed) _progressController.add(failed);
+      throw DownloadException(message);
+    } catch (error) {
+      await _cleanupPart(part);
+      _active.remove(track.id);
+      const message = '保存文件失败，请检查存储空间';
+      final failed = DownloadProgress(
+        track: track,
+        received: latest.received,
+        total: latest.total,
+        error: message,
+      );
+      if (!_progressController.isClosed) _progressController.add(failed);
+      throw const DownloadException(message);
+    }
+  }
+
+  Future<void> _cleanupPart(File part) async {
+    try {
+      if (await part.exists()) await part.delete();
+    } catch (_) {
+      // Best-effort cleanup of partial download files.
+    }
   }
 
   Future<_ResolvedDownload> _resolve(

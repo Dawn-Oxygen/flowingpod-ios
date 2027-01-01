@@ -1,14 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flowingpod/app.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
+import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +22,16 @@ Future<void> main() async {
   PaintingBinding.instance.imageCache
     ..maximumSizeBytes = 32 << 20
     ..maximumSize = 300;
+
+  if (!Platform.isAndroid) {
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      StoragePaths.fallbackMusicDirectory =
+          '${supportDir.path}${Platform.pathSeparator}Music';
+    } catch (_) {
+      // Keep StoragePaths' last-resort fallback when path_provider is missing.
+    }
+  }
 
   final preferences = await SharedPreferences.getInstance();
   final packageInfo = await PackageInfo.fromPlatform();

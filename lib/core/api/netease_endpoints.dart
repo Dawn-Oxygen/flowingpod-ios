@@ -56,6 +56,12 @@ abstract final class NeteaseEndpoints {
 
   static const String commentLike = '/v1/comment/like';
   static const String commentUnlike = '/v1/comment/unlike';
+  static const String commentAdd = '/resource/comments/add';
+  static const String commentReply = '/resource/comments/reply';
+
+  // --- User profile & listening record ------------------------------------
+  static const String userRecord = '/v1/play/record';
+  static String userDetail(int userId) => '/v1/user/detail/$userId';
 
   // --- Open-source inspired extras ----------------------------------------
 

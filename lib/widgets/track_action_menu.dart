@@ -1,6 +1,6 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
@@ -11,6 +11,9 @@ import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/favorite_sheet.dart';
+import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,6 +28,8 @@ enum TrackAction {
   viewComments,
   similarSongs,
   dislikeTrack,
+  addToPlaylist,
+  share,
 }
 
 /// Shows the long-press menu for [track] and runs the chosen action.
@@ -113,6 +118,64 @@ Future<void> showTrackActions(
       );
     case TrackAction.dislikeTrack:
       await _dislikeTrack(context, ref, track);
+    case TrackAction.addToPlaylist:
+      final selection = await showPlaylistPickerSheet(
+        context,
+        ref,
+        tracks: [track],
+        origin: PlaylistSource.netease,
+        title: '添加到歌单',
+      );
+      if (selection == null || selection.isEmpty || !context.mounted) return;
+      final error = await applyPlaylistSelections(ref, [track], selection);
+      if (context.mounted) {
+        _toast(context, error ?? '已添加到 ${selection.length} 个歌单');
+      }
+    case TrackAction.share:
+      await _shareTrack(context, track);
+  }
+}
+
+Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
+  final url = 'https://music.163.com/song?id=${track.songId}';
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.copy_rounded),
+            title: const Text('复制歌曲链接'),
+            onTap: () => Navigator.of(sheetContext).pop('copy'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.open_in_browser_rounded),
+            title: const Text('在浏览器中打开'),
+            onTap: () => Navigator.of(sheetContext).pop('open'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted || choice == null) return;
+  if (choice == 'copy') {
+    await Clipboard.setData(
+      ClipboardData(text: '${track.displayTitle} - ${track.artist}\n$url'),
+    );
+    if (context.mounted) _toast(context, '已复制歌曲链接');
+    return;
+  }
+  try {
+    final launched = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) _toast(context, '无法打开链接：$url');
+  } catch (_) {
+    if (context.mounted) _toast(context, '无法打开链接：$url');
   }
 }
 
@@ -157,23 +220,8 @@ Future<void> _removeFavorite(
   BuildContext context,
   WidgetRef ref,
   MediaTrack track,
-) async {
-  await ref.read(localPlaylistsProvider.notifier).removeTracks(
-    LocalPlaylist.likedId,
-    [track],
-  );
-
-  if (ref.read(neteaseAuthProvider).isLoggedIn && track.songId > 0) {
-    try {
-      await ref
-          .read(neteaseRepositoryProvider)
-          .likeSong(track.songId, like: false);
-    } on ApiException {
-      // The local removal above is what the indicator reflects.
-    }
-  }
-  if (context.mounted) _toast(context, '已取消收藏');
-}
+) =>
+    FavoriteSheet.unfavourite(context, ref, track: track);
 
 void _toast(BuildContext context, String message) =>
     ScaffoldMessenger.of(context).showSnackBar(
@@ -195,6 +243,7 @@ class _TrackActionSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Only the lists that offer 收藏 need to know whether it is stored already.
     final favoured = showFavorite && ref.watch(trackFavouredProvider(track));
+    final localPlaylists = ref.watch(localPlaylistsProvider);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -246,9 +295,20 @@ class _TrackActionSheet extends ConsumerWidget {
                 title: const Text('查看专辑'),
                 onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
               ),
-            if (track.songId > 0) ...[
-              ListTile(
-                leading: const Icon(Icons.auto_awesome_outlined),
+          if (track.songId > 0 || localPlaylists.length > 1)
+            ListTile(
+              leading: const Icon(Icons.playlist_add_rounded),
+              title: const Text('添加到歌单'),
+              onTap: () => Navigator.of(context).pop(TrackAction.addToPlaylist),
+            ),
+          if (track.songId > 0) ...[
+            ListTile(
+              leading: const Icon(Icons.share_outlined),
+              title: const Text('分享歌曲'),
+              onTap: () => Navigator.of(context).pop(TrackAction.share),
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_outlined),
                 title: const Text('相似歌曲'),
                 onTap: () => Navigator.of(context).pop(TrackAction.similarSongs),
               ),

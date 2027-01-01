@@ -26,6 +26,32 @@ class LyricOffsetController extends Notifier<int> {
   Future<void> reset() => setOffsetMs(0);
 }
 
+/// Whether lyric translations are rendered beneath each line.
+final NotifierProvider<ShowLyricTranslationController, bool>
+showLyricTranslationProvider =
+    NotifierProvider<ShowLyricTranslationController, bool>(
+      ShowLyricTranslationController.new,
+    );
+
+class ShowLyricTranslationController extends Notifier<bool> {
+  static const prefsKey = 'show_lyric_translation';
+
+  @override
+  bool build() =>
+      ref.watch(sharedPreferencesProvider).getBool(prefsKey) ?? true;
+
+  Future<void> toggle() async {
+    final next = !state;
+    state = next;
+    await ref.read(sharedPreferencesProvider).setBool(prefsKey, next);
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    await ref.read(sharedPreferencesProvider).setBool(prefsKey, value);
+  }
+}
+
 /// Timed lyrics of a NetEase song.
 ///
 /// The repository keeps its own cache, so re-entering the lyrics view does not

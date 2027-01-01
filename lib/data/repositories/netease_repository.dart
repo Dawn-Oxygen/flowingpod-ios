@@ -573,6 +573,44 @@ class NeteaseRepository {
     );
   }
 
+  /// Posts a new comment or, when [replyToCommentId] is set, replies to an
+  /// existing comment on [type] resource [resourceId]. Login required.
+  Future<NeteaseComment?> sendComment({
+    required CommentResourceType type,
+    required int resourceId,
+    required String content,
+    int? replyToCommentId,
+  }) async {
+    final trimmed = content.trim();
+    if (trimmed.isEmpty) {
+      throw const ApiException(code: -1, message: '评论内容不能为空');
+    }
+    final threadId = '${type.threadPrefix}$resourceId';
+    final path = replyToCommentId == null
+        ? NeteaseEndpoints.commentAdd
+        : NeteaseEndpoints.commentReply;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'threadId': threadId,
+          'content': trimmed,
+          if (replyToCommentId != null) 'commentId': replyToCommentId,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final comment = JsonUtils.map(JsonUtils.map(response['data'])['comment']);
+    if (comment.isNotEmpty) return NeteaseComment.fromJson(comment);
+    final id = JsonUtils.integer(
+      JsonUtils.map(response['data'])['commentId'],
+    );
+    return id > 0
+        ? NeteaseComment(commentId: id, content: trimmed)
+        : null;
+  }
+
   // --- Similar songs / hot search / subscribe / cloud / FM trash ----------
 
   Future<List<MediaTrack>> fetchSimilarSongs(
@@ -658,6 +696,61 @@ class NeteaseRepository {
     return JsonUtils.boolean(
       JsonUtils.map(detail['playlist'])['subscribed'],
     );
+  }
+
+  /// Artists followed by the signed-in account.
+  Future<List<NeteaseArtistCard>> fetchSubscribedArtists({
+    int limit = 1000,
+    int offset = 0,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.artistSublist,
+        data: {'limit': limit, 'offset': offset, 'total': true},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.artistSublist,
+    );
+    return [
+      for (final item in JsonUtils.list(response['artists']))
+        if (JsonUtils.integer(item['id']) > 0) NeteaseArtistCard.fromJson(item),
+    ];
+  }
+
+  /// Listening ranking of [userId]: `type == 1` last week (`weekData`), `type ==
+  /// 0` all time (`allData`). Matches the web endpoint's convention.
+  Future<List<MediaTrack>> fetchUserPlayRecord({
+    required int userId,
+    int type = 1,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.userRecord,
+        data: {'uid': userId, 'type': type},
+      ),
+      NeteaseEndpoints.userRecord,
+    );
+    final key = type == 1 ? 'weekData' : 'allData';
+    final raw = JsonUtils.list(response[key]).isNotEmpty
+        ? JsonUtils.list(response[key])
+        : JsonUtils.list(response[type == 1 ? 'allData' : 'weekData']);
+    return [
+      for (final item in raw)
+        if (JsonUtils.map(item['song']).isNotEmpty)
+          _toTrack(
+            JsonUtils.map(item['song']),
+          ).copyWith(playCount: JsonUtils.integer(item['playCount'])),
+    ];
+  }
+
+  /// Public profile of [userId] with follow/follower counts.
+  Future<NeteaseUserDetail> fetchUserDetail(int userId) async {
+    final path = NeteaseEndpoints.userDetail(userId);
+    final response = _client.expectOk(
+      await _client.request(path),
+      path,
+    );
+    return NeteaseUserDetail.fromJson(response);
   }
 
   /// Ids of all artists followed by the signed-in account.
