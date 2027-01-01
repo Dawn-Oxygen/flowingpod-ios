@@ -1,0 +1,17 @@
+name: Probe Mac Labels
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  p:
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-latest, macos-26, macos-15, macos-13]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 20
+    steps:
+      - run: uname -a && sw_vers
