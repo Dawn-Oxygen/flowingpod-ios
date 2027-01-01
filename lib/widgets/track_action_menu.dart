@@ -1,9 +1,11 @@
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
+import 'package:flowingpod/features/discovery/similar_songs_page.dart';
 import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
@@ -23,6 +25,8 @@ enum TrackAction {
   openArtist,
   openAlbum,
   viewComments,
+  similarSongs,
+  dislikeTrack,
 }
 
 /// Shows the long-press menu for [track] and runs the chosen action.
@@ -95,11 +99,48 @@ Future<void> showTrackActions(
         MaterialPageRoute<void>(
           builder: (_) => CommentsPage(
             title: track.displayTitle,
-            resourceType: '4',
+            type: CommentResourceType.song,
             resourceId: track.songId,
           ),
         ),
       );
+    case TrackAction.similarSongs:
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SimilarSongsPage(
+            songId: track.songId,
+            songTitle: track.displayTitle,
+          ),
+        ),
+      );
+    case TrackAction.dislikeTrack:
+      await _dislikeTrack(context, ref, track);
+  }
+}
+
+/// 减少推荐（私人 FM 垃圾桶接口）；若正播放该曲则顺手切下一首。
+Future<void> _dislikeTrack(
+  BuildContext context,
+  WidgetRef ref,
+  MediaTrack track,
+) async {
+  if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+    _toast(context, '请先登录网易云账号');
+    return;
+  }
+  try {
+    await ref.read(neteaseRepositoryProvider).trashPersonalFm(track.songId);
+    final playingId = ref.read(playerStateProvider).currentTrack?.songId;
+    final isCurrent = playingId != null && playingId == track.songId;
+    if (isCurrent) {
+      await ref.read(playerStateProvider.notifier).next();
+    }
+    if (!context.mounted) return;
+    _toast(context, isCurrent ? '已减少此类推荐，切到下一首' : '已减少此类歌曲推荐');
+  } on BiliApiException catch (error) {
+    if (context.mounted) _toast(context, error.message);
+  } catch (_) {
+    if (context.mounted) _toast(context, '操作失败，请稍后重试');
   }
 }
 
@@ -225,12 +266,23 @@ class _TrackActionSheet extends ConsumerWidget {
               title: const Text('查看专辑'),
               onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
             ),
-          if (track.isNetease && track.songId > 0)
+          if (track.isNetease && track.songId > 0) ...[
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: const Text('相似歌曲'),
+              onTap: () => Navigator.of(context).pop(TrackAction.similarSongs),
+            ),
             ListTile(
               leading: const Icon(Icons.forum_outlined),
               title: const Text('查看评论'),
               onTap: () => Navigator.of(context).pop(TrackAction.viewComments),
             ),
+            ListTile(
+              leading: const Icon(Icons.thumb_down_outlined),
+              title: const Text('不喜欢（减少推荐）'),
+              onTap: () => Navigator.of(context).pop(TrackAction.dislikeTrack),
+            ),
+          ],
         ],
       ),
     );

@@ -80,6 +80,17 @@ class NeteaseAlbumDetail {
   final List<MediaTrack> tracks;
 }
 
+/// Resource kinds supported by the comment endpoints, with NetEase thread
+/// prefixes (`R_SO_4_` songs, `A_PL_0_` playlists).
+enum CommentResourceType {
+  song('R_SO_4_'),
+  playlist('A_PL_0_');
+
+  const CommentResourceType(this.threadPrefix);
+
+  final String threadPrefix;
+}
+
 /// One comment on a song or a playlist.
 class NeteaseComment {
   const NeteaseComment({
@@ -112,4 +123,36 @@ class NeteaseComment {
       avatarUrl: JsonUtils.string(user['avatarUrl']),
     );
   }
+
+  NeteaseComment copyWith({int? likedCount, bool? liked}) => NeteaseComment(
+    commentId: commentId,
+    content: content,
+    createdAt: createdAt,
+    likedCount: likedCount ?? this.likedCount,
+    liked: liked ?? this.liked,
+    nickname: nickname,
+    avatarUrl: avatarUrl,
+  );
+}
+
+/// One entry of the NetEase hot-search ranking.
+class NeteaseHotSearchItem {
+  const NeteaseHotSearchItem({
+    required this.keyword,
+    this.score = 0,
+    this.iconUrl = '',
+  });
+
+  final String keyword;
+  final int score;
+  final String iconUrl;
+
+  factory NeteaseHotSearchItem.fromJson(Map<String, dynamic> json) =>
+      NeteaseHotSearchItem(
+        keyword: JsonUtils.string(
+          json['searchWord'] ?? json['word'] ?? json['keyword'],
+        ).trim(),
+        score: JsonUtils.integer(json['score']),
+        iconUrl: JsonUtils.string(json['iconUrl'] ?? json['imgUrl']),
+      );
 }

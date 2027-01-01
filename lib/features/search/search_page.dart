@@ -8,6 +8,7 @@ import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flowingpod/features/search/netease_hot_search.dart';
 import 'package:flowingpod/features/search/netease_typed_results.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -261,6 +262,15 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
         // Clearing the query returns to history, unless results are already on
         // screen, which stay visible while the field is empty.
         if (term.isEmpty && state.results.isEmpty && !state.loading) {
+          if (widget.source == TrackSource.netease) {
+            final history = ref.watch(searchHistoryProvider);
+            return NeteaseEmptySearchView(
+              history: history,
+              onSelected: widget.onSearch,
+              onClearHistory: () =>
+                  ref.read(searchHistoryProvider.notifier).clear(),
+            );
+          }
           return _SearchHistory(onSelected: widget.onSearch, child: child!);
         }
         final showSuggestions = term.isNotEmpty && term != state.keyword;

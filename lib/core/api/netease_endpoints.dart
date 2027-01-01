@@ -29,6 +29,9 @@ abstract final class NeteaseEndpoints {
   /// Timed lyrics (`lrc`) and their translation (`tlyric`).
   static const String lyric = '/song/lyric';
 
+  /// 新版歌词接口，响应额外包含 `yrc`（逐字歌词）。
+  static const String lyricNew = '/song/lyric/v1';
+
   // --- Personal FM (私人漫游) ---------------------------------------------
   /// Returns a small batch of songs picked for the signed-in account.
   static const String personalFm = '/v1/radio/get';
@@ -46,6 +49,25 @@ abstract final class NeteaseEndpoints {
 
   // --- Comments -----------------------------------------------------------
   static const String resourceComments = '/resource/comments';
+
+  /// v1 评论按资源 threadId 区分（如 `R_SO_4_123`、`A_PL_0_123`）。
+  static String resourceCommentsThread(String threadId) =>
+      '/v1/resource/comments/$threadId';
+
+  static const String commentLike = '/v1/comment/like';
+  static const String commentUnlike = '/v1/comment/unlike';
+
+  // --- Open-source inspired extras ----------------------------------------
+
+  static const String simiSong = '/v1/discovery/simiSong';
+  static const String hotSearchDetail = '/hotsearchlist/get';
+  static const String userCloud = '/v1/cloud/get';
+  static const String fmTrash = '/radio/trash/add';
+  static const String playlistSubscribe = '/playlist/subscribe';
+  static const String playlistUnsubscribe = '/playlist/unsubscribe';
+  static const String artistSub = '/artist/sub';
+  static const String artistUnsub = '/artist/unsub';
+  static const String artistSublist = '/artist/sublist';
 
   // --- Playlists ----------------------------------------------------------
   static const String userPlaylist = '/user/playlist';

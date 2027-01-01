@@ -1,3 +1,4 @@
+import 'package:flowingpod/features/profile/cloud_music_page.dart';
 import 'package:flowingpod/features/settings/settings_page.dart';
 import 'package:flowingpod/widgets/account_card.dart';
 import 'package:flowingpod/widgets/netease_account_card.dart';
@@ -22,6 +23,14 @@ class ProfilePage extends ConsumerWidget {
             title: const Text('设置'),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.cloud_outlined),
+            title: const Text('我的云盘'),
+            subtitle: const Text('网易云盘音乐在线播放'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CloudMusicPage()),
             ),
           ),
         ],

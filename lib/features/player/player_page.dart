@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flowingpod/core/models/bili_subtitle.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/data/services/download_service.dart';
@@ -62,7 +63,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 MaterialPageRoute<void>(
                   builder: (_) => CommentsPage(
                     title: track.displayTitle,
-                    resourceType: '4',
+                    type: CommentResourceType.song,
                     resourceId: track.songId,
                   ),
                 ),

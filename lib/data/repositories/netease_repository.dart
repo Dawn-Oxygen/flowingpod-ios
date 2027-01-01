@@ -338,14 +338,25 @@ class NeteaseRepository {
 
     final response = _client.expectOk(
       await _client.request(
-        NeteaseEndpoints.lyric,
-        data: {'id': songId, 'tv': -1, 'lv': -1, 'rv': -1, 'kv': -1},
+        NeteaseEndpoints.lyricNew,
+        data: {
+          'id': songId,
+          'cp': false,
+          'tv': 0,
+          'lv': 0,
+          'rv': 0,
+          'kv': 0,
+          'yv': 0,
+          'ytv': 0,
+          'yrv': 0,
+        },
       ),
-      NeteaseEndpoints.lyric,
+      NeteaseEndpoints.lyricNew,
     );
     final lyric = SongLyric.parse(
       lrc: JsonUtils.string(JsonUtils.map(response['lrc'])['lyric']),
       translation: JsonUtils.string(JsonUtils.map(response['tlyric'])['lyric']),
+      yrc: JsonUtils.string(JsonUtils.map(response['yrc'])['lyric']),
     );
     _lyricCache[songId] = lyric;
     return lyric;
@@ -511,25 +522,25 @@ class NeteaseRepository {
 
   // --- Comments -----------------------------------------------------------
 
-  /// Reads comments of one resource: `resourceType` is `'4'` for songs and
-  /// `'2'` for playlists (the web API resource ids).
+  /// Reads comments of one resource by threadId (`R_SO_4_...` / `A_PL_0_...`).
   Future<List<NeteaseComment>> fetchComments({
-    required String resourceType,
+    required CommentResourceType type,
     required int resourceId,
     int page = 1,
     int pageSize = 20,
   }) async {
+    final threadId = '${type.threadPrefix}$resourceId';
     final response = _client.expectOk(
       await _client.request(
-        NeteaseEndpoints.resourceComments,
+        NeteaseEndpoints.resourceCommentsThread(threadId),
         data: {
-          'resourceType': resourceType,
-          'resourceId': resourceId,
+          'rid': resourceId,
           'limit': pageSize,
           'offset': (page - 1) * pageSize,
+          'beforeTime': 0,
         },
       ),
-      NeteaseEndpoints.resourceComments,
+      NeteaseEndpoints.resourceCommentsThread(threadId),
     );
     final body = JsonUtils.map(response['data']).isNotEmpty
         ? JsonUtils.map(response['data'])
@@ -538,6 +549,186 @@ class NeteaseRepository {
       for (final item in JsonUtils.list(body['comments']))
         NeteaseComment.fromJson(item),
     ];
+  }
+
+  /// Likes (`like: true`) or removes a like from one comment. Login required.
+  Future<void> likeComment({
+    required CommentResourceType type,
+    required int resourceId,
+    required int commentId,
+    required bool like,
+  }) async {
+    final path = like
+        ? NeteaseEndpoints.commentLike
+        : NeteaseEndpoints.commentUnlike;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'threadId': '${type.threadPrefix}$resourceId',
+          'commentId': commentId,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  // --- Similar songs / hot search / subscribe / cloud / FM trash ----------
+
+  Future<List<MediaTrack>> fetchSimilarSongs(
+    int songId, {
+    int limit = 50,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.simiSong,
+        data: {'songid': songId, 'limit': limit, 'offset': 0},
+      ),
+      NeteaseEndpoints.simiSong,
+    );
+    return [
+      for (final song in JsonUtils.list(response['songs']))
+        if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+    ];
+  }
+
+  Future<List<NeteaseHotSearchItem>> fetchHotSearches() async {
+    final response = _client.expectOk(
+      await _client.request(NeteaseEndpoints.hotSearchDetail),
+      NeteaseEndpoints.hotSearchDetail,
+    );
+    final raw = response['data'] is List
+        ? JsonUtils.list(response['data'])
+        : JsonUtils.list(JsonUtils.map(response['result'])['hots']);
+    final items = <NeteaseHotSearchItem>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final entry = NeteaseHotSearchItem.fromJson(item.cast<String, dynamic>());
+      if (entry.keyword.isNotEmpty) items.add(entry);
+    }
+    return items;
+  }
+
+  /// Collects (`subscribe: true`) or removes from collections one playlist.
+  Future<void> subscribePlaylist(
+    int playlistId, {
+    required bool subscribe,
+  }) async {
+    final path = subscribe
+        ? NeteaseEndpoints.playlistSubscribe
+        : NeteaseEndpoints.playlistUnsubscribe;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {'id': playlistId, 't': subscribe ? 1 : 2},
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// Collects (`subscribe: true`) or removes one artist.
+  Future<void> subscribeArtist(
+    int artistId, {
+    required bool subscribe,
+  }) async {
+    final path = subscribe
+        ? NeteaseEndpoints.artistSub
+        : NeteaseEndpoints.artistUnsub;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'artistId': artistId,
+          'artistIds': '[$artistId]',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  Future<bool> fetchPlaylistSubscribed(int playlistId) async {
+    final detail = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.playlistDetail,
+        data: {'id': playlistId, 'n': 100000, 's': 8},
+      ),
+      NeteaseEndpoints.playlistDetail,
+    );
+    return JsonUtils.boolean(
+      JsonUtils.map(detail['playlist'])['subscribed'],
+    );
+  }
+
+  /// Ids of all artists followed by the signed-in account.
+  Future<Set<int>> fetchSubscribedArtistIds() async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.artistSublist,
+        data: {'limit': 1000, 'offset': 0, 'total': true},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.artistSublist,
+    );
+    return {
+      for (final item in JsonUtils.list(response['artists']))
+        if (JsonUtils.integer(item['id']) > 0) JsonUtils.integer(item['id']),
+    };
+  }
+
+  /// 网易云盘歌曲（按添加时间倒序分页）。云盘条目本身不含播放地址，播放器会
+  /// 按映射出的歌曲 id 走标准歌曲地址接口。
+  Future<List<MediaTrack>> fetchUserCloud({
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.userCloud,
+        data: {'limit': limit, 'offset': offset},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.userCloud,
+    );
+    final tracks = <MediaTrack>[];
+    for (final item in JsonUtils.list(response['data'])) {
+      final simple = JsonUtils.map(item['simpleSong']);
+      if (simple.isNotEmpty && JsonUtils.integer(simple['id']) > 0) {
+        tracks.add(_toTrack(simple));
+        continue;
+      }
+      final id = JsonUtils.integer(item['songId']);
+      if (id <= 0) continue;
+      tracks.add(
+        MediaTrack(
+          source: TrackSource.netease,
+          songId: id,
+          title: JsonUtils.string(
+            item['songName'],
+            fallback: JsonUtils.string(item['fileName'], fallback: '云盘歌曲'),
+          ),
+          artist: JsonUtils.string(item['artist'], fallback: '未知歌手'),
+          albumName: JsonUtils.string(item['album']),
+          cover: '',
+          duration: Duration.zero,
+        ),
+      );
+    }
+    return tracks;
+  }
+
+  /// 私人 FM 垃圾桶 / 减少推荐。
+  Future<void> trashPersonalFm(int songId, {int time = 25}) async {
+    _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.fmTrash,
+        data: {'songId': songId, 'alg': 'RT', 'time': time},
+        requireLogin: true,
+      ),
+      NeteaseEndpoints.fmTrash,
+    );
   }
 
   // --- Typed search (歌手 / 专辑 / 歌单) -----------------------------------

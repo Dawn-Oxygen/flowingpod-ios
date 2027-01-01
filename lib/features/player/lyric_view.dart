@@ -6,6 +6,7 @@ import 'package:flowingpod/core/models/song_lyric.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,9 +94,18 @@ class LyricView extends ConsumerWidget {
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               )
-            : _SyncedLyrics(
-                key: ValueKey('${track.id}:${subtitleLan ?? ''}'),
-                lyric: data,
+            : Stack(
+                children: [
+                  _SyncedLyrics(
+                    key: ValueKey('${track.id}:${subtitleLan ?? ''}'),
+                    lyric: data,
+                  ),
+                  Positioned(
+                    right: 8,
+                    bottom: 8,
+                    child: _LyricToolsBar(lyric: data),
+                  ),
+                ],
               ),
       ),
     );
@@ -180,10 +190,15 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
   Widget build(BuildContext context) {
     _syncKeys();
     final lines = widget.lyric.lines;
+    final offsetMs = ref.watch(lyricOffsetProvider);
     final activeIndex = ref.watch(
       playbackPositionProvider.select((position) {
         final value = position.value;
-        return value == null ? -1 : widget.lyric.activeIndexAt(value);
+        return value == null
+            ? -1
+            : widget.lyric.activeIndexAt(
+                value + Duration(milliseconds: offsetMs),
+              );
       }),
     );
     _activeIndex = activeIndex;
@@ -209,9 +224,15 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
                     key: _keys[index],
                     line: lines[index],
                     active: index == activeIndex,
-                    onDoubleTap: () => ref
-                        .read(playerStateProvider.notifier)
-                        .seek(lines[index].time),
+                    onDoubleTap: () {
+                      final ms =
+                          lines[index].time.inMilliseconds - offsetMs;
+                      ref
+                          .read(playerStateProvider.notifier)
+                          .seek(
+                            Duration(milliseconds: ms < 0 ? 0 : ms),
+                          );
+                    },
                   ),
               ],
             ),
@@ -266,7 +287,17 @@ class _LyricLineTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(line.text, textAlign: TextAlign.left, style: textStyle),
+              if (active && line.hasWords)
+                _ActiveWordText(
+                  line: line,
+                  baseStyle: textStyle!,
+                )
+              else
+                Text(
+                  line.text,
+                  textAlign: TextAlign.left,
+                  style: textStyle,
+                ),
               if (line.translation != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -278,6 +309,150 @@ class _LyricLineTile extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Karaoke-style active line: only this line rebuilds as playback position ticks.
+class _ActiveWordText extends ConsumerWidget {
+  const _ActiveWordText({required this.line, required this.baseStyle});
+
+  final LyricLine line;
+  final TextStyle baseStyle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final offsetMs = ref.watch(lyricOffsetProvider);
+    final position = ref.watch(
+      playbackPositionProvider.select((p) => p.value ?? Duration.zero),
+    ) + Duration(milliseconds: offsetMs);
+
+    final dimColor = scheme.onSurfaceVariant.withValues(alpha: 0.45);
+    final sungColor = baseStyle.color ?? scheme.primary;
+    return Text.rich(
+      TextSpan(
+        style: baseStyle,
+        children: [
+          for (final word in line.words)
+            TextSpan(
+              text: word.text,
+              style: TextStyle(
+                color: Color.lerp(dimColor, sungColor, word.progressAt(position)),
+              ),
+            ),
+        ],
+      ),
+      textAlign: TextAlign.left,
+    );
+  }
+}
+
+/// Bottom-right overlay tools: lyric sync calibration and copy all lyrics.
+class _LyricToolsBar extends ConsumerWidget {
+  const _LyricToolsBar({required this.lyric});
+
+  final SongLyric lyric;
+
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: lyric.toPlainText()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('已复制歌词'), duration: Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _openOffsetSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const _LyricOffsetSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offsetMs = ref.watch(lyricOffsetProvider);
+    final scheme = Theme.of(context).colorScheme;
+    // Absorb taps so the surrounding player view does not close on tool clicks.
+    return GestureDetector(
+      onTap: () {},
+      behavior: HitTestBehavior.opaque,
+      child: Material(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(24),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              onPressed: () => _openOffsetSheet(context),
+              child: Text(
+                offsetMs == 0
+                    ? '偏移校准'
+                    : '偏移 ${(offsetMs / 1000).toStringAsFixed(1)}s',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+            IconButton(
+              tooltip: '复制歌词',
+              icon: const Icon(Icons.copy_all_outlined, size: 18),
+              onPressed: () => _copy(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LyricOffsetSheet extends ConsumerWidget {
+  const _LyricOffsetSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ms = ref.watch(lyricOffsetProvider);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('歌词偏移校准', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              ms == 0 ? '当前：0.0 秒' : '当前：${ms > 0 ? '+' : ''}${(ms / 1000).toStringAsFixed(1)} 秒（正值让歌词提前）',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            Slider(
+              value: ms.toDouble(),
+              min: -5000,
+              max: 5000,
+              divisions: 20,
+              label: '${(ms / 1000).toStringAsFixed(1)}s',
+              onChanged: (value) => ref
+                  .read(lyricOffsetProvider.notifier)
+                  .setOffsetMs(value.round()),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton.icon(
+                  onPressed: ms == 0
+                      ? null
+                      : () => ref.read(lyricOffsetProvider.notifier).reset(),
+                  icon: const Icon(Icons.restart_alt_rounded),
+                  label: const Text('重置'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('完成'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

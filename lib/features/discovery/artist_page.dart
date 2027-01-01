@@ -5,6 +5,7 @@ import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
+import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
@@ -67,6 +68,10 @@ class ArtistPage extends ConsumerWidget {
                             Text('单曲 ${data.artist.musicSize} 首'),
                           if (data.artist.albumSize > 0)
                             Text('专辑 ${data.artist.albumSize} 张'),
+                          if (data.artist.id > 0) ...[
+                            const SizedBox(height: 8),
+                            ArtistSubscribeButton(artistId: data.artist.id),
+                          ],
                         ],
                       ),
                     ),

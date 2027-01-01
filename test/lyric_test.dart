@@ -447,7 +447,7 @@ void main() {
       final first = await repository.fetchLyric(123);
       final second = await repository.fetchLyric(123);
 
-      expect(client.paths, ['/song/lyric']);
+      expect(client.paths, ['/song/lyric/v1']);
       expect(client.payloads.single['id'], 123);
       expect(first.lines.single.text, '原文');
       expect(first.lines.single.translation, '译文');

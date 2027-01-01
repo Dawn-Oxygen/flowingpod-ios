@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
+import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
@@ -13,6 +14,7 @@ import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
+import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
@@ -145,6 +147,11 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     return [
       if (widget.playlist.source == PlaylistSource.netease &&
           widget.playlist.numericId > 0)
+        PlaylistSubscribeButton(
+          playlistId: widget.playlist.numericId,
+        ),
+      if (widget.playlist.source == PlaylistSource.netease &&
+          widget.playlist.numericId > 0)
         IconButton(
           tooltip: '评论',
           icon: const Icon(Icons.forum_outlined),
@@ -152,7 +159,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
             MaterialPageRoute<void>(
               builder: (_) => CommentsPage(
                 title: widget.playlist.title,
-                resourceType: '2',
+                type: CommentResourceType.playlist,
                 resourceId: widget.playlist.numericId,
               ),
             ),
