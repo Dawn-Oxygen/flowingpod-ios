@@ -66,7 +66,7 @@ class _FakeClient extends NeteaseClient {
 }
 
 class _FakeAuth extends NeteaseAuthController {
-  const _FakeAuth(this.userId);
+  _FakeAuth(this.userId);
 
   final int? userId;
 
@@ -578,7 +578,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           neteaseClientProvider.overrideWithValue(baseClient),
           neteaseRepositoryProvider.overrideWithValue(repo),
-          neteaseAuthProvider.overrideWith(() => const _FakeAuth(7)),
+          neteaseAuthProvider.overrideWith(() => _FakeAuth(7)),
           playerStateProvider.overrideWith(_IdlePlayer.new),
           playbackPositionProvider.overrideWithValue(
             const AsyncValue.data(Duration.zero),
@@ -665,7 +665,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             neteaseClientProvider.overrideWithValue(baseClient),
             neteaseRepositoryProvider.overrideWithValue(repo),
-            neteaseAuthProvider.overrideWith(() => const _FakeAuth(7)),
+            neteaseAuthProvider.overrideWith(() => _FakeAuth(7)),
             playerStateProvider.overrideWith(_IdlePlayer.new),
             playbackPositionProvider.overrideWithValue(
               const AsyncValue.data(Duration.zero),
@@ -725,7 +725,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             neteaseClientProvider.overrideWithValue(baseClient),
             neteaseRepositoryProvider.overrideWithValue(repo),
-            neteaseAuthProvider.overrideWith(() => const _FakeAuth(7)),
+            neteaseAuthProvider.overrideWith(() => _FakeAuth(7)),
             playerStateProvider.overrideWith(_IdlePlayer.new),
             playbackPositionProvider.overrideWithValue(
               const AsyncValue.data(Duration.zero),

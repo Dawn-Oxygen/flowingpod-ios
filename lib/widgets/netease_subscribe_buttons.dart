@@ -202,12 +202,9 @@ class _AlbumSubscribeButtonState extends ConsumerState<AlbumSubscribeButton> {
 
   @override
   Widget build(BuildContext context) {
-    final subscribed = ref
-            .watch(subscribedAlbumIdsProvider)
-            .asData
-            ?.value
-            ?.contains(widget.albumId) ??
-        false;
+    final ids = ref.watch(subscribedAlbumIdsProvider).asData?.value ??
+        const <int>{};
+    final subscribed = ids.contains(widget.albumId);
     final scheme = Theme.of(context).colorScheme;
     return IconButton(
       tooltip: subscribed ? '取消收藏专辑' : '收藏专辑',

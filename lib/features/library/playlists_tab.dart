@@ -51,7 +51,7 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
                 children: [
                   IconButton(
                     tooltip: '导入歌单',
-                    icon: const Icon(Icons.playlist_add_circle_outline_rounded),
+                    icon: const Icon(Icons.playlist_add_rounded),
                     onPressed: () => showPlaylistImportDialog(context, ref),
                   ),
                   IconButton(
