@@ -1,17 +1,11 @@
-import 'package:flowingpod/core/api/bili_client.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
-import 'package:flowingpod/data/repositories/auth_repository.dart';
-import 'package:flowingpod/data/repositories/fav_repository.dart';
-import 'package:flowingpod/data/repositories/history_repository.dart';
 import 'package:flowingpod/data/repositories/local_history_repository.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/local_recent_playlists_repository.dart';
 import 'package:flowingpod/data/repositories/local_search_history_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/repositories/search_repository.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
 import 'package:flowingpod/data/repositories/update_repository.dart';
-import 'package:flowingpod/data/repositories/video_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/audio_effects.dart';
 import 'package:flowingpod/data/services/download_service.dart';
@@ -20,12 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The three providers below are overridden in `main()` once the asynchronous
+/// The providers below are overridden in `main()` once the asynchronous
 /// bootstrap (cookie jar, audio service) has finished.
-
-final Provider<BiliClient> biliClientProvider = Provider<BiliClient>(
-  (ref) => throw StateError('biliClientProvider must be overridden in main()'),
-);
 
 /// NetEase API client; created in `main()` after the encrypted cookie jar has
 /// been loaded, so the audio service and the UI share the same session.
@@ -40,8 +30,8 @@ final Provider<SharedPreferences> sharedPreferencesProvider =
       ),
     );
 
-final Provider<BiliAudioService> audioServiceProvider =
-    Provider<BiliAudioService>(
+final Provider<FlowingAudioService> audioServiceProvider =
+    Provider<FlowingAudioService>(
       (ref) => throw StateError('audioServiceProvider must be overridden'),
     );
 
@@ -52,36 +42,12 @@ final Provider<PackageInfo> packageInfoProvider = Provider<PackageInfo>(
 );
 
 /// Sound-effect surface of the audio service, split out so tests can fake the
-/// engine without constructing a real [BiliAudioService].
+/// engine without constructing a real [FlowingAudioService].
 final Provider<AudioEffects> audioEffectsProvider = Provider<AudioEffects>(
   (ref) => ref.watch(audioServiceProvider),
 );
 
 // --- Repositories ---------------------------------------------------------
-
-final Provider<AuthRepository> authRepositoryProvider =
-    Provider<AuthRepository>(
-      (ref) => AuthRepository(ref.watch(biliClientProvider)),
-    );
-
-final Provider<VideoRepository> videoRepositoryProvider =
-    Provider<VideoRepository>(
-      (ref) => VideoRepository(ref.watch(biliClientProvider)),
-    );
-
-final Provider<SearchRepository> searchRepositoryProvider =
-    Provider<SearchRepository>(
-      (ref) => SearchRepository(ref.watch(biliClientProvider)),
-    );
-
-final Provider<FavRepository> favRepositoryProvider = Provider<FavRepository>(
-  (ref) => FavRepository(ref.watch(biliClientProvider)),
-);
-
-final Provider<HistoryRepository> historyRepositoryProvider =
-    Provider<HistoryRepository>(
-      (ref) => HistoryRepository(ref.watch(biliClientProvider)),
-    );
 
 final Provider<NeteaseRepository> neteaseRepositoryProvider =
     Provider<NeteaseRepository>(
@@ -91,10 +57,7 @@ final Provider<NeteaseRepository> neteaseRepositoryProvider =
 /// Resolves and saves downloadable audio files.
 final Provider<DownloadService> downloadServiceProvider =
     Provider<DownloadService>(
-      (ref) => DownloadService(
-        ref.watch(videoRepositoryProvider),
-        ref.watch(neteaseRepositoryProvider),
-      ),
+      (ref) => DownloadService(ref.watch(neteaseRepositoryProvider)),
     );
 
 /// Playback cache shared by the audio service and the settings page.
@@ -102,7 +65,7 @@ final Provider<AudioCache> audioCacheProvider = Provider<AudioCache>(
   (ref) => AudioCache(ref.watch(sharedPreferencesProvider)),
 );
 
-/// On-device play history, used while no Bilibili session is active.
+/// On-device play history.
 final Provider<LocalHistoryRepository> localHistoryRepositoryProvider =
     Provider<LocalHistoryRepository>(
       (ref) => LocalHistoryRepository(ref.watch(sharedPreferencesProvider)),

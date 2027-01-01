@@ -5,12 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// On-device play history of everything played in this app.
 ///
-/// It feeds the home page's "最近播放" in every session, signed in or not, and
-/// backs the library's local history while no Bilibili session is available.
+/// It feeds the home page's "最近播放" and the library's history tab.
 ///
-/// Only resolved tracks are stored: entries whose part id (`cid`) is still
-/// unknown are queue placeholders, and keeping them would show the same song
-/// twice once the player expands them into their real parts.
+/// Only entries with a valid song id are stored.
 class LocalHistoryRepository {
   LocalHistoryRepository(this._prefs);
 
@@ -39,8 +36,7 @@ class LocalHistoryRepository {
 
   /// Moves [track] to the front and returns the updated list.
   ///
-  /// Placeholders whose part id is unknown are rejected, so a played song can
-  /// never end up stored twice.
+  /// Entries without a valid song id are ignored.
   Future<List<MediaTrack>> record(MediaTrack track) async {
     if (!track.isResolved) return load();
     final tracks = [...load()]..removeWhere((item) => item.id == track.id);

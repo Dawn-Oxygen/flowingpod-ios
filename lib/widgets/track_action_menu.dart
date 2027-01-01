@@ -6,8 +6,6 @@ import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/discovery/similar_songs_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
-import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -137,7 +135,7 @@ Future<void> _dislikeTrack(
     }
     if (!context.mounted) return;
     _toast(context, isCurrent ? '已减少此类推荐，切到下一首' : '已减少此类歌曲推荐');
-  } on BiliApiException catch (error) {
+  } on ApiException catch (error) {
     if (context.mounted) _toast(context, error.message);
   } catch (_) {
     if (context.mounted) _toast(context, '操作失败，请稍后重试');
@@ -154,8 +152,7 @@ Future<void> _addFavorite(
   await FavoriteSheet.show(context, ref, track: track);
 }
 
-/// Drops [track] from 我喜欢的音乐 and, when signed in, from the source
-/// service's favourite collection.
+/// Drops [track] from 我喜欢的音乐 and, when signed in, from NetEase likes.
 Future<void> _removeFavorite(
   BuildContext context,
   WidgetRef ref,
@@ -166,31 +163,13 @@ Future<void> _removeFavorite(
     [track],
   );
 
-  if (track.isNetease) {
-    if (ref.read(neteaseAuthProvider).isLoggedIn && track.songId > 0) {
-      try {
-        await ref
-            .read(neteaseRepositoryProvider)
-            .likeSong(track.songId, like: false);
-      } on BiliApiException {
-        // The local removal above is what the indicator reflects.
-      }
-    }
-  } else if (ref.read(authControllerProvider).isLoggedIn) {
+  if (ref.read(neteaseAuthProvider).isLoggedIn && track.songId > 0) {
     try {
-      // One video can sit in several folders, so 取消收藏 empties them all.
-      final folders = await ref.read(favFoldersProvider.future);
-      if (folders.isNotEmpty) {
-        await ref
-            .read(favRepositoryProvider)
-            .dealResources(
-              aid: track.aid,
-              removeFrom: [for (final folder in folders) folder.id],
-            );
-        ref.invalidate(favFoldersProvider);
-      }
-    } on BiliApiException {
-      // Best-effort: the local favourite was already removed.
+      await ref
+          .read(neteaseRepositoryProvider)
+          .likeSong(track.songId, like: false);
+    } on ApiException {
+      // The local removal above is what the indicator reflects.
     }
   }
   if (context.mounted) _toast(context, '已取消收藏');
@@ -254,19 +233,19 @@ class _TrackActionSheet extends ConsumerWidget {
               title: Text(deleteLabel!),
               onTap: () => Navigator.of(context).pop(TrackAction.delete),
             ),
-          if (track.isNetease && track.artistId > 0)
+          if (track.artistId > 0)
             ListTile(
               leading: const Icon(Icons.person_outline_rounded),
               title: const Text('查看歌手'),
               onTap: () => Navigator.of(context).pop(TrackAction.openArtist),
             ),
-          if (track.isNetease && track.albumId > 0)
+          if (track.albumId > 0)
             ListTile(
               leading: const Icon(Icons.album_outlined),
               title: const Text('查看专辑'),
               onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
             ),
-          if (track.isNetease && track.songId > 0) ...[
+          if (track.songId > 0) ...[
             ListTile(
               leading: const Icon(Icons.auto_awesome_outlined),
               title: const Text('相似歌曲'),

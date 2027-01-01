@@ -2,7 +2,6 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/track_source_badge.dart';
 import 'package:flowingpod/widgets/track_vip_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +19,6 @@ class TrackTile extends ConsumerWidget {
     this.trailing,
     this.subtitle,
     this.showCover = true,
-    this.showSource = true,
     this.leading,
     this.maxLines = 2,
   });
@@ -32,23 +30,17 @@ class TrackTile extends ConsumerWidget {
   final String? subtitle;
   final bool showCover;
 
-  /// Whether the row names the service the track comes from. Lists that are
-  /// already scoped to one service (search tabs, cloud playlists) turn it off.
-  final bool showSource;
   final Widget? leading;
   final int maxLines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    // Matched on the video part rather than the queue entry id: a search result
-    // still lacks its part id while the resolved queue entry has it, yet both
-    // describe the same part and must light up together.
     final isCurrent =
         ref.watch(
-          playerStateProvider.select((state) => state.currentTrack?.partKey),
+          playerStateProvider.select((state) => state.currentTrack?.id),
         ) ==
-        track.partKey;
+        track.id;
     // The row brings its own [Material] so the selected colour is painted on a
     // material that moves with the tile. Painted on the page's material it
     // stays at the stale position when the surrounding list reflows.
@@ -73,10 +65,6 @@ class TrackTile extends ConsumerWidget {
         ),
         subtitle: Row(
           children: [
-            if (showSource) ...[
-              TrackSourceBadge(source: track.source),
-              const SizedBox(width: 6),
-            ],
             if (track.vip) ...[
               const TrackVipBadge(),
               const SizedBox(width: 6),

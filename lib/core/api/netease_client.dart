@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/bili_client.dart';
 import 'package:flowingpod/core/api/netease_cookie_store.dart';
 import 'package:flowingpod/core/api/netease_crypto.dart';
 import 'package:flowingpod/core/api/netease_endpoints.dart';
@@ -14,6 +13,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Requests are encrypted locally with the same `weapi` scheme the web player
 /// uses, so no proxy or self-hosted API service is required.
 class NeteaseClient {
+  static const String _userAgent =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
   NeteaseClient(this.cookies)
     : _dio = Dio(
         BaseOptions(
@@ -45,7 +48,7 @@ class NeteaseClient {
     bool includeAccount = true,
   }) async {
     if (requireLogin && !isLoggedIn) {
-      throw BiliApiException(code: -101, message: '网易云账号未登录', path: path);
+      throw ApiException(code: -101, message: '网易云账号未登录', path: path);
     }
 
     final encrypted = NeteaseCrypto.weapi({
@@ -64,7 +67,7 @@ class NeteaseClient {
         options: Options(
           contentType: Headers.formUrlEncodedContentType,
           headers: {
-            'User-Agent': BiliClient.userAgent,
+            'User-Agent': _userAgent,
             'Referer': 'https://music.163.com',
             'Origin': 'https://music.163.com',
             'Accept': 'application/json, text/plain, */*',
@@ -90,7 +93,7 @@ class NeteaseClient {
         ? 200
         : JsonUtils.integer(rawCode, fallback: 200);
     if (code != 200) {
-      throw BiliApiException(
+      throw ApiException(
         code: code,
         message: _errorMessage(code, response),
         path: path,
@@ -109,7 +112,7 @@ class NeteaseClient {
       }
     }
     if (body is! Map) {
-      throw BiliApiException(
+      throw ApiException(
         code: response.statusCode ?? -1,
         message: '网易云接口响应格式异常',
         path: path,
@@ -134,7 +137,7 @@ class NeteaseClient {
     return '网易云请求失败（$code）';
   }
 
-  BiliApiException _transportError(DioException error, String path) {
+  ApiException _transportError(DioException error, String path) {
     final message = switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
@@ -144,6 +147,6 @@ class NeteaseClient {
       DioExceptionType.cancel => '请求已取消',
       _ => '网络请求失败：${error.message ?? error.type.name}',
     };
-    return BiliApiException(code: -1, message: message, path: path);
+    return ApiException(code: -1, message: message, path: path);
   }
 }

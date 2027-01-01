@@ -1,6 +1,6 @@
 /// Defensive JSON coercion helpers.
 ///
-/// The Bilibili API is inconsistent about number types (numbers are sometimes
+/// Upstream APIs are inconsistent about number types (numbers are sometimes
 /// returned as strings) and occasionally omits fields, so every parse goes
 /// through these helpers instead of direct casts.
 abstract final class JsonUtils {

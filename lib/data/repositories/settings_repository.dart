@@ -2,13 +2,12 @@ import 'dart:convert';
 
 import 'package:flowingpod/core/models/app_theme_mode.dart';
 import 'package:flowingpod/core/models/audio_effect_settings.dart';
-import 'package:flowingpod/core/models/bili_audio_quality.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/update_check_frequency.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// App preferences that are not tied to a Bilibili session.
+/// App preferences stored on this device.
 class SettingsRepository {
   SettingsRepository(this._prefs);
 
@@ -24,7 +23,6 @@ class SettingsRepository {
 
   static const String _updateFrequencyKey = 'settings_update_frequency_v1';
   static const String _lastUpdateCheckKey = 'settings_last_update_check_v1';
-  static const String _biliSubtitleLanKey = 'settings_bili_subtitle_lan_v1';
 
   static const String audioCacheLimitKey = 'settings_audio_cache_limit_mb_v1';
 
@@ -32,10 +30,6 @@ class SettingsRepository {
       'settings_privacy_record_search_history_v1';
   static const String _recordPlayHistoryKey =
       'settings_privacy_record_play_history_v1';
-  static const String _biliSearchAccountKey =
-      'settings_privacy_bili_search_account_v1';
-  static const String _biliPlaybackAccountKey =
-      'settings_privacy_bili_playback_account_v1';
   static const String _neteaseSearchAccountKey =
       'settings_privacy_netease_search_account_v1';
   static const String _neteasePlaybackAccountKey =
@@ -125,14 +119,6 @@ class SettingsRepository {
   Future<void> setNeteaseQuality(NeteaseQuality quality) =>
       _prefs.setString(NeteaseQuality.storageKey, quality.name);
 
-  /// Preferred sound quality for Bilibili streams.
-  BiliAudioQuality loadBiliQuality() => BiliAudioQuality.fromStorage(
-    _prefs.getString(BiliAudioQuality.storageKey),
-  );
-
-  Future<void> setBiliQuality(BiliAudioQuality quality) =>
-      _prefs.setString(BiliAudioQuality.storageKey, quality.name);
-
   /// Whether search keywords are kept on the device.
   bool loadRecordSearchHistory() =>
       _prefs.getBool(_recordSearchHistoryKey) ?? true;
@@ -145,19 +131,6 @@ class SettingsRepository {
 
   Future<void> setRecordPlayHistory(bool value) =>
       _prefs.setBool(_recordPlayHistoryKey, value);
-
-  /// Whether Bilibili search requests carry the login session.
-  bool loadBiliSearchAccount() => _prefs.getBool(_biliSearchAccountKey) ?? true;
-
-  Future<void> setBiliSearchAccount(bool value) =>
-      _prefs.setBool(_biliSearchAccountKey, value);
-
-  /// Whether Bilibili stream resolution requests carry the login session.
-  bool loadBiliPlaybackAccount() =>
-      _prefs.getBool(_biliPlaybackAccountKey) ?? true;
-
-  Future<void> setBiliPlaybackAccount(bool value) =>
-      _prefs.setBool(_biliPlaybackAccountKey, value);
 
   /// Whether NetEase search requests carry the login session.
   bool loadNeteaseSearchAccount() =>
@@ -172,15 +145,4 @@ class SettingsRepository {
 
   Future<void> setNeteasePlaybackAccount(bool value) =>
       _prefs.setBool(_neteasePlaybackAccountKey, value);
-
-  /// Subtitle language the user last picked for Bilibili lyrics; `null` keeps
-  /// the automatic choice.
-  String? loadBiliSubtitleLan() {
-    final value = _prefs.getString(_biliSubtitleLanKey);
-    return value == null || value.isEmpty ? null : value;
-  }
-
-  Future<void> setBiliSubtitleLan(String? lan) => lan == null || lan.isEmpty
-      ? _prefs.remove(_biliSubtitleLanKey)
-      : _prefs.setString(_biliSubtitleLanKey, lan);
 }

@@ -116,8 +116,7 @@ class AlbumPage extends ConsumerWidget {
               final trackIndex = index - 1;
               return TrackTile(
                 track: tracks[trackIndex],
-                showSource: false,
-                onTap: () => _play(context, ref, tracks, trackIndex),
+                                onTap: () => _play(context, ref, tracks, trackIndex),
                 onLongPress: () => showTrackActions(
                   context,
                   ref,

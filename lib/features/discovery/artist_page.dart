@@ -114,8 +114,7 @@ class _HotSongsTab extends ConsumerWidget {
         final track = tracks[index];
         return TrackTile(
           track: track,
-          showSource: false,
-          onTap: () async {
+                    onTap: () async {
             await ref
                 .read(playerStateProvider.notifier)
                 .playTracks(tracks, startIndex: index);

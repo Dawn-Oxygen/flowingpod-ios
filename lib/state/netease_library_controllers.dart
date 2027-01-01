@@ -74,7 +74,7 @@ class NeteasePlaylistTracksController extends AsyncNotifier<List<MediaTrack>> {
     ]);
     try {
       await _repository.removeTracksFromPlaylist(playlistId, ids.toList());
-    } on BiliApiException {
+    } on ApiException {
       state = AsyncData(previous);
       rethrow;
     }
@@ -98,7 +98,7 @@ class NeteasePlaylistTracksController extends AsyncNotifier<List<MediaTrack>> {
       await _repository.updateTrackOrder(playlistId, [
         for (final track in next) track.songId,
       ]);
-    } on BiliApiException {
+    } on ApiException {
       state = AsyncData(previous);
       rethrow;
     }

@@ -54,7 +54,7 @@ class _PlaylistSubscribeButtonState
       ref.invalidate(playlistSubscribedProvider(widget.playlistId));
       ref.invalidate(neteasePlaylistsProvider);
       _toast(!current ? '已收藏歌单' : '已取消收藏歌单');
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       _toast(error.message);
     } catch (_) {
       _toast('操作失败，请稍后重试');
@@ -116,7 +116,7 @@ class _ArtistSubscribeButtonState
           .subscribeArtist(widget.artistId, subscribe: !current);
       ref.invalidate(subscribedArtistIdsProvider);
       _toast(!current ? '已收藏歌手' : '已取消收藏歌手');
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       _toast(error.message);
     } catch (_) {
       _toast('操作失败，请稍后重试');

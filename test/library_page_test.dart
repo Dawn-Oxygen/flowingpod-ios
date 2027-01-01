@@ -6,19 +6,12 @@ import 'package:flowingpod/data/repositories/local_history_repository.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/features/library/library_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// Signed-out session: the library must fall back to the on-device stores.
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
 
 /// Idle queue so pages that dock the mini player never touch the audio engine.
 class _IdlePlayer extends PlayerController {
@@ -33,18 +26,14 @@ class _IdlePlayer extends PlayerController {
 }
 
 const _favorite = MediaTrack(
-  bvid: 'BV1',
-  aid: 11,
-  cid: 101,
+  songId: 11,
   title: '本地收藏的歌曲',
   artist: 'UP主',
   cover: '',
 );
 
 const _played = MediaTrack(
-  bvid: 'BV2',
-  aid: 22,
-  cid: 202,
+  songId: 22,
   title: '本机播放过的歌曲',
   artist: 'UP主',
   cover: '',
@@ -66,7 +55,6 @@ Widget _wrap(SharedPreferences prefs, Widget home) => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
     neteaseClientProvider.overrideWithValue(_netease),
-    authControllerProvider.overrideWith(_SignedOutAuth.new),
     playerStateProvider.overrideWith(_IdlePlayer.new),
     playbackPositionProvider.overrideWithValue(
       const AsyncValue.data(Duration.zero),

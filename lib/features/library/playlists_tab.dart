@@ -1,11 +1,8 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/fav_folder.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
-import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -15,8 +12,8 @@ import 'package:flowingpod/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Playlists tab of 媒体库: local playlists plus the two cloud services in
-/// collapsible sections, each shown only while signed in.
+/// Playlists tab of 媒体库: local playlists plus NetEase cloud playlists in
+/// collapsible sections.
 ///
 /// Every row is a sliver list item, so a large library only builds what is on
 /// screen; cloud sections are expanded on demand.
@@ -28,22 +25,18 @@ class PlaylistsTab extends ConsumerStatefulWidget {
 }
 
 class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
-  bool _biliExpanded = false;
   bool _neteaseExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     final local = ref.watch(localPlaylistsProvider);
-    final biliLoggedIn = ref.watch(
-      authControllerProvider.select((state) => state.isLoggedIn),
-    );
     final neteaseLoggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
 
     return RefreshIndicator(
       onRefresh: () =>
-          _refresh(ref, bili: biliLoggedIn, netease: neteaseLoggedIn),
+          _refresh(ref, netease: neteaseLoggedIn),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -62,19 +55,6 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
             itemBuilder: (context, index) =>
                 _localTile(context, ref, local[index]),
           ),
-          if (biliLoggedIn) ...[
-            SliverToBoxAdapter(
-              child: _cloudHeader(
-                title: '哔哩哔哩',
-                addTooltip: '新建收藏夹',
-                expanded: _biliExpanded,
-                onToggle: () =>
-                    setState(() => _biliExpanded = !_biliExpanded),
-                onAdd: () => _createBiliFolder(context, ref),
-              ),
-            ),
-            if (_biliExpanded) ..._biliFolderSlivers(ref),
-          ],
           if (neteaseLoggedIn) ...[
             SliverToBoxAdapter(
               child: _cloudHeader(
@@ -121,34 +101,6 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
     ),
   );
 
-  List<Widget> _biliFolderSlivers(WidgetRef ref) {
-    final folders = ref.watch(favFoldersProvider);
-    return folders.when(
-      loading: () => [const SliverToBoxAdapter(child: _LoadingRow())],
-      error: (error, _) => [
-        SliverToBoxAdapter(
-          child: _ErrorRow(
-            message: '收藏夹加载失败：$error',
-            onRetry: () => ref.read(favFoldersProvider.notifier).reload(),
-          ),
-        ),
-      ],
-      data: (list) {
-        if (list.isEmpty) {
-          return [
-            const SliverToBoxAdapter(child: _EmptyRow(message: '暂无收藏夹')),
-          ];
-        }
-        return [
-          SliverList.builder(
-            itemCount: list.length,
-            itemBuilder: (context, index) => _BiliTile(folder: list[index]),
-          ),
-        ];
-      },
-    );
-  }
-
   List<Widget> _neteasePlaylistSlivers(WidgetRef ref) {
     final playlists = ref.watch(neteasePlaylistsProvider);
     return playlists.when(
@@ -180,13 +132,9 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
 
   Future<void> _refresh(
     WidgetRef ref, {
-    required bool bili,
     required bool netease,
   }) async {
     final futures = <Future<void>>[];
-    if (bili) {
-      futures.add(ref.read(favFoldersProvider.notifier).reload());
-    }
     if (netease) {
       futures.add(ref.read(neteasePlaylistsProvider.notifier).reload());
     }
@@ -263,17 +211,6 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
     await ref.read(localPlaylistsProvider.notifier).create(name);
   }
 
-  Future<void> _createBiliFolder(BuildContext context, WidgetRef ref) async {
-    final name = await _askName(context, title: '新建收藏夹');
-    if (name == null) return;
-    try {
-      await ref.read(favRepositoryProvider).createFolder(name);
-      ref.invalidate(favFoldersProvider);
-    } on BiliApiException catch (error) {
-      if (context.mounted) _toast(context, error.message);
-    }
-  }
-
   Future<void> _createNeteasePlaylist(
     BuildContext context,
     WidgetRef ref,
@@ -283,7 +220,7 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
     try {
       await ref.read(neteaseRepositoryProvider).createPlaylist(name);
       await ref.read(neteasePlaylistsProvider.notifier).reload();
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (context.mounted) _toast(context, error.message);
     }
   }
@@ -394,87 +331,6 @@ class _TileActionSheet extends StatelessWidget {
   );
 }
 
-class _BiliTile extends ConsumerWidget {
-  const _BiliTile({required this.folder});
-
-  final FavFolder folder;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reference = PlaylistRef(
-      source: PlaylistSource.bilibili,
-      id: '${folder.id}',
-      title: folder.title,
-      count: folder.mediaCount,
-    );
-    return ListTile(
-      leading: const _LeadingIcon(icon: Icons.folder_rounded),
-      title: Text(folder.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${folder.mediaCount} 个内容'),
-      onLongPress: folder.isDefault ? null : () => _actions(context, ref),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PlaylistDetailPage(playlist: reference),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _actions(BuildContext context, WidgetRef ref) async {
-    final action = await _showTileMenu(context, folder.title);
-    if (action == null || !context.mounted) return;
-    switch (action) {
-      case _TileAction.rename:
-        await _rename(context, ref);
-      case _TileAction.delete:
-        await _delete(context, ref);
-    }
-  }
-
-  Future<void> _rename(BuildContext context, WidgetRef ref) async {
-    final name = await _askName(
-      context,
-      title: '重命名收藏夹',
-      initialValue: folder.title,
-      confirmLabel: '保存',
-    );
-    if (name == null) return;
-    try {
-      await ref.read(favRepositoryProvider).renameFolder(folder.id, name);
-      ref.invalidate(favFoldersProvider);
-    } on BiliApiException catch (error) {
-      if (context.mounted) _toast(context, error.message);
-    }
-  }
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('删除收藏夹'),
-        content: Text('确定删除「${folder.title}」吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
-          ),
-        ],
-      ),
-    );
-    if (!(confirmed ?? false)) return;
-    try {
-      await ref.read(favRepositoryProvider).deleteFolder(folder.id);
-      ref.invalidate(favFoldersProvider);
-    } on BiliApiException catch (error) {
-      if (context.mounted) _toast(context, error.message);
-    }
-  }
-}
-
 class _NeteaseTile extends ConsumerWidget {
   const _NeteaseTile({required this.playlist});
 
@@ -527,7 +383,7 @@ class _NeteaseTile extends ConsumerWidget {
           .read(neteaseRepositoryProvider)
           .renamePlaylist(playlist.id, name);
       await ref.read(neteasePlaylistsProvider.notifier).reload();
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (context.mounted) _toast(context, error.message);
     }
   }
@@ -554,7 +410,7 @@ class _NeteaseTile extends ConsumerWidget {
     try {
       await ref.read(neteaseRepositoryProvider).deletePlaylist(playlist.id);
       await ref.read(neteasePlaylistsProvider.notifier).reload();
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (context.mounted) _toast(context, error.message);
     }
   }

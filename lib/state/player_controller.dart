@@ -34,7 +34,7 @@ class PlayerController extends Notifier<PlayerState> {
     return initial;
   }
 
-  BiliAudioService get _service => ref.read(audioServiceProvider);
+  FlowingAudioService get _service => ref.read(audioServiceProvider);
 
   void _onServiceState(PlayerState next) {
     if (!ref.mounted) return;
@@ -54,8 +54,7 @@ class PlayerController extends Notifier<PlayerState> {
   /// Stores the played [track] in the on-device history, which is what the
   /// home page's 最近播放 is built from.
   ///
-  /// The Bilibili account is deliberately left out of this: play records are
-  /// kept on the device only and never reported upstream.
+  /// Play records are kept on the device only.
   Future<void> _recordHistory(MediaTrack track) async {
     if (!ref.read(recordPlayHistoryProvider)) return;
     await ref.read(localHistoryProvider.notifier).record(track);
@@ -79,9 +78,7 @@ class PlayerController extends Notifier<PlayerState> {
   ///
   /// The track is inserted behind the one playing now and starts right away; a
   /// track the queue already holds is moved there instead of being added twice.
-  /// With an empty queue it simply becomes the queue. Bilibili entries that
-  /// still lack a part id, such as search results, are expanded into the video's
-  /// parts by the player itself.
+  /// With an empty queue it simply becomes the queue.
   Future<void> playTrack(MediaTrack track) => _service.playNext(track);
 
   Future<void> togglePlay() =>

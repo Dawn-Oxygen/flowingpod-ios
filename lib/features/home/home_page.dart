@@ -10,10 +10,10 @@ import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/search/search_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/local_history_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
+import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/personal_fm_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -46,8 +46,10 @@ class HomePage extends ConsumerWidget {
             _SearchEntry(onTap: () => _openSearch(context)),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () =>
-                    ref.read(authControllerProvider.notifier).refresh(),
+                onRefresh: () async {
+                  ref.invalidate(neteasePlaylistsProvider);
+                  await ref.read(neteaseAuthProvider.notifier).refresh();
+                },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 24),
@@ -326,9 +328,7 @@ class _RecentPlaylistCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final count = ref.watch(recentPlaylistCountProvider(playlist));
-    final countLabel = playlist.source == PlaylistSource.bilibili
-        ? '$count 个内容'
-        : '$count 首';
+    final countLabel = '$count 首';
     return SizedBox(
       width: coverWidth,
       child: InkWell(

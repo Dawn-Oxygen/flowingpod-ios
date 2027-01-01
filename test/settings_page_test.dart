@@ -9,7 +9,6 @@ import 'package:flowingpod/data/services/audio_effects.dart';
 import 'package:flowingpod/features/profile/profile_page.dart';
 import 'package:flowingpod/features/settings/about_page.dart';
 import 'package:flowingpod/features/settings/settings_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +16,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// Signed-out session, so the account card needs no API access.
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
 
 /// Records effect requests without touching the playback engine.
 class _FakeEffects implements AudioEffects {
@@ -84,7 +77,6 @@ Widget _wrap(SharedPreferences prefs, Widget home) => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
     audioEffectsProvider.overrideWithValue(_effects),
-    authControllerProvider.overrideWith(_SignedOutAuth.new),
     neteaseClientProvider.overrideWithValue(_netease),
     packageInfoProvider.overrideWithValue(
       PackageInfo(

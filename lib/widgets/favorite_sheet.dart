@@ -1,14 +1,13 @@
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Favouriting stores the track in 我喜欢的音乐 and then lets the user pick
-/// additional playlists of the same service.
+/// additional playlists.
 abstract final class FavoriteSheet {
   static Future<void> show(
     BuildContext context,
@@ -23,14 +22,14 @@ abstract final class FavoriteSheet {
 
     final initial = {
       for (final playlist in ref.read(localPlaylistsProvider))
-        if (playlist.tracks.any((item) => item.partKey == track.partKey))
+        if (playlist.tracks.any((item) => item.id == track.id))
           PlaylistSelection(PlaylistSource.local, playlist.id),
     };
     final selected = await showPlaylistPickerSheet(
       context,
       ref,
       tracks: [track],
-      origin: _originOf(track.source),
+      origin: PlaylistSource.netease,
       initialSelection: initial,
       title: '收藏到歌单',
       subtitle: '已加入「${LocalPlaylist.likedName}」',
@@ -51,9 +50,4 @@ abstract final class FavoriteSheet {
       ),
     );
   }
-
-  static PlaylistSource _originOf(TrackSource source) =>
-      source == TrackSource.netease
-      ? PlaylistSource.netease
-      : PlaylistSource.bilibili;
 }

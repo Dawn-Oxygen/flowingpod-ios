@@ -112,7 +112,7 @@ class PersonalFmController extends Notifier<PersonalFmState> {
       // listener picks the queue up as soon as the player announces it.
       _onPlayerState(ref.read(playerStateProvider), detachIfForeign: false);
       return true;
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (ref.mounted && _session == session) {
         state = PersonalFmState(error: error.message);
       }
@@ -181,7 +181,7 @@ class PersonalFmController extends Notifier<PersonalFmState> {
       ids.addAll(added.map((track) => track.id));
       await ref.read(playerStateProvider.notifier).appendTracks(added);
       appended = true;
-    } on BiliApiException {
+    } on ApiException {
       // Best effort: the next song change tries again.
     } catch (_) {
       // A failed refill must never interrupt what is playing.

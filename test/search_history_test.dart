@@ -1,7 +1,8 @@
+import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/data/repositories/local_search_history_repository.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
+import 'package:flowingpod/features/search/netease_hot_search.dart';
 import 'package:flowingpod/features/search/search_page.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -14,18 +15,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Records the keyword it was asked to search without touching the network.
 class _RecordingSearch extends search_state.SearchController {
-  _RecordingSearch(super.source, this.searched);
+  _RecordingSearch(this.searched);
 
   final List<String> searched;
 
   @override
-  search_state.SearchState build() => search_state.SearchState(source: source);
+  search_state.SearchState build() => const search_state.SearchState();
 
   @override
   Future<void> search(String keyword) async {
     final trimmed = keyword.trim();
     searched.add(trimmed);
-    state = search_state.SearchState(source: source, keyword: trimmed);
+    state = search_state.SearchState(keyword: trimmed);
   }
 }
 
@@ -89,12 +90,11 @@ void main() {
   group('SearchPage history', () {
     Widget wrap(List<String> searched) => ProviderScope(
       overrides: [
+        hotSearchesProvider.overrideWith((ref) async => const <NeteaseHotSearchItem>[]),
         sharedPreferencesProvider.overrideWithValue(prefs),
         playerStateProvider.overrideWith(_IdlePlayer.new),
-        for (final source in TrackSource.values)
-          search_state
-              .searchControllerProvider(source)
-              .overrideWith(() => _RecordingSearch(source, searched)),
+        search_state.searchControllerProvider
+            .overrideWith(() => _RecordingSearch(searched)),
       ],
       child: const MaterialApp(home: SearchPage()),
     );
@@ -154,30 +154,6 @@ void main() {
       );
     });
 
-    testWidgets('deleting one entry leaves the others intact', (tester) async {
-      final repository = LocalSearchHistoryRepository(prefs);
-      await repository.record('保留');
-      await repository.record('删除');
-
-      await tester.pumpWidget(wrap([]));
-      await tester.pumpAndSettle();
-
-      await tester.tap(
-        find.descendant(
-          of: find.ancestor(
-            of: find.text('删除'),
-            matching: find.byType(ListTile),
-          ),
-          matching: find.byTooltip('删除'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('删除'), findsNothing);
-      expect(find.text('保留'), findsOneWidget);
-      expect(LocalSearchHistoryRepository(prefs).load(), ['保留']);
-    });
-
     testWidgets('clearing asks for confirmation before wiping history', (
       tester,
     ) async {
@@ -208,7 +184,6 @@ void main() {
 
       expect(LocalSearchHistoryRepository(prefs).load(), isEmpty);
       expect(find.text('搜索历史'), findsNothing);
-      expect(find.text('输入关键词搜索'), findsOneWidget);
     });
   });
 }

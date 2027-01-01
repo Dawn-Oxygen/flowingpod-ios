@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 RecentPlaylist _playlist(
   String id, {
-  PlaylistSource source = PlaylistSource.bilibili,
+  PlaylistSource source = PlaylistSource.netease,
   String? title,
   int count = 1,
 }) => RecentPlaylist(
@@ -36,7 +36,7 @@ void main() {
       expect(restored.cover, playlist.cover);
       final reopened = restored.toRef();
       expect(reopened.id, '7');
-      expect(reopened.source, PlaylistSource.bilibili);
+      expect(reopened.source, PlaylistSource.netease);
       expect(reopened.title, '深夜电台');
       expect(reopened.count, 3);
     });
@@ -45,7 +45,7 @@ void main() {
       final playlist = RecentPlaylist.fromJson(const {'id': '7'});
 
       expect(playlist.id, '7');
-      expect(playlist.source, PlaylistSource.bilibili);
+      expect(playlist.source, PlaylistSource.netease);
       expect(playlist.title, '未命名歌单');
       expect(playlist.cover, '');
       expect(playlist.count, 0);
@@ -143,7 +143,7 @@ void main() {
       final restored = LocalRecentPlaylistsRepository(prefs).load();
       expect(restored, hasLength(1));
       expect(restored.single.id, '7');
-      expect(restored.single.source, PlaylistSource.bilibili);
+      expect(restored.single.source, PlaylistSource.netease);
       expect(restored.single.count, 3);
     });
   });

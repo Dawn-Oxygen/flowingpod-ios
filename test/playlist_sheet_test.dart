@@ -8,9 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MediaTrack _track(int index) => MediaTrack(
-  bvid: 'BV$index',
-  aid: index,
-  cid: index,
+  songId: index + 1,
   title: '曲目 $index',
   artist: 'UP主',
   cover: '',

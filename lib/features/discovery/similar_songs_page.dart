@@ -59,7 +59,7 @@ class SimilarSongsPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  error is BiliApiException ? error.message : '相似歌曲加载失败',
+                  error is ApiException ? error.message : '相似歌曲加载失败',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
@@ -102,8 +102,7 @@ class SimilarSongsPage extends ConsumerWidget {
                         final track = tracks[index];
                         return TrackTile(
                           track: track,
-                          showSource: false,
-                          onTap: () => _play(context, ref, tracks, index),
+                                                    onTap: () => _play(context, ref, tracks, index),
                           onLongPress: () =>
                               showTrackActions(context, ref, track: track),
                         );

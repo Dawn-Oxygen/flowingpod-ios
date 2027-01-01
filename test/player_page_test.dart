@@ -3,9 +3,7 @@ import 'dart:convert';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/play_mode.dart';
 import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/features/player/player_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,9 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _track = MediaTrack(
-  bvid: 'BV1',
-  aid: 1,
-  cid: 2,
+  songId: 2,
   title: '正在播放的歌曲',
   artist: 'UP主',
   cover: '',
@@ -24,19 +20,12 @@ const _track = MediaTrack(
 );
 
 const _neteaseTrack = MediaTrack(
-  source: TrackSource.netease,
   songId: 123,
   title: '网易云歌曲',
   artist: '歌手',
   cover: '',
   duration: Duration(minutes: 3),
 );
-
-/// Signed-out session so the cloud favourite status is never queried.
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
 
 /// Reports [_track] as the current queue entry without touching the audio
 /// service.
@@ -80,7 +69,6 @@ Future<void> _pumpPlayer(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        authControllerProvider.overrideWith(_SignedOutAuth.new),
         playerStateProvider.overrideWith(player ?? _FakePlayer.new),
         playbackPositionProvider.overrideWithValue(
           const AsyncValue.data(Duration(seconds: 30)),
@@ -111,27 +99,6 @@ void main() {
     expect(find.byIcon(Icons.favorite_rounded), findsNothing);
   });
 
-  testWidgets('a matching part from another video does not mark it collected', (
-    tester,
-  ) async {
-    await _pumpPlayer(
-      tester,
-      localFavorites: const [
-        MediaTrack(
-          bvid: 'BV1',
-          aid: 1,
-          cid: 2,
-          title: '另一分P',
-          artist: 'UP主',
-          cover: '',
-          page: 2,
-        ),
-      ],
-    );
-
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
-  });
-
   testWidgets('the favourite button sits inside the body, not the app bar', (
     tester,
   ) async {
@@ -154,15 +121,6 @@ void main() {
     expect(find.text('极高'), findsOneWidget);
   });
 
-  testWidgets('a Bilibili track offers the sound quality picker', (
-    tester,
-  ) async {
-    await _pumpPlayer(tester);
-
-    expect(find.byIcon(Icons.high_quality_rounded), findsOneWidget);
-    expect(find.text('192K'), findsOneWidget);
-  });
-
   testWidgets('the download action sits right of the quality picker', (
     tester,
   ) async {
@@ -175,11 +133,4 @@ void main() {
     );
   });
 
-  testWidgets('a Bilibili track also offers the download action', (
-    tester,
-  ) async {
-    await _pumpPlayer(tester);
-
-    expect(find.byIcon(Icons.download_rounded), findsOneWidget);
-  });
 }

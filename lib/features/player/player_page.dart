@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flowingpod/core/models/bili_subtitle.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
@@ -10,12 +9,11 @@ import 'package:flowingpod/features/player/lyric_view.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/settings/effects_page.dart';
 import 'package:flowingpod/state/sleep_timer_controller.dart';
-import 'package:flowingpod/state/library_controllers.dart';
+import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/settings_controller.dart';
-import 'package:flowingpod/widgets/bili_quality_sheet.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
 import 'package:flowingpod/widgets/favorite_sheet.dart';
 import 'package:flowingpod/widgets/marquee_text.dart';
@@ -29,8 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Full screen player: artwork, metadata and playback controls.
 ///
 /// Tapping the artwork swaps it for the lyrics; tapping the blank space around
-/// the lines brings the artwork back. NetEase songs show their LRC lyrics,
-/// Bilibili entries show the video's subtitles.
+/// the lines brings the artwork back.
 class PlayerPage extends ConsumerStatefulWidget {
   const PlayerPage({super.key});
 
@@ -47,7 +44,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final track = state.currentTrack;
     final controller = ref.read(playerStateProvider.notifier);
     final showLyric = _showLyric && track != null;
-    final subtitleLan = ref.watch(biliSubtitleLanProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -55,7 +51,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         actions: [
-          if (track != null && track.isNetease)
+          if (track != null)
             IconButton(
               tooltip: '评论',
               icon: const Icon(Icons.forum_outlined),
@@ -71,14 +67,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             ),
           const _SpeedMenu(),
           const _SleepTimerButton(),
-          if (showLyric && !track.isNetease)
-            _SubtitlePicker(
-              track: track,
-              selectedLan: subtitleLan,
-              onSelected: (lan) => ref
-                  .read(biliSubtitleLanProvider.notifier)
-                  .setLan(lan),
-            ),
         ],
       ),
       body: track == null
@@ -104,7 +92,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                               ? LyricView(
                                   key: const ValueKey('lyric'),
                                   track: track,
-                                  subtitleLan: subtitleLan,
                                   onExit: () =>
                                       setState(() => _showLyric = false),
                                 )
@@ -213,43 +200,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   }
 }
 
-/// Subtitle language picker shown in the app bar while a Bilibili entry's
-/// lyrics are open.
-class _SubtitlePicker extends ConsumerWidget {
-  const _SubtitlePicker({
-    required this.track,
-    required this.selectedLan,
-    required this.onSelected,
-  });
-
-  final MediaTrack track;
-  final String? selectedLan;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tracks = ref
-        .watch(biliSubtitleTracksProvider((bvid: track.bvid, cid: track.cid)))
-        .value;
-    if (tracks == null || tracks.length < 2) return const SizedBox.shrink();
-    final effective = BiliSubtitleTrack.pick(tracks, lan: selectedLan);
-    return PopupMenuButton<String>(
-      tooltip: '字幕',
-      icon: const Icon(Icons.subtitles_rounded),
-      initialValue: effective?.lan,
-      onSelected: onSelected,
-      itemBuilder: (context) => [
-        for (final subtitle in tracks)
-          CheckedPopupMenuItem<String>(
-            value: subtitle.lan,
-            checked: subtitle.lan == effective?.lan,
-            child: Text(subtitle.lanDoc),
-          ),
-      ],
-    );
-  }
-}
-
 /// Secondary actions shown right above the progress bar: the equalizer with
 /// the download action next to it, the favourite toggle and the sound-quality
 /// picker of whichever service the entry comes from.
@@ -272,14 +222,11 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
     if (!await ensureStoragePermission(context)) return;
     if (!mounted) return;
 
-    NeteaseQuality? quality;
-    if (track.isNetease) {
-      quality = await NeteaseQualitySheet.showForDownload(
-        context,
-        track: track,
-      );
-      if (quality == null || !mounted) return;
-    }
+    final quality = await NeteaseQualitySheet.showForDownload(
+      context,
+      track: track,
+    );
+    if (quality == null || !mounted) return;
 
     setState(() => _downloading = true);
 
@@ -310,7 +257,6 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
     final track = widget.track;
     final favoured = ref.watch(trackFavouredProvider(track));
     final neteaseQuality = ref.watch(neteaseQualityProvider);
-    final biliQuality = ref.watch(biliQualityProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -319,19 +265,12 @@ class _PlayerActionBarState extends ConsumerState<_PlayerActionBar> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (track.isNetease)
-                TextButton.icon(
-                  onPressed: () =>
-                      NeteaseQualitySheet.show(context, track: track),
-                  icon: const Icon(Icons.high_quality_rounded, size: 20),
-                  label: Text(neteaseQuality.label),
-                )
-              else
-                TextButton.icon(
-                  onPressed: () => BiliQualitySheet.show(context),
-                  icon: const Icon(Icons.high_quality_rounded, size: 20),
-                  label: Text(biliQuality.label),
-                ),
+              TextButton.icon(
+                onPressed: () =>
+                    NeteaseQualitySheet.show(context, track: track),
+                icon: const Icon(Icons.high_quality_rounded, size: 20),
+                label: Text(neteaseQuality.label),
+              ),
             ],
           ),
           Row(

@@ -4,7 +4,7 @@ import 'playlist_ref.dart';
 /// A playlist played from recently, feeding the home page's 最近播放 shortcuts.
 ///
 /// It keeps just enough of the playlist — its identity plus the cover seen when
-/// it was played — to offer it again afterwards, for any of the three sources.
+/// it was played — to offer it again afterwards.
 class RecentPlaylist {
   const RecentPlaylist({
     required this.source,
@@ -16,7 +16,7 @@ class RecentPlaylist {
 
   final PlaylistSource source;
 
-  /// Local playlist id, Bilibili media id or NetEase playlist id.
+  /// Local playlist id or NetEase playlist id.
   final String id;
   final String title;
 
@@ -50,7 +50,7 @@ class RecentPlaylist {
     for (final source in PlaylistSource.values) {
       if (source.name == name) return source;
     }
-    return PlaylistSource.bilibili;
+    return PlaylistSource.local;
   }
 
   @override

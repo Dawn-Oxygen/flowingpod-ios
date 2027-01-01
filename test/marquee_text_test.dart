@@ -2,7 +2,6 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/play_mode.dart';
 import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/features/player/player_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/marquee_text.dart';
@@ -16,11 +15,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String _shortTitle = '短标题';
 const String _longTitle = '这是一个非常非常长的歌曲标题，长到一行肯定放不下，需要跑马灯滚动才能看全';
 
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
-
 class _FakePlayer extends PlayerController {
   _FakePlayer(this.title);
 
@@ -30,9 +24,7 @@ class _FakePlayer extends PlayerController {
   PlayerState build() => PlayerState(
     queue: [
       MediaTrack(
-        bvid: 'BV1',
-        aid: 1,
-        cid: 2,
+        songId: 1,
         title: title,
         artist: '作者名称',
         cover: '',
@@ -77,7 +69,6 @@ Future<Widget> _hostPlayerPage(String title) async {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      authControllerProvider.overrideWith(_SignedOutAuth.new),
       playerStateProvider.overrideWith(() => _FakePlayer(title)),
       playbackPositionProvider.overrideWithValue(
         const AsyncValue.data(Duration(seconds: 30)),
@@ -94,7 +85,6 @@ Future<Widget> _hostMiniPlayer(String title) async {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      authControllerProvider.overrideWith(_SignedOutAuth.new),
       playerStateProvider.overrideWith(() => _FakePlayer(title)),
       playbackPositionProvider.overrideWithValue(
         const AsyncValue.data(Duration(seconds: 30)),

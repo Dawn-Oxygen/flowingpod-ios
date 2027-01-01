@@ -8,7 +8,6 @@ import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
-import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -21,7 +20,7 @@ import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Data the current playlist exposes, normalised across the three sources.
+/// Data the current playlist exposes.
 class _PlaylistData {
   const _PlaylistData({
     required this.tracks,
@@ -40,7 +39,7 @@ class _PlaylistData {
   final Future<void> Function(List<MediaTrack> tracks)? removeTracks;
 }
 
-/// Contents of a local, Bilibili or NetEase playlist.
+/// Contents of a local or NetEase playlist.
 ///
 /// Long pressing a row enters the batch mode: items can be selected, removed
 /// and copied into another playlist. Local and NetEase playlists can also be
@@ -63,25 +62,15 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
-    _scrollController
-      ..removeListener(_onScroll)
-      ..dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (widget.playlist.source != PlaylistSource.bilibili) return;
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - 400) {
-      ref.read(favMediaProvider(widget.playlist.numericId).notifier).loadMore();
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +279,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       key: key,
       child: TrackTile(
         track: track,
-        showSource: widget.playlist.source == PlaylistSource.local,
         leading: _selecting
             ? Checkbox(value: selected, onChanged: (_) => _toggle(track))
             : null,
@@ -377,10 +365,8 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
                     .notifier,
               )
               .reorder(oldIndex, newIndex);
-        case PlaylistSource.bilibili:
-          return;
       }
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (mounted) _toast(error.message);
     }
   }
@@ -441,7 +427,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       }
       _exitSelection();
       _toast('已删除 ${selectedTracks.length} 首歌曲');
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (mounted) _toast(error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -450,8 +436,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
 
   void _retry() {
     switch (widget.playlist.source) {
-      case PlaylistSource.bilibili:
-        ref.invalidate(favMediaProvider(widget.playlist.numericId));
       case PlaylistSource.netease:
         ref.invalidate(
           neteasePlaylistTracksProvider(widget.playlist.numericId),
@@ -465,8 +449,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     switch (widget.playlist.source) {
       case PlaylistSource.local:
         return _localData();
-      case PlaylistSource.bilibili:
-        return _biliData();
       case PlaylistSource.netease:
         return _neteaseData();
     }
@@ -487,29 +469,6 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       canReorder: true,
       removeTracks: (tracks) =>
           ref.read(localPlaylistsProvider.notifier).removeTracks(id, tracks),
-    );
-  }
-
-  _PlaylistData _biliData() {
-    final id = widget.playlist.numericId;
-    final media = ref.watch(favMediaProvider(id));
-    final page = media.value;
-    return _PlaylistData(
-      tracks: page?.items ?? const [],
-      loading: media.isLoading && page == null,
-      error: media.hasError ? '加载失败：${media.error}' : null,
-      hasMore: page?.hasMore ?? false,
-      removeTracks: (tracks) async {
-        final aids = [
-          for (final track in tracks)
-            if (track.aid > 0) track.aid,
-        ];
-        await ref
-            .read(favRepositoryProvider)
-            .removeFromFolder(mediaId: id, aids: aids);
-        ref.invalidate(favMediaProvider(id));
-        ref.invalidate(favFoldersProvider);
-      },
     );
   }
 

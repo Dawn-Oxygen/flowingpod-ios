@@ -3,7 +3,7 @@ abstract final class TextUtils {
   static final RegExp _tags = RegExp(r'<[^>]*>');
 
   /// Removes HTML tags (search results highlight matches with `<em>`) and
-  /// decodes the handful of entities Bilibili actually emits.
+  /// decodes the common HTML entities found in API text.
   static String stripHtml(Object? value) {
     if (value == null) return '';
     final text = value is String ? value : '$value';

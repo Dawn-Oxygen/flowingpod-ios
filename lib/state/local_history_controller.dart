@@ -2,7 +2,7 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Locally stored play history, shown while no Bilibili session is active.
+/// Locally stored play history.
 final NotifierProvider<LocalHistoryController, List<MediaTrack>>
 localHistoryProvider =
     NotifierProvider<LocalHistoryController, List<MediaTrack>>(
@@ -15,9 +15,7 @@ class LocalHistoryController extends Notifier<List<MediaTrack>> {
 
   /// Moves [track] to the front of the history.
   ///
-  /// Tracks whose part id is still unknown are ignored: they are queue
-  /// placeholders that the player expands into real parts, and storing them
-  /// would leave a second, near identical row next to the real one.
+  /// Entries without a valid song id are ignored.
   Future<void> record(MediaTrack track) async {
     if (!track.isResolved) return;
     final updated = await ref.read(localHistoryRepositoryProvider).record(track);

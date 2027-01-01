@@ -66,7 +66,7 @@ class _CloudMusicPageState extends ConsumerState<CloudMusicPage> {
         _items.addAll(page);
         _hasMore = page.length >= _pageSize;
       });
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => _error = error.message);
     } catch (_) {
@@ -185,8 +185,7 @@ class _CloudMusicPageState extends ConsumerState<CloudMusicPage> {
                   final track = _items[index];
                   return TrackTile(
                     track: track,
-                    showSource: false,
-                    onTap: () => _play(index),
+                                        onTap: () => _play(index),
                     onLongPress: () =>
                         showTrackActions(context, ref, track: track),
                   );

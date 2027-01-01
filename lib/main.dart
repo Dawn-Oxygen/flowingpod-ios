@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flowingpod/app.dart';
-import 'package:flowingpod/core/api/bili_client.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/repositories/video_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -17,18 +15,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Covers decode at their rendered size, so the 100 MB default bitmap cache
-  // is far more than this player (thumbnails plus one artwork) ever needs.
+  // Covers decode at their rendered size, so a 32 MB bitmap cache is plenty.
   PaintingBinding.instance.imageCache
     ..maximumSizeBytes = 32 << 20
     ..maximumSize = 300;
 
-  // Restores the cookie jar and prepares the anonymous device identity.
-  final client = await BiliClient.create();
   final preferences = await SharedPreferences.getInstance();
   final packageInfo = await PackageInfo.fromPlatform();
 
-  // Shared by the audio service and the UI so a NetEase login is picked up by
+  // Shared by the audio service and the UI so a login is picked up by
   // playback without restarting the app.
   final neteaseClient = await NeteaseClient.create(preferences);
   final neteaseRepository = NeteaseRepository(neteaseClient);
@@ -37,9 +32,8 @@ Future<void> main() async {
 
   // audio_service must own the player so playback survives in the background
   // and the system notification can control it.
-  final audioService = await AudioService.init<BiliAudioService>(
-    builder: () => BiliAudioService(
-      videoRepository: VideoRepository(client),
+  final audioService = await AudioService.init<FlowingAudioService>(
+    builder: () => FlowingAudioService(
       neteaseRepository: neteaseRepository,
       preferences: preferences,
       cache: audioCache,
@@ -60,7 +54,6 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
-        biliClientProvider.overrideWithValue(client),
         neteaseClientProvider.overrideWithValue(neteaseClient),
         sharedPreferencesProvider.overrideWithValue(preferences),
         packageInfoProvider.overrideWithValue(packageInfo),
@@ -77,7 +70,7 @@ Future<void> main() async {
 class _PlaybackProgressSaver with WidgetsBindingObserver {
   _PlaybackProgressSaver(this._service);
 
-  final BiliAudioService _service;
+  final FlowingAudioService _service;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {

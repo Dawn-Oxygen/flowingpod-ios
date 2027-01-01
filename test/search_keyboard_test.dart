@@ -2,11 +2,9 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/play_mode.dart';
 import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/core/models/update_check_frequency.dart';
 import 'package:flowingpod/features/search/search_page.dart';
 import 'package:flowingpod/features/shell/app_shell.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 // Material also exports a `SearchController`, hence the prefix.
@@ -23,21 +21,13 @@ class _NeverUpdateFrequency extends UpdateFrequencyController {
   UpdateCheckFrequency build() => UpdateCheckFrequency.never;
 }
 
-/// Signed-out session so the page never reaches the network.
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
-
 /// Reports one playing track, so the shell keeps its mini player docked.
 class _FakePlayer extends PlayerController {
   @override
   PlayerState build() => const PlayerState(
     queue: [
       MediaTrack(
-        bvid: 'BV1',
-        aid: 1,
-        cid: 2,
+        songId: 2,
         title: '正在播放的歌曲',
         artist: 'UP主',
         cover: '',
@@ -54,11 +44,8 @@ class _FakePlayer extends PlayerController {
 /// A finished search that failed: renders the message together with the retry
 /// action, which is the tallest state of the page.
 class _FailedSearch extends search.SearchController {
-  _FailedSearch(super.source);
-
   @override
-  search.SearchState build() => search.SearchState(
-    source: source,
+  search.SearchState build() => const search.SearchState(
     keyword: 'taylor',
     error: '网络连接失败，请检查网络设置',
   );
@@ -72,10 +59,7 @@ Widget _host() => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(_prefs),
     neteaseClientProvider.overrideWithValue(_netease),
-    authControllerProvider.overrideWith(_SignedOutAuth.new),
-    search
-        .searchControllerProvider(TrackSource.bilibili)
-        .overrideWith(() => _FailedSearch(TrackSource.bilibili)),
+    search.searchControllerProvider.overrideWith(_FailedSearch.new),
     // The edit test lands on this term; keep it off the network.
     search.searchSuggestionsProvider('taylo').overrideWith(
       (ref) async => const <String>[],
@@ -193,7 +177,6 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(preferences),
           neteaseClientProvider.overrideWithValue(_netease),
-          authControllerProvider.overrideWith(_SignedOutAuth.new),
           playerStateProvider.overrideWith(_FakePlayer.new),
           playbackPositionProvider.overrideWithValue(
             const AsyncValue.data(Duration(seconds: 30)),
@@ -229,10 +212,12 @@ void main() {
     // The empty search page centres its hint in the body the route gives it,
     // so the body itself must reach all the way down to the keyboard.
     final body = tester.getRect(
-      find.descendant(
-        of: find.byType(SearchPage),
-        matching: find.byType(SingleChildScrollView),
-      ),
+      find
+          .descendant(
+            of: find.byType(SearchPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
 
     expect(

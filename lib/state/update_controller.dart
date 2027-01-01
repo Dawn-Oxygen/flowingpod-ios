@@ -64,7 +64,7 @@ class UpdateController extends Notifier<UpdateState> {
             : UpdateCheckStatus.available,
         update: update,
       );
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!ref.mounted) return;
       state = UpdateState(
         status: UpdateCheckStatus.failed,

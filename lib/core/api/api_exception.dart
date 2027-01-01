@@ -1,7 +1,7 @@
 /// Error thrown when a supported service responds with a non-zero business
 /// `code`, or when the transport layer fails.
-class BiliApiException implements Exception {
-  const BiliApiException({
+class ApiException implements Exception {
+  const ApiException({
     required this.code,
     required this.message,
     this.path,
@@ -18,6 +18,6 @@ class BiliApiException implements Exception {
 
   @override
   String toString() =>
-      'BiliApiException(code: $code, message: $message'
+      'ApiException(code: $code, message: $message'
       '${path == null ? '' : ', path: $path'})';
 }

@@ -1,13 +1,11 @@
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SearchState {
   const SearchState({
-    required this.source,
     this.keyword = '',
     this.results = const [],
     this.page = 1,
@@ -17,7 +15,6 @@ class SearchState {
     this.error,
   });
 
-  final TrackSource source;
   final String keyword;
   final List<MediaTrack> results;
   final int page;
@@ -31,14 +28,10 @@ class SearchState {
 }
 
 final searchControllerProvider =
-    NotifierProvider.family<SearchController, SearchState, TrackSource>(
-      SearchController.new,
-    );
+    NotifierProvider<SearchController, SearchState>(SearchController.new);
 
-/// Search suggestions, always supplied by NetEase Cloud Music.
-///
-/// The lookup is debounced by disposing the provider as soon as the term
-/// changes, so an abandoned keystroke never reaches the network.
+/// Search suggestions, debounced so an abandoned keystroke never reaches the
+/// network.
 final searchSuggestionsProvider = FutureProvider.family<List<String>, String>((
   ref,
   term,
@@ -54,54 +47,37 @@ final searchSuggestionsProvider = FutureProvider.family<List<String>, String>((
       .suggest(trimmed, includeAccount: ref.read(neteaseSearchAccountProvider));
 }, isAutoDispose: true);
 
-/// Keyword search with pagination, kept separate per source so the two tabs
-/// can show their own results.
+/// NetEase keyword search with pagination.
 class SearchController extends Notifier<SearchState> {
-  SearchController(this.source);
-
-  final TrackSource source;
-
   bool _loadingMore = false;
 
   @override
-  SearchState build() => SearchState(source: source);
+  SearchState build() => const SearchState();
 
   Future<void> search(String keyword) async {
     final trimmed = keyword.trim();
     if (trimmed.isEmpty) {
-      state = SearchState(source: source);
+      state = const SearchState();
       return;
     }
-    state = SearchState(source: source, keyword: trimmed, loading: true);
+    state = SearchState(keyword: trimmed, loading: true);
     try {
-      final result = switch (source) {
-        TrackSource.bilibili =>
-          await ref
-              .read(searchRepositoryProvider)
-              .searchVideos(
-                keyword: trimmed,
-                includeAccount: ref.read(biliSearchAccountProvider),
-              ),
-        TrackSource.netease =>
-          await ref
-              .read(neteaseRepositoryProvider)
-              .searchSongs(
-                keyword: trimmed,
-                includeAccount: ref.read(neteaseSearchAccountProvider),
-              ),
-      };
+      final result = await ref
+          .read(neteaseRepositoryProvider)
+          .searchSongs(
+            keyword: trimmed,
+            includeAccount: ref.read(neteaseSearchAccountProvider),
+          );
       if (!ref.mounted) return;
       state = SearchState(
-        source: source,
         keyword: trimmed,
         results: result.items,
         page: result.page,
         hasMore: result.hasMore,
       );
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!ref.mounted) return;
       state = SearchState(
-        source: source,
         keyword: trimmed,
         error: error.message,
       );
@@ -112,7 +88,6 @@ class SearchController extends Notifier<SearchState> {
     if (_loadingMore || !state.hasMore || state.loading) return;
     _loadingMore = true;
     state = SearchState(
-      source: source,
       keyword: state.keyword,
       results: state.results,
       page: state.page,
@@ -120,36 +95,23 @@ class SearchController extends Notifier<SearchState> {
       loadingMore: true,
     );
     try {
-      final result = switch (source) {
-        TrackSource.bilibili =>
-          await ref
-              .read(searchRepositoryProvider)
-              .searchVideos(
-                keyword: state.keyword,
-                page: state.page + 1,
-                includeAccount: ref.read(biliSearchAccountProvider),
-              ),
-        TrackSource.netease =>
-          await ref
-              .read(neteaseRepositoryProvider)
-              .searchSongs(
-                keyword: state.keyword,
-                page: state.page + 1,
-                includeAccount: ref.read(neteaseSearchAccountProvider),
-              ),
-      };
+      final result = await ref
+          .read(neteaseRepositoryProvider)
+          .searchSongs(
+            keyword: state.keyword,
+            page: state.page + 1,
+            includeAccount: ref.read(neteaseSearchAccountProvider),
+          );
       if (!ref.mounted) return;
       state = SearchState(
-        source: source,
         keyword: state.keyword,
         results: [...state.results, ...result.items],
         page: result.page,
         hasMore: result.hasMore,
       );
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!ref.mounted) return;
       state = SearchState(
-        source: source,
         keyword: state.keyword,
         results: state.results,
         page: state.page,
@@ -161,5 +123,5 @@ class SearchController extends Notifier<SearchState> {
     }
   }
 
-  void clear() => state = SearchState(source: source);
+  void clear() => state = const SearchState();
 }

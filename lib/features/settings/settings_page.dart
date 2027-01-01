@@ -162,8 +162,6 @@ class _PrivacySettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recordSearchHistory = ref.watch(recordSearchHistoryProvider);
     final recordPlayHistory = ref.watch(recordPlayHistoryProvider);
-    final biliSearchAccount = ref.watch(biliSearchAccountProvider);
-    final biliPlaybackAccount = ref.watch(biliPlaybackAccountProvider);
     final neteaseSearchAccount = ref.watch(neteaseSearchAccountProvider);
     final neteasePlaybackAccount = ref.watch(neteasePlaybackAccountProvider);
 
@@ -189,24 +187,6 @@ class _PrivacySettingsPage extends ConsumerWidget {
             value: recordPlayHistory,
             onChanged: (value) =>
                 ref.read(recordPlayHistoryProvider.notifier).setEnabled(value),
-          ),
-          const _SettingsSectionHeader('哔哩哔哩'),
-          SwitchListTile(
-            secondary: const Icon(Icons.manage_search_rounded),
-            title: const Text('搜索时携带账号信息'),
-            subtitle: const Text('关闭后搜索请求以匿名身份发送'),
-            value: biliSearchAccount,
-            onChanged: (value) =>
-                ref.read(biliSearchAccountProvider.notifier).setEnabled(value),
-          ),
-          SwitchListTile(
-            secondary: const Icon(Icons.play_circle_outline_rounded),
-            title: const Text('播放时携带账号信息'),
-            subtitle: const Text('关闭后解析播放地址以匿名身份发送'),
-            value: biliPlaybackAccount,
-            onChanged: (value) => ref
-                .read(biliPlaybackAccountProvider.notifier)
-                .setEnabled(value),
           ),
           const _SettingsSectionHeader('网易云音乐'),
           SwitchListTile(

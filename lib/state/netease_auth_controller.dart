@@ -68,7 +68,7 @@ class NeteaseAuthController extends Notifier<NeteaseAuthState> {
     try {
       final user = await _repository.fetchCurrentUser();
       if (ref.mounted) state = NeteaseAuthState(initialized: true, user: user);
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (error.code == 301 || error.code == -101) {
         await _repository.logout();
         if (ref.mounted) state = const NeteaseAuthState(initialized: true);
@@ -156,7 +156,7 @@ class NeteaseQrController extends Notifier<NeteaseQrViewState> {
         qrContent: url,
       );
       _schedulePoll();
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (ref.mounted) {
         state = NeteaseQrViewState(
           status: NeteaseQrViewStatus.failed,
@@ -203,7 +203,7 @@ class NeteaseQrController extends Notifier<NeteaseQrViewState> {
             message: result.message,
           );
       }
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (ref.mounted) {
         state = NeteaseQrViewState(
           status: NeteaseQrViewStatus.failed,
@@ -315,7 +315,7 @@ class NeteaseSmsController extends Notifier<NeteaseSmsViewState> {
       );
       _startCountdown();
       return true;
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       _set(state.copyWith(busy: false, message: error.message));
       return false;
     }
@@ -330,7 +330,7 @@ class NeteaseSmsController extends Notifier<NeteaseSmsViewState> {
       await ref.read(neteaseAuthProvider.notifier).refresh();
       _set(state.copyWith(busy: false, succeeded: true, clearMessage: true));
       return true;
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       _set(state.copyWith(busy: false, message: error.message));
       return false;
     }

@@ -1,11 +1,8 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/fav_folder.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/state/auth_controller.dart';
-import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -55,8 +52,7 @@ Future<Set<PlaylistSelection>?> showPlaylistPickerSheet(
   ),
 );
 
-/// Adds to Bilibili folders without firing one request per selected track at
-/// full speed, which trips the service's rate limiter for large selections.
+/// Limits concurrent playlist writes so large selections stay within rate limits.
 const int _maxConcurrentWrites = 4;
 
 /// Applies the picker result: adds to newly checked playlists, removes the
@@ -84,33 +80,6 @@ Future<String?> applyPlaylistSelections(
       }
     }
 
-    final biliFolders = {
-      for (final selection in selected)
-        if (selection.source == PlaylistSource.bilibili)
-          int.tryParse(selection.id) ?? 0,
-    }..remove(0);
-    if (biliFolders.isNotEmpty) {
-      final repository = ref.read(favRepositoryProvider);
-      final targets = [
-        for (final track in tracks)
-          if (track.aid > 0) track,
-      ];
-      final folderIds = biliFolders.toList();
-      final errors = <BiliApiException>[];
-      await _forEachConcurrent(targets, _maxConcurrentWrites, (track) async {
-        try {
-          await repository.dealResources(aid: track.aid, addTo: folderIds);
-        } on BiliApiException catch (error) {
-          errors.add(error);
-        }
-      });
-      ref.invalidate(favFoldersProvider);
-      for (final folderId in biliFolders) {
-        ref.invalidate(favMediaProvider(folderId));
-      }
-      if (errors.isNotEmpty) throw errors.first;
-    }
-
     final neteasePlaylists = {
       for (final selection in selected)
         if (selection.source == PlaylistSource.netease)
@@ -123,14 +92,14 @@ Future<String?> applyPlaylistSelections(
       ];
       if (songIds.isNotEmpty) {
         final repository = ref.read(neteaseRepositoryProvider);
-        final errors = <BiliApiException>[];
+        final errors = <ApiException>[];
         await _forEachConcurrent(
           neteasePlaylists.toList(),
           _maxConcurrentWrites,
           (playlistId) async {
             try {
               await repository.addTracksToPlaylist(playlistId, songIds);
-            } on BiliApiException catch (error) {
+            } on ApiException catch (error) {
               errors.add(error);
             }
           },
@@ -143,7 +112,7 @@ Future<String?> applyPlaylistSelections(
       }
     }
     return null;
-  } on BiliApiException catch (error) {
+  } on ApiException catch (error) {
     return error.message;
   }
 }
@@ -205,13 +174,9 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final biliLoggedIn = ref.watch(
-      authControllerProvider.select((state) => state.isLoggedIn),
-    );
     final neteaseLoggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
-    final showBili = widget.origin == PlaylistSource.bilibili && biliLoggedIn;
     final showNetease =
         widget.origin == PlaylistSource.netease && neteaseLoggedIn;
 
@@ -227,10 +192,6 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
               children: [
                 _sectionTitle(context, '本地歌单'),
                 _localPlaylists(),
-                if (showBili) ...[
-                  _sectionTitle(context, '哔哩哔哩'),
-                  _biliFolders(),
-                ],
                 if (showNetease) ...[
                   _sectionTitle(context, '网易云音乐'),
                   _neteasePlaylists(),
@@ -313,41 +274,6 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
     trailing: Checkbox(value: checked, onChanged: (_) => onChanged()),
     onTap: onChanged,
   );
-
-  Widget _biliFolders() {
-    final folders = ref.watch(favFoldersProvider);
-    return folders.when(
-      loading: () => const _LoadingRow(),
-      error: (error, _) => _ErrorRow(message: '$error'),
-      data: (list) {
-        final visible = [
-          for (final folder in list)
-            if (_show('${folder.id}', PlaylistSource.bilibili)) folder,
-        ];
-        if (visible.isEmpty) return const _EmptyRow(message: '暂无收藏夹');
-        return Column(
-          children: [for (final folder in visible) _biliTile(folder)],
-        );
-      },
-    );
-  }
-
-  Widget _biliTile(FavFolder folder) {
-    final selection = PlaylistSelection(
-      PlaylistSource.bilibili,
-      '${folder.id}',
-    );
-    return ListTile(
-      leading: const Icon(Icons.folder_rounded),
-      title: Text(folder.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${folder.mediaCount} 个内容'),
-      trailing: Checkbox(
-        value: _selected.contains(selection),
-        onChanged: (_) => _toggle(selection),
-      ),
-      onTap: () => _toggle(selection),
-    );
-  }
 
   Widget _neteasePlaylists() {
     final playlists = ref.watch(neteasePlaylistsProvider);

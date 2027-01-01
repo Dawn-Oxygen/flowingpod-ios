@@ -119,7 +119,7 @@ class _NeteaseQualitySheetState extends ConsumerState<NeteaseQualitySheet> {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                   child: Text(
-                    error is BiliApiException ? error.message : '无法获取该歌曲的可用音质',
+                    error is ApiException ? error.message : '无法获取该歌曲的可用音质',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

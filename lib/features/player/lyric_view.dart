@@ -12,8 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Lyrics of the playing track, synced to playback.
 ///
-/// NetEase songs use their LRC lyrics; Bilibili entries use the video's
-/// subtitles, with [subtitleLan] picking one of them when set.
+/// NetEase songs show their LRC or YRC lyrics with translation.
 ///
 /// Double-tapping a line seeks to it; tapping anywhere outside the lines exits
 /// the view through [onExit].
@@ -21,40 +20,17 @@ class LyricView extends ConsumerWidget {
   const LyricView({
     super.key,
     required this.track,
-    this.subtitleLan,
     required this.onExit,
   });
 
   final MediaTrack track;
-  final String? subtitleLan;
   final VoidCallback onExit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lyric = track.isNetease
-        ? ref.watch(neteaseLyricProvider(track.songId))
-        : ref.watch(
-            biliSubtitleLyricProvider((
-              bvid: track.bvid,
-              cid: track.cid,
-              lan: subtitleLan,
-            )),
-          );
+    final lyric = ref.watch(neteaseLyricProvider(track.songId));
     void retry() {
-      if (track.isNetease) {
-        ref.invalidate(neteaseLyricProvider(track.songId));
-      } else {
-        ref.invalidate(
-          biliSubtitleTracksProvider((bvid: track.bvid, cid: track.cid)),
-        );
-        ref.invalidate(
-          biliSubtitleLyricProvider((
-            bvid: track.bvid,
-            cid: track.cid,
-            lan: subtitleLan,
-          )),
-        );
-      }
+      ref.invalidate(neteaseLyricProvider(track.songId));
     }
 
     final scheme = Theme.of(context).colorScheme;
@@ -74,7 +50,7 @@ class LyricView extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                error is BiliApiException ? error.message : '歌词加载失败',
+                error is ApiException ? error.message : '歌词加载失败',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: scheme.error),
@@ -97,7 +73,7 @@ class LyricView extends ConsumerWidget {
             : Stack(
                 children: [
                   _SyncedLyrics(
-                    key: ValueKey('${track.id}:${subtitleLan ?? ''}'),
+                    key: ValueKey(track.id),
                     lyric: data,
                   ),
                   Positioned(

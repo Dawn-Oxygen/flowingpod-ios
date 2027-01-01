@@ -5,11 +5,9 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/features/home/home_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/state/auth_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -17,11 +15,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _SignedOutAuth extends AuthController {
-  @override
-  AuthState build() => const AuthState(initialized: true);
-}
 
 class _SignedInNeteaseAuth extends NeteaseAuthController {
   @override
@@ -69,7 +62,6 @@ class _RecordingPlayer extends PlayerController {
 }
 
 MediaTrack _song(int id) => MediaTrack(
-  source: TrackSource.netease,
   songId: id,
   title: '漫游歌曲$id',
   artist: '歌手',
@@ -99,7 +91,6 @@ Widget _wrap(
 }) => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
-    authControllerProvider.overrideWith(_SignedOutAuth.new),
     neteaseAuthProvider.overrideWith(() => auth),
     neteaseRepositoryProvider.overrideWithValue(repository),
     playerStateProvider.overrideWith(() => player),
@@ -242,7 +233,7 @@ void main() {
     tester,
   ) async {
     final repository = _FakeFmRepository(_client)
-      ..error = const BiliApiException(code: -1, message: '网络连接失败，请检查网络设置');
+      ..error = const ApiException(code: -1, message: '网络连接失败，请检查网络设置');
     final player = _RecordingPlayer();
     await tester.pumpWidget(
       _wrap(

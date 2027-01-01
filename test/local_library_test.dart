@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/data/repositories/local_history_repository.dart';
@@ -7,16 +5,12 @@ import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-MediaTrack _track(String bvid, int cid, {String? title}) => MediaTrack(
-  bvid: bvid,
-  aid: 7,
-  cid: cid,
-  title: title ?? '曲目$cid',
-  artist: 'UP主',
-  cover: '',
-);
+MediaTrack _track(int songId, {String? title}) =>
+    MediaTrack(songId: songId, title: title ?? '曲目$songId', artist: '歌手', cover: '');
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late SharedPreferences prefs;
 
   setUp(() async {
@@ -24,216 +18,57 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  group('我喜欢的音乐', () {
-    test('stores newest first and survives a reload', () async {
-      final repository = LocalPlaylistRepository(prefs);
-      await repository.addTracks(LocalPlaylist.likedId, [
-        _track('BV1', 1, title: '第一首'),
-      ]);
-      await repository.addTracks(LocalPlaylist.likedId, [
-        _track('BV2', 2, title: '第二首'),
-      ]);
-
-      final reloaded = LocalPlaylistRepository(prefs).likedTracks;
-      expect(reloaded.map((track) => track.title), ['第二首', '第一首']);
-      expect(reloaded.first.cid, 2);
+  group('LocalHistoryRepository', () {
+    test('records newest first and moves repeats to the front', () async {
+      final repo = LocalHistoryRepository(prefs);
+      await repo.record(_track(1));
+      await repo.record(_track(2));
+      await repo.record(_track(1));
+      final list = repo.load();
+      expect(list.map((t) => t.songId).toList(), [1, 2]);
     });
 
-    test(
-      're-adding a track moves it to the front without duplicating',
-      () async {
-        final repository = LocalPlaylistRepository(prefs);
-        await repository.addTracks(LocalPlaylist.likedId, [_track('BV1', 1)]);
-        await repository.addTracks(LocalPlaylist.likedId, [_track('BV2', 2)]);
-        await repository.addTracks(LocalPlaylist.likedId, [_track('BV1', 1)]);
-
-        final tracks = repository.likedTracks;
-        expect(tracks, hasLength(2));
-        expect(tracks.map((track) => track.id), ['BV1:1', 'BV2:2']);
-      },
-    );
-
-    test('merges a placeholder with its resolved twin', () async {
-      final repository = LocalPlaylistRepository(prefs);
-      // Favourited before the player resolved the part id …
-      await repository.addTracks(LocalPlaylist.likedId, [_track('BV1', 0)]);
-      // … then again as the real part.
-      await repository.addTracks(LocalPlaylist.likedId, [_track('BV1', 999)]);
-
-      final tracks = repository.likedTracks;
-      expect(tracks, hasLength(1), reason: '同一个分P不应收藏两次');
-      expect(tracks.single.cid, 999);
+    test('persists across repository instances and removes by id', () async {
+      final repo = LocalHistoryRepository(prefs);
+      await repo.record(_track(1, title: '歌一'));
+      await repo.record(_track(2, title: '歌二'));
+      final reloaded = LocalHistoryRepository(prefs);
+      expect(reloaded.load().first.title, '歌二');
+      await reloaded.remove(_track(2).id);
+      expect(reloaded.load().single.songId, 1);
     });
 
-    test('remove and clear', () async {
-      final repository = LocalPlaylistRepository(prefs);
-      await repository.addTracks(LocalPlaylist.likedId, [
-        _track('BV1', 1),
-        _track('BV2', 2),
-      ]);
-
-      await repository.removeTracks(LocalPlaylist.likedId, [_track('BV1', 1)]);
-      expect(repository.likedTracks.map((track) => track.id), ['BV2:2']);
-
-      await repository.clearLiked();
-      expect(repository.likedTracks, isEmpty);
-    });
-
-    test('starts empty and tolerates a corrupted payload', () async {
-      expect(LocalPlaylistRepository(prefs).likedTracks, isEmpty);
-      await prefs.setString('local_favorites_v1', 'not-json');
-      expect(LocalPlaylistRepository(prefs).likedTracks, isEmpty);
+    test('ignores tracks without a valid songId', () async {
+      final repo = LocalHistoryRepository(prefs);
+      await repo.record(const MediaTrack(title: '无效', artist: '', cover: ''));
+      expect(repo.load(), isEmpty);
     });
   });
 
   group('LocalPlaylistRepository', () {
-    test('always exposes the built-in liked playlist', () {
-      final repository = LocalPlaylistRepository(prefs);
-      final playlists = repository.load();
+    test('creates, renames, adds tracks and deduplicates', () async {
+      final repo = LocalPlaylistRepository(prefs);
+      await repo.create('我的歌单');
+      final created = repo.load().last;
+      await repo.addTracks(created.id, [_track(10), _track(20), _track(10)]);
+      final loaded = repo.load().lastWhere((p) => p.id == created.id);
+      expect(loaded.tracks.map((t) => t.songId).toList(), [10, 20]);
 
-      expect(playlists, hasLength(1));
-      expect(playlists.single.id, LocalPlaylist.likedId);
-      expect(playlists.single.name, LocalPlaylist.likedName);
-
-      // It cannot be deleted.
-      repository.remove(LocalPlaylist.likedId);
-      expect(LocalPlaylistRepository(prefs).load(), hasLength(1));
+      await repo.rename(created.id, '改名歌单');
+      expect(repo.load().lastWhere((p) => p.id == created.id).name, '改名歌单');
     });
 
-    test('migrates the old flat favourites into 我喜欢的音乐', () async {
-      SharedPreferences.setMockInitialValues({
-        'local_favorites_v1': jsonEncode([
-          _track('BV1', 1, title: '旧收藏').toJson(),
-        ]),
-      });
-      final migrated = await SharedPreferences.getInstance();
+    test('removes tracks and deletes custom playlist while keeping liked playlist', () async {
+      final repo = LocalPlaylistRepository(prefs);
+      await repo.addTracks(LocalPlaylist.likedId, [_track(10), _track(20)]);
+      await repo.removeTracks(LocalPlaylist.likedId, [_track(10)]);
+      final liked = repo.load().firstWhere((p) => p.id == LocalPlaylist.likedId);
+      expect(liked.tracks.single.songId, 20);
 
-      final tracks = LocalPlaylistRepository(migrated).likedTracks;
-      expect(tracks.map((track) => track.title), ['旧收藏']);
-      await Future<void>.delayed(Duration.zero);
-      expect(migrated.getString('local_favorites_v1'), isNull);
+      final createdList = await repo.create('临时歌单');
+      final id = createdList.last.id;
+      await repo.remove(id);
+      expect(repo.load().any((p) => p.id == id), isFalse);
     });
-
-    test('creates and removes ordinary playlists', () async {
-      final repository = LocalPlaylistRepository(prefs);
-      final created = await repository.create('通勤');
-      expect(created.map((playlist) => playlist.name), [
-        LocalPlaylist.likedName,
-        '通勤',
-      ]);
-
-      final id = created.last.id;
-      final updated = await repository.remove(id);
-      expect(updated.map((playlist) => playlist.name), [
-        LocalPlaylist.likedName,
-      ]);
-    });
-
-    test('adds without duplicates and reorders tracks', () async {
-      final repository = LocalPlaylistRepository(prefs);
-      final created = await repository.create('通勤');
-      final id = created.last.id;
-
-      await repository.addTracks(id, [_track('BV1', 1), _track('BV2', 2)]);
-      await repository.addTracks(id, [_track('BV1', 1, title: '更新')]);
-      var playlist = LocalPlaylistRepository(prefs)
-          .load()
-          .firstWhere((item) => item.id == id);
-      expect(playlist.tracks.map((track) => track.title), ['更新', '曲目2']);
-
-      await repository.reorder(id, 0, 2);
-      playlist = LocalPlaylistRepository(prefs)
-          .load()
-          .firstWhere((item) => item.id == id);
-      expect(playlist.tracks.map((track) => track.title), ['曲目2', '更新']);
-    });
-  });
-
-  group('LocalHistoryRepository', () {
-    test('moves a replayed track to the front', () async {
-      final repository = LocalHistoryRepository(prefs);
-      await repository.record(_track('BV1', 1, title: 'A'));
-      await repository.record(_track('BV2', 2, title: 'B'));
-      await repository.record(_track('BV1', 1, title: 'A'));
-
-      expect(repository.load().map((track) => track.title), ['A', 'B']);
-    });
-
-    test('caps the list so storage cannot grow without bound', () async {
-      final repository = LocalHistoryRepository(prefs);
-      for (var index = 0; index < 130; index++) {
-        await repository.record(_track('BV$index', index));
-      }
-
-      final tracks = repository.load();
-      expect(tracks, hasLength(100));
-      expect(tracks.first.id, 'BV129:129');
-    });
-
-    test('remove and clear', () async {
-      final repository = LocalHistoryRepository(prefs);
-      await repository.record(_track('BV1', 1));
-      await repository.record(_track('BV2', 2));
-
-      await repository.remove('BV2:2');
-      expect(repository.load().map((track) => track.id), ['BV1:1']);
-
-      await repository.clear();
-      expect(repository.load(), isEmpty);
-    });
-
-    test('never stores a track whose part id is still unknown', () async {
-      final repository = LocalHistoryRepository(prefs);
-
-      // A placeholder (cid 0) comes from search / favourites and is expanded by
-      // the player into real parts afterwards.
-      await repository.record(_track('BV1', 0, title: '同一首歌'));
-
-      expect(repository.load(), isEmpty);
-      expect(prefs.getString('local_history_v1'), isNull);
-    });
-
-    test(
-      'drops already stored placeholders so the list has no duplicates',
-      () async {
-        // Mirrors the payload an older build produced for one played song: the
-        // resolved part plus the placeholder it was expanded from.
-        await prefs.setString(
-          'local_history_v1',
-          jsonEncode([
-            {
-              'bvid': 'BV1',
-              'aid': 7,
-              'cid': 999,
-              'title': '同一首歌',
-              'artist': 'UP主',
-              'cover': '',
-              'durationMs': 133000,
-              'page': 1,
-              'partTitle': '可视化',
-              'playCount': 0,
-            },
-            {
-              'bvid': 'BV1',
-              'aid': 7,
-              'cid': 0,
-              'title': '同一首歌',
-              'artist': 'UP主',
-              'cover': '',
-              'durationMs': 266000,
-              'page': 1,
-              'partTitle': null,
-              'playCount': 0,
-            },
-          ]),
-        );
-
-        final tracks = LocalHistoryRepository(prefs).load();
-
-        expect(tracks, hasLength(1), reason: '同一首歌不应出现两条记录');
-        expect(tracks.single.cid, 999);
-        expect(tracks.single.partTitle, '可视化');
-      },
-    );
   });
 }

@@ -1,5 +1,4 @@
 import 'package:flowingpod/core/models/app_theme_mode.dart';
-import 'package:flowingpod/core/models/bili_audio_quality.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,24 +104,6 @@ class NeteaseQualityController extends Notifier<NeteaseQuality> {
   }
 }
 
-/// Remembered sound quality for Bilibili streams, applied when a stream is
-/// resolved and shown in the player's quality menu.
-final NotifierProvider<BiliQualityController, BiliAudioQuality>
-biliQualityProvider = NotifierProvider<BiliQualityController, BiliAudioQuality>(
-  BiliQualityController.new,
-);
-
-class BiliQualityController extends Notifier<BiliAudioQuality> {
-  @override
-  BiliAudioQuality build() =>
-      ref.watch(settingsRepositoryProvider).loadBiliQuality();
-
-  Future<void> setQuality(BiliAudioQuality quality) async {
-    await ref.read(settingsRepositoryProvider).setBiliQuality(quality);
-    if (ref.mounted) state = quality;
-  }
-}
-
 /// Whether submitted search keywords are stored on the device.
 final NotifierProvider<RecordSearchHistoryController, bool>
 recordSearchHistoryProvider =
@@ -153,40 +134,6 @@ class RecordPlayHistoryController extends Notifier<bool> {
 
   Future<void> setEnabled(bool value) async {
     await ref.read(settingsRepositoryProvider).setRecordPlayHistory(value);
-    if (ref.mounted) state = value;
-  }
-}
-
-/// Whether Bilibili search requests carry the login session.
-final NotifierProvider<BiliSearchAccountController, bool>
-biliSearchAccountProvider = NotifierProvider<BiliSearchAccountController, bool>(
-  BiliSearchAccountController.new,
-);
-
-class BiliSearchAccountController extends Notifier<bool> {
-  @override
-  bool build() => ref.watch(settingsRepositoryProvider).loadBiliSearchAccount();
-
-  Future<void> setEnabled(bool value) async {
-    await ref.read(settingsRepositoryProvider).setBiliSearchAccount(value);
-    if (ref.mounted) state = value;
-  }
-}
-
-/// Whether Bilibili stream resolution carries the login session.
-final NotifierProvider<BiliPlaybackAccountController, bool>
-biliPlaybackAccountProvider =
-    NotifierProvider<BiliPlaybackAccountController, bool>(
-      BiliPlaybackAccountController.new,
-    );
-
-class BiliPlaybackAccountController extends Notifier<bool> {
-  @override
-  bool build() =>
-      ref.watch(settingsRepositoryProvider).loadBiliPlaybackAccount();
-
-  Future<void> setEnabled(bool value) async {
-    await ref.read(settingsRepositoryProvider).setBiliPlaybackAccount(value);
     if (ref.mounted) state = value;
   }
 }
@@ -224,23 +171,5 @@ class NeteasePlaybackAccountController extends Notifier<bool> {
   Future<void> setEnabled(bool value) async {
     await ref.read(settingsRepositoryProvider).setNeteasePlaybackAccount(value);
     if (ref.mounted) state = value;
-  }
-}
-
-/// Subtitle language the user last picked for Bilibili lyrics; `null` lets the
-/// lyrics view choose the default (Chinese, else the first track).
-final NotifierProvider<BiliSubtitleLanController, String?>
-biliSubtitleLanProvider = NotifierProvider<BiliSubtitleLanController, String?>(
-  BiliSubtitleLanController.new,
-);
-
-class BiliSubtitleLanController extends Notifier<String?> {
-  @override
-  String? build() =>
-      ref.watch(settingsRepositoryProvider).loadBiliSubtitleLan();
-
-  Future<void> setLan(String? lan) async {
-    await ref.read(settingsRepositoryProvider).setBiliSubtitleLan(lan);
-    if (ref.mounted) state = lan;
   }
 }

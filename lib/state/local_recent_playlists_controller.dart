@@ -1,6 +1,5 @@
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
-import 'package:flowingpod/state/library_controllers.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -27,13 +26,6 @@ final recentPlaylistCountProvider = Provider.family<int, RecentPlaylist>(
       case PlaylistSource.local:
         for (final item in ref.watch(localPlaylistsProvider)) {
           if (item.id == playlist.id) return item.tracks.length;
-        }
-      case PlaylistSource.bilibili:
-        final folders = ref.watch(favFoldersProvider).value;
-        if (folders != null) {
-          for (final folder in folders) {
-            if ('${folder.id}' == playlist.id) return folder.mediaCount;
-          }
         }
       case PlaylistSource.netease:
         final playlists = ref.watch(neteasePlaylistsProvider).value;

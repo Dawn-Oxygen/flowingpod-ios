@@ -77,7 +77,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
         _hasMore = page.length >= _pageSize;
         _page++;
       });
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => _error = error.message);
     } catch (_) {
@@ -123,7 +123,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
             commentId: item.commentId,
             like: nextLiked,
           );
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (!mounted) return;
       _rollback(index, item.commentId, previous);
       ScaffoldMessenger.of(context).showSnackBar(

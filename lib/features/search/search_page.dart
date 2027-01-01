@@ -1,19 +1,18 @@
 import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
+import 'package:flowingpod/features/search/netease_hot_search.dart';
+import 'package:flowingpod/features/search/netease_typed_results.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/search_controller.dart';
 import 'package:flowingpod/state/search_history_controller.dart';
 import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flowingpod/features/search/netease_hot_search.dart';
-import 'package:flowingpod/features/search/netease_typed_results.dart';
+import 'package:flutter/widgets.dart' show ValueListenable, ValueListenableBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Searches both supported services and plays the selected result's audio.
+/// Searches NetEase songs (plus artist/album/playlist categories) and plays audio.
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
 
@@ -21,74 +20,30 @@ class SearchPage extends ConsumerStatefulWidget {
   ConsumerState<SearchPage> createState() => _SearchPageState();
 }
 
-class _SearchPageState extends ConsumerState<SearchPage>
-    with SingleTickerProviderStateMixin {
+class _SearchPageState extends ConsumerState<SearchPage> {
   final TextEditingController _queryController = TextEditingController();
-  late final TabController _tabController;
-  int _lastIndex = 0;
-
-  /// Chrome (tabs, clear action) mirrors the last build, so a keystroke only
-  /// rebuilds the page when one of those visible states actually changes.
-  bool _lastShowTabs = false;
   bool _lastHasQuery = false;
-
-  TrackSource get _source =>
-      _tabController.index == 0 ? TrackSource.bilibili : TrackSource.netease;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this)
-      ..addListener(_onTabChanged);
     _queryController.addListener(_onQueryChanged);
   }
 
   @override
   void dispose() {
-    _tabController
-      ..removeListener(_onTabChanged)
-      ..dispose();
     _queryController
       ..removeListener(_onQueryChanged)
       ..dispose();
     super.dispose();
   }
 
-  /// Switching tabs reuses the current query, so both services can be compared
-  /// without retyping it.
-  void _onTabChanged() {
-    if (_lastIndex == _tabController.index) return;
-    _lastIndex = _tabController.index;
-    setState(() {});
-    final term = _queryController.text.trim();
-    if (term.isEmpty) return;
-    final state = ref.read(searchControllerProvider(_source));
-    if (state.keyword != term && !state.loading) {
-      ref.read(searchControllerProvider(_source).notifier).search(term);
-    }
-  }
-
-  bool _showTabs(SearchState bili, SearchState netease, String term) {
-    final active = _source == TrackSource.bilibili ? bili : netease;
-    final showSuggestions = term.isNotEmpty && term != active.keyword;
-    return !showSuggestions &&
-        (bili.keyword.isNotEmpty || netease.keyword.isNotEmpty);
-  }
-
-  /// The suggestion term is derived from the controller, so a keystroke only
-  /// has to rebuild when the tab bar or the clear action appears/disappears.
   void _onQueryChanged() {
-    final term = _queryController.text.trim();
-    final hasQuery = term.isNotEmpty;
-    final bili = ref.read(searchControllerProvider(TrackSource.bilibili));
-    final netease = ref.read(searchControllerProvider(TrackSource.netease));
-    final showTabs = _showTabs(bili, netease, term);
-    if (hasQuery != _lastHasQuery || showTabs != _lastShowTabs) {
-      setState(() {});
-    }
+    final hasQuery = _queryController.text.trim().isNotEmpty;
+    if (hasQuery != _lastHasQuery) setState(() {});
   }
 
-  /// Runs a search on the active tab and closes the suggestion list.
+  /// Runs a search and records the keyword when history is enabled.
   void _searchWith(String keyword) {
     final trimmed = keyword.trim();
     if (trimmed.isEmpty) return;
@@ -102,25 +57,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
     if (ref.read(recordSearchHistoryProvider)) {
       ref.read(searchHistoryProvider.notifier).record(trimmed);
     }
-    ref.read(searchControllerProvider(_source).notifier).search(trimmed);
+    ref.read(searchControllerProvider.notifier).search(trimmed);
   }
 
   @override
   Widget build(BuildContext context) {
-    final biliState = ref.watch(searchControllerProvider(TrackSource.bilibili));
-    final neteaseState = ref.watch(
-      searchControllerProvider(TrackSource.netease),
-    );
-    final activeState = _source == TrackSource.bilibili
-        ? biliState
-        : neteaseState;
-    final term = _queryController.text.trim();
-    final hasQuery = term.isNotEmpty;
-    // The source tabs only make sense once a result area is on screen.
-    final showTabs = _showTabs(biliState, neteaseState, term);
-    _lastShowTabs = showTabs;
-    _lastHasQuery = hasQuery;
-
+    final hasQuery = _queryController.text.trim().isNotEmpty;
     return Scaffold(
       appBar: AppBar(
         title: TextField(
@@ -128,7 +70,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
           textInputAction: TextInputAction.search,
           onSubmitted: _searchWith,
           decoration: const InputDecoration(
-            hintText: '搜索......',
+            hintText: '搜索网易云音乐',
             border: InputBorder.none,
           ),
         ),
@@ -138,63 +80,25 @@ class _SearchPageState extends ConsumerState<SearchPage>
             icon: const Icon(Icons.search_rounded),
             onPressed: () => _searchWith(_queryController.text),
           ),
-          if (activeState.results.isNotEmpty || hasQuery)
+          if (hasQuery)
             IconButton(
               tooltip: '清除',
               icon: const Icon(Icons.close_rounded),
               onPressed: () {
                 _queryController.clear();
-                for (final source in TrackSource.values) {
-                  ref.read(searchControllerProvider(source).notifier).clear();
-                }
-                _lastIndex = 0;
-                if (_tabController.index != 0) _tabController.index = 0;
+                ref.read(searchControllerProvider.notifier).clear();
               },
             ),
         ],
-        // Always supply a bottom so the toolbar keeps the same position in the
-        // AppBar's tree. Passing `null` swaps the AppBar's root child between a
-        // Column and a Flexible, which remounts the title TextField and drops
-        // the keyboard whenever the query stops matching the active search.
-        bottom: showTabs
-            ? TabBar(
-                controller: _tabController,
-                tabs: const [
-                  Tab(text: '哔哩哔哩'),
-                  Tab(text: '网易云音乐'),
-                ],
-              )
-            : const PreferredSize(
-                preferredSize: Size.zero,
-                child: SizedBox.shrink(),
-              ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        physics: showTabs ? null : const NeverScrollableScrollPhysics(),
-        children: [
-          for (final source in TrackSource.values)
-            _SearchTab(
-              source: source,
-              query: _queryController,
-              onSearch: _searchWith,
-            ),
-        ],
-      ),
+      body: _SearchTab(query: _queryController, onSearch: _searchWith),
     );
   }
 }
 
-/// Results of one source. Each tab keeps its own scroll position and search
-/// state, so switching tabs does not lose the other service's results.
+/// NetEase search results with category filter bar and suggestion overlay.
 class _SearchTab extends ConsumerStatefulWidget {
-  const _SearchTab({
-    required this.source,
-    required this.query,
-    required this.onSearch,
-  });
-
-  final TrackSource source;
+  const _SearchTab({required this.query, required this.onSearch});
 
   /// The query is observed through a listenable so typing does not rebuild
   /// the result list; only the suggestion overlay follows the text.
@@ -224,10 +128,11 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
   }
 
   void _onScroll() {
+    if (_category != NeteaseSearchCategory.song) return;
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 400) {
-      ref.read(searchControllerProvider(widget.source).notifier).loadMore();
+      ref.read(searchControllerProvider.notifier).loadMore();
     }
   }
 
@@ -240,16 +145,16 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(searchControllerProvider(widget.source));
+    final state = ref.watch(searchControllerProvider);
     final results = state.results;
     final body = _SearchBody(
       state: state,
       scrollController: _scrollController,
       onRetry: () => ref
-          .read(searchControllerProvider(widget.source).notifier)
+          .read(searchControllerProvider.notifier)
           .search(state.keyword),
       onLoadMore: () =>
-          ref.read(searchControllerProvider(widget.source).notifier).loadMore(),
+          ref.read(searchControllerProvider.notifier).loadMore(),
       onPlay: (index) => _play(index, results),
       onLongPress: (index) =>
           showTrackActions(context, ref, track: results[index]),
@@ -259,137 +164,44 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
       valueListenable: widget.query,
       builder: (context, value, child) {
         final term = value.text.trim();
-        // Clearing the query returns to history, unless results are already on
-        // screen, which stay visible while the field is empty.
         if (term.isEmpty && state.results.isEmpty && !state.loading) {
-          if (widget.source == TrackSource.netease) {
-            final history = ref.watch(searchHistoryProvider);
-            return NeteaseEmptySearchView(
-              history: history,
-              onSelected: widget.onSearch,
-              onClearHistory: () =>
-                  ref.read(searchHistoryProvider.notifier).clear(),
-            );
-          }
-          return _SearchHistory(onSelected: widget.onSearch, child: child!);
+          final history = ref.watch(searchHistoryProvider);
+          return NeteaseEmptySearchView(
+            history: history,
+            onSelected: widget.onSearch,
+            onClearHistory: () =>
+                ref.read(searchHistoryProvider.notifier).clear(),
+          );
         }
-        final showSuggestions = term.isNotEmpty && term != state.keyword;
+        final showSuggestions =
+            _category == NeteaseSearchCategory.song &&
+            term.isNotEmpty &&
+            term != state.keyword;
         if (showSuggestions) {
           return _SuggestionList(term: term, onSelected: widget.onSearch);
         }
         return child!;
       },
-      child: widget.source == TrackSource.netease
-          ? Column(
-              children: [
-                NeteaseCategoryBar(
-                  selected: _category,
-                  onSelected: (c) => setState(() => _category = c),
-                ),
-                Expanded(
-                  child: _category == NeteaseSearchCategory.song
-                      ? body
-                      : NeteaseTypedResults(
-                          category: _category,
-                          keyword: state.keyword,
-                        ),
-                ),
-              ],
-            )
-          : body,
-    );
-  }
-}
-
-/// Search keywords submitted earlier, shown while the query is empty.
-class _SearchHistory extends ConsumerWidget {
-  const _SearchHistory({required this.onSelected, required this.child});
-
-  final ValueChanged<String> onSelected;
-
-  /// Shown instead when no keyword has been searched yet.
-  final Widget child;
-
-  Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('清空搜索历史'),
-        content: const Text('该操作会清空本机的搜索记录，要继续吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+      child: Column(
+        children: [
+          NeteaseCategoryBar(
+            selected: _category,
+            onSelected: (c) => setState(() => _category = c),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('清空'),
+          Expanded(
+            child: _category == NeteaseSearchCategory.song
+                ? body
+                : NeteaseTypedResults(
+                    category: _category,
+                    keyword: state.keyword,
+                  ),
           ),
         ],
       ),
     );
-    if (!(confirmed ?? false)) return;
-    await ref.read(searchHistoryProvider.notifier).clear();
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final history = ref.watch(searchHistoryProvider);
-    if (history.isEmpty) return child;
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '搜索历史',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: () => _confirmClear(context, ref),
-                icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-                label: const Text('清空'),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: history.length,
-            itemBuilder: (context, index) {
-              final keyword = history[index];
-              return ListTile(
-                dense: true,
-                leading: const Icon(Icons.history_rounded, size: 20),
-                title: Text(
-                  keyword,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: IconButton(
-                  tooltip: '删除',
-                  icon: const Icon(Icons.close_rounded, size: 18),
-                  onPressed: () =>
-                      ref.read(searchHistoryProvider.notifier).remove(keyword),
-                ),
-                onTap: () => onSelected(keyword),
-              );
-            },
-          ),
-        ),
-      ],
-    );
   }
 }
 
-/// Keyword suggestions shown while the user is still typing.
-///
-/// Suggestions always come from NetEase Cloud Music, regardless of the active
-/// result tab.
 class _SuggestionList extends ConsumerWidget {
   const _SuggestionList({required this.term, required this.onSelected});
 
@@ -499,7 +311,6 @@ class _SearchBody extends StatelessWidget {
         }
         return TrackTile(
           track: state.results[index],
-          showSource: false,
           onTap: () => onPlay(index),
           onLongPress: () => onLongPress(index),
         );

@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/bili_client.dart';
 import 'package:flowingpod/core/api/gitcode_endpoints.dart';
 import 'package:flowingpod/core/models/app_update.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
@@ -16,7 +15,7 @@ class UpdateRepository {
               connectTimeout: const Duration(seconds: 15),
               receiveTimeout: const Duration(seconds: 20),
               responseType: ResponseType.json,
-              headers: {'User-Agent': BiliClient.userAgent},
+              headers: {'User-Agent': 'FlowingPod UpdateChecker'},
             ),
           );
 
@@ -25,7 +24,7 @@ class UpdateRepository {
   /// Returns the newest published release whose version is newer than
   /// [currentVersion], or `null` when the app is up to date.
   ///
-  /// Throws a [BiliApiException] with a user facing message on transport or
+  /// Throws an [ApiException] with a user facing message on transport or
   /// response errors.
   Future<AppUpdate?> checkForUpdate({required String currentVersion}) async {
     final releases = await _fetchReleases();
@@ -50,9 +49,9 @@ class UpdateRepository {
       );
       final data = response.data;
       if (data is List) return JsonUtils.list(data);
-      throw const BiliApiException(code: -1, message: '更新服务返回了异常数据');
+      throw const ApiException(code: -1, message: '更新服务返回了异常数据');
     } on DioException catch (error) {
-      throw BiliApiException(
+      throw ApiException(
         code: -1,
         message: _transportMessage(error),
         path: GitCodeEndpoints.releases,

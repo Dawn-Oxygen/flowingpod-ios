@@ -1,5 +1,5 @@
 /// Where a playlist lives.
-enum PlaylistSource { local, bilibili, netease }
+enum PlaylistSource { local, netease }
 
 /// Lightweight reference to a playlist, shared by the library lists and the
 /// playlist detail page.
@@ -13,7 +13,7 @@ class PlaylistRef {
 
   final PlaylistSource source;
 
-  /// Local playlist id, Bilibili media id or NetEase playlist id.
+  /// Local playlist id or NetEase playlist id.
   final String id;
   final String title;
   final int count;

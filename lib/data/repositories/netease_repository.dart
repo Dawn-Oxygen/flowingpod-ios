@@ -11,7 +11,6 @@ import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/paged_result.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/core/utils/secure_url.dart';
 
 enum NeteaseQrStatus { waiting, scanned, expired, success, failed }
@@ -99,7 +98,7 @@ class NeteaseRepository {
     );
     final key = JsonUtils.string(response['unikey']);
     if (key.isEmpty) {
-      throw const BiliApiException(
+      throw const ApiException(
         code: -1,
         message: '无法获取网易云登录二维码',
         path: NeteaseEndpoints.qrKey,
@@ -180,7 +179,7 @@ class NeteaseRepository {
     );
     await _storeLoginCookie(response);
     if (!isLoggedIn) {
-      throw const BiliApiException(
+      throw const ApiException(
         code: -1,
         message: '手机号登录失败，请检查验证码',
         path: NeteaseEndpoints.smsLogin,
@@ -325,7 +324,7 @@ class NeteaseRepository {
         ];
         _qualityCache[cacheKey] = available;
         return available;
-      } on BiliApiException {
+      } on ApiException {
         // Unsupported levels are skipped in favour of the next one down.
       }
     }
@@ -702,7 +701,6 @@ class NeteaseRepository {
       if (id <= 0) continue;
       tracks.add(
         MediaTrack(
-          source: TrackSource.netease,
           songId: id,
           title: JsonUtils.string(
             item['songName'],
@@ -824,7 +822,7 @@ class NeteaseRepository {
     );
     final id = createdId != 0 ? createdId : JsonUtils.integer(playlist['id']);
     if (id <= 0) {
-      throw const BiliApiException(
+      throw const ApiException(
         code: -1,
         message: '创建歌单失败',
         path: NeteaseEndpoints.playlistCreate,
@@ -983,7 +981,6 @@ class NeteaseRepository {
               : Duration.zero);
 
     return MediaTrack(
-      source: TrackSource.netease,
       songId: JsonUtils.integer(song['id']),
       title: JsonUtils.string(song['name'], fallback: '未知歌曲'),
       artist: artists.isEmpty

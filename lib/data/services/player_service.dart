@@ -6,8 +6,6 @@ import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/bili_client.dart';
-import 'package:flowingpod/core/models/bili_audio_quality.dart';
 import 'package:flowingpod/core/models/equalizer_capabilities.dart';
 import 'package:flowingpod/core/models/equalizer_curve.dart';
 import 'package:flowingpod/core/models/media_track.dart';
@@ -19,7 +17,6 @@ import 'package:flowingpod/core/utils/local_media.dart';
 import 'package:flowingpod/core/utils/secure_url.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/data/repositories/video_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/audio_effects.dart';
 import 'package:flutter/services.dart';
@@ -30,23 +27,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The application's audio handler.
 ///
 /// It drives a single [AudioPlayer] and maintains the play queue itself instead
-/// of relying on just_audio's playlist, because a Bilibili play URL only stays
-/// valid for two hours: resolving every track up front would be wasteful and
-/// would break long queues.
+/// of relying on just_audio's playlist, resolving each stream lazily so
+/// expiring play URLs do not break long queues.
 ///
 /// This class is the single source of truth for playback and broadcasts:
 /// * [stateStream] for the Flutter UI,
 /// * `playbackState` / `mediaItem` / `queue` for the system notification.
-class BiliAudioService extends BaseAudioHandler
+class FlowingAudioService extends BaseAudioHandler
     with SeekHandler
     implements AudioEffects {
-  BiliAudioService({
-    required VideoRepository videoRepository,
+  FlowingAudioService({
     required NeteaseRepository neteaseRepository,
     required SharedPreferences preferences,
     required AudioCache cache,
-  }) : _videos = videoRepository,
-       _netease = neteaseRepository,
+  }) : _netease = neteaseRepository,
        _prefs = preferences,
        // ignore: prefer_initializing_formals
        _cache = cache {
@@ -112,13 +106,10 @@ class BiliAudioService extends BaseAudioHandler
     'thirhythm.flowingpod/equalizer',
   );
 
-  static const Map<String, String> _streamHeaders = {
-    'User-Agent': BiliClient.userAgent,
-    'Referer': 'https://www.bilibili.com/',
-  };
-
   static const Map<String, String> _neteaseStreamHeaders = {
-    'User-Agent': BiliClient.userAgent,
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
     'Referer': 'https://music.163.com/',
   };
 
@@ -128,10 +119,6 @@ class BiliAudioService extends BaseAudioHandler
 
   /// How long a prefetched play URL is reused before being resolved again.
   static const Duration _prefetchTtl = Duration(minutes: 30);
-
-  /// How long playback may stay buffering before the current track is lowered
-  /// a quality step to ride out a weak network.
-  static const Duration _bufferWatchdogDelay = Duration(seconds: 12);
 
   /// Steps of the gain fades that keep effect toggles click free.
   static const int _effectFadeSteps = 6;
@@ -254,14 +241,8 @@ class BiliAudioService extends BaseAudioHandler
   /// the engine do not start parallel reloads.
   bool _recovering = false;
 
-  /// Quality lowered for the current track after a stall or error; `null`
-  /// means the user's preference is used.
-  BiliAudioQuality? _qualityOverride;
-
   /// Fires when playback stays buffering, stepping the track quality down.
-  Timer? _bufferWatchdog;
 
-  final VideoRepository _videos;
   final NeteaseRepository _netease;
   final SharedPreferences _prefs;
   final AudioCache _cache;
@@ -360,9 +341,7 @@ class BiliAudioService extends BaseAudioHandler
     _candidateUrls = const [];
     _candidateIndex = 0;
     _activeHeaders = const {};
-    _qualityOverride = null;
     _prefetch = null;
-    _cancelBufferWatchdog();
     _duration = currentTrack?.duration ?? Duration.zero;
     _error = null;
     _autoRetries = 0;
@@ -537,8 +516,6 @@ class BiliAudioService extends BaseAudioHandler
     _candidateIndex = 0;
     _activeHeaders = const {};
     _prefetch = null;
-    _qualityOverride = null;
-    _cancelBufferWatchdog();
     _duration = Duration.zero;
     _error = null;
     _clearRestoredPosition();
@@ -558,7 +535,6 @@ class BiliAudioService extends BaseAudioHandler
     await savePlaybackProgress();
     _disposed = true;
     _loadToken++;
-    _cancelBufferWatchdog();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
@@ -1062,7 +1038,7 @@ class BiliAudioService extends BaseAudioHandler
         _candidateIndex = 0;
         if (!await _applyFirstWorkingSource(playable, token)) {
           if (token != _loadToken) return;
-          throw const BiliApiException(code: -1, message: '音频加载失败，请稍后重试');
+          throw const ApiException(code: -1, message: '音频加载失败，请稍后重试');
         }
         if (token != _loadToken) return;
       }
@@ -1093,7 +1069,7 @@ class BiliAudioService extends BaseAudioHandler
 
       if (autoplay) await _player.play();
       unawaited(_prefetchNext());
-    } on BiliApiException catch (error) {
+    } on ApiException catch (error) {
       if (token != _loadToken) return;
       _buffering = false;
       _error = error.message;
@@ -1109,12 +1085,9 @@ class BiliAudioService extends BaseAudioHandler
   }
 
   /// Returns the playable source for [track], reusing a fresh prefetch.
-  ///
-  /// A prefetch always uses the same effective quality as a direct resolve, so
-  /// it can be reused even while the quality was lowered for a weak network.
   Future<_Playable> _playableFor(MediaTrack track) async {
     final cached = _prefetch;
-    if (cached != null && cached.key == track.partKey && cached.isFresh) {
+    if (cached != null && cached.key == track.id && cached.isFresh) {
       _prefetch = null;
       return _Playable(
         urls: cached.urls,
@@ -1123,57 +1096,23 @@ class BiliAudioService extends BaseAudioHandler
         cacheKey: cached.cacheKey,
       );
     }
-    return _resolvePlayable(track, quality: _qualityOverride);
+    return _resolvePlayable(track);
   }
 
-  /// Resolves the network source for [track]: every stream URL in preference
-  /// order (primary, then CDN backups). Download offsets are handled by the
-  /// caller before this runs.
-  Future<_Playable> _resolvePlayable(
-    MediaTrack track, {
-    BiliAudioQuality? quality,
-  }) async {
-    if (track.isNetease) {
-      if (track.songId <= 0) {
-        throw const BiliApiException(code: -400, message: '无效的网易云歌曲');
-      }
-      final uri = _mediaUri(await _resolveNeteaseUrl(track.songId));
-      if (uri == null) {
-        throw const BiliApiException(code: -1, message: '音频地址无效');
-      }
-      return _Playable(
-        urls: [uri.toString()],
-        headers: _neteaseStreamHeaders,
-        duration: track.duration,
-        cacheKey: _cacheKeyFor(track),
-      );
+  /// Resolves the network source for a NetEase song.
+  Future<_Playable> _resolvePlayable(MediaTrack track) async {
+    if (track.songId <= 0) {
+      throw const ApiException(code: -400, message: '无效的歌曲');
     }
-
-    final source = await _videos.fetchPlaybackSource(
-      bvid: track.bvid,
-      cid: track.cid,
-      includeAccount: SettingsRepository(_prefs).loadBiliPlaybackAccount(),
-    );
-    final preferred = quality ?? SettingsRepository(_prefs).loadBiliQuality();
-    final stream = source.pick(preferred);
-    if (stream == null) {
-      throw const BiliApiException(code: -1, message: '该视频没有可用的音频流');
-    }
-    final urls = <String>[];
-    for (final candidate in [stream.url, ...stream.backupUrls]) {
-      final uri = _mediaUri(candidate);
-      if (uri == null) continue;
-      final value = uri.toString();
-      if (!urls.contains(value)) urls.add(value);
-    }
-    if (urls.isEmpty) {
-      throw const BiliApiException(code: -1, message: '音频地址无效');
+    final uri = _mediaUri(await _resolveNeteaseUrl(track.songId));
+    if (uri == null) {
+      throw const ApiException(code: -1, message: '音频地址无效');
     }
     return _Playable(
-      urls: urls,
-      headers: _streamHeaders,
-      duration: source.duration ?? track.duration,
-      cacheKey: _cacheKeyFor(track, quality: preferred),
+      urls: [uri.toString()],
+      headers: _neteaseStreamHeaders,
+      duration: track.duration,
+      cacheKey: _cacheKeyFor(track),
     );
   }
 
@@ -1262,20 +1201,13 @@ class BiliAudioService extends BaseAudioHandler
 
   /// Cache identity: the track part plus the quality it plays at, so a quality
   /// change never picks up a file encoded at a different level.
-  String _cacheKeyFor(MediaTrack track, {BiliAudioQuality? quality}) {
-    final settings = SettingsRepository(_prefs);
-    final level = track.isNetease
-        ? settings.loadNeteaseQuality().name
-        : (quality ?? settings.loadBiliQuality()).name;
-    return '${track.partKey}|$level';
+  String _cacheKeyFor(MediaTrack track) {
+    final level = SettingsRepository(_prefs).loadNeteaseQuality().name;
+    return '${track.id}|$level';
   }
 
   /// The already-downloaded file for [track], if any.
-  ///
-  /// Multi-part videos are skipped: their downloads are named by the video
-  /// title alone, so a file cannot be attributed to one part reliably.
   Future<File?> _findLocalAudio(MediaTrack track) {
-    if (track.hasParts) return Future<File?>.value();
     final directory = SettingsRepository(_prefs).loadDownloadDirectory();
     return LocalMedia.find(track, directory);
   }
@@ -1287,14 +1219,8 @@ class BiliAudioService extends BaseAudioHandler
     final index = _nextIndex();
     if (index == null || index == _currentIndex) return;
     final track = _queue[index];
-    if (track.isNetease) {
-      if (track.songId <= 0) return;
-    } else if (track.cid <= 0) {
-      // Expanding a part placeholder rewrites the queue, so leave that to the
-      // real load instead of mutating the queue from the background.
-      return;
-    }
-    if (_prefetch?.key == track.partKey) return;
+    if (track.songId <= 0) return;
+    if (_prefetch?.key == track.id) return;
 
     try {
       // A downloaded track needs no network source at all.
@@ -1302,10 +1228,10 @@ class BiliAudioService extends BaseAudioHandler
         _prefetch = null;
         return;
       }
-      final playable = await _resolvePlayable(track, quality: _qualityOverride);
+      final playable = await _resolvePlayable(track);
       if (_disposed || currentTrack?.id == track.id) return;
       _prefetch = _PrefetchedPlayable(
-        key: track.partKey,
+        key: track.id,
         urls: playable.urls,
         headers: playable.headers,
         duration: playable.duration,
@@ -1353,7 +1279,7 @@ class BiliAudioService extends BaseAudioHandler
       if (fallback != null) result = fallback;
     }
     if (result == null || result.url.isEmpty) {
-      throw const BiliApiException(code: -1, message: '该歌曲暂时无法播放，可能需要网易云会员');
+      throw const ApiException(code: -1, message: '该歌曲暂时无法播放，可能需要网易云会员');
     }
     return result.url;
   }
@@ -1366,51 +1292,16 @@ class BiliAudioService extends BaseAudioHandler
     final position = _player.position;
     _prefetch = null;
     // An explicit quality change always restarts from the user's choice.
-    _qualityOverride = null;
     await _loadCurrent(autoplay: wasPlaying, initialPosition: position);
   }
 
-  /// Expands a queue entry that only carries a `bvid` (search / favourite
-  /// results) into every part of that video.
+  /// Validates that the entry at [index] carries a playable song id.
   Future<int> _resolveIndexIfNeeded(int index) async {
     if (index < 0 || index >= _queue.length) return index;
-    final track = _queue[index];
-    if (track.isNetease) {
-      if (track.songId <= 0) {
-        throw const BiliApiException(code: -400, message: '无效的网易云歌曲');
-      }
-      return index;
+    if (_queue[index].songId <= 0) {
+      throw const ApiException(code: -400, message: '无效的歌曲');
     }
-    if (track.cid > 0) return index;
-
-    final detail = await _videos.fetchDetail(bvid: track.bvid);
-    final parts = detail.toTracks();
-    if (parts.isEmpty) {
-      throw const BiliApiException(code: -404, message: '该视频没有可播放的分P');
-    }
-    if (index >= _queue.length ||
-        _queue[index].bvid != track.bvid ||
-        _queue[index].page != track.page ||
-        _queue[index].cid > 0) {
-      // Another load already expanded this slot (or the queue was replaced),
-      // so reuse its result instead of inserting the parts twice.
-      final resolved = _queue.indexWhere(
-        (item) =>
-            item.bvid == track.bvid && item.page == track.page && item.cid > 0,
-      );
-      return resolved < 0 ? index : resolved;
-    }
-    _queue.removeAt(index);
-    _queue.insertAll(index, parts);
-    // The placeholder names the part it stands for, which is not always the
-    // first one.
-    final selected = parts.indexWhere((part) => part.page == track.page);
-    final resolved = selected < 0 ? index : index + selected;
-    _rebuildShuffleOrder(lead: resolved);
-    // The placeholder is gone and the parts replaced it, so the notification
-    // queue has to follow even though the current index did not move.
-    _broadcastQueue();
-    return resolved;
+    return index;
   }
 
   Future<void> _playAt(int index) async {
@@ -1536,7 +1427,6 @@ class BiliAudioService extends BaseAudioHandler
       _buffering = buffering;
       _emit();
     }
-    _updateBufferWatchdog(buffering);
     final justCompleted =
         state == ProcessingState.completed &&
         _lastProcessingState != ProcessingState.completed;
@@ -1545,60 +1435,6 @@ class BiliAudioService extends BaseAudioHandler
   }
 
   /// Arms a stall watchdog while playback is buffering.
-  void _updateBufferWatchdog(bool buffering) {
-    if (!buffering) {
-      _cancelBufferWatchdog();
-      return;
-    }
-    _bufferWatchdog ??= Timer(
-      _bufferWatchdogDelay,
-      () => unawaited(_downgradeAfterStall()),
-    );
-  }
-
-  void _cancelBufferWatchdog() {
-    _bufferWatchdog?.cancel();
-    _bufferWatchdog = null;
-  }
-
-  /// Steps the current track down one quality level after a long stall.
-  ///
-  /// This is the weak-network fallback: a stream that keeps running out of
-  /// buffer is replaced by a lighter one at the same position. It never goes
-  /// below 64K, and an explicit quality choice resets it.
-  Future<void> _downgradeAfterStall() async {
-    _bufferWatchdog = null;
-    if (_disposed || !_trackLoaded || !_player.playing) return;
-    if (_player.processingState != ProcessingState.buffering) return;
-    if (_recovering) {
-      // A recovery is already reloading; look again once it settles.
-      _updateBufferWatchdog(true);
-      return;
-    }
-    if (!_canLowerQuality()) return;
-    final position = _player.position;
-    _qualityOverride = _loweredQuality();
-    _prefetch = null;
-    await _loadCurrent(initialPosition: position, resetRetries: false);
-  }
-
-  /// Whether the current entry can trade audio quality for stability.
-  bool _canLowerQuality() {
-    final track = currentTrack;
-    if (track == null || track.isNetease) return false;
-    // Local files and non-Bilibili sources have nothing to lower.
-    if (_candidateUrls.isEmpty) return false;
-    final current =
-        _qualityOverride ?? SettingsRepository(_prefs).loadBiliQuality();
-    return current.lower != null;
-  }
-
-  BiliAudioQuality _loweredQuality() {
-    final current =
-        _qualityOverride ?? SettingsRepository(_prefs).loadBiliQuality();
-    return current.lower ?? current;
-  }
-
   Future<void> _onPlaybackError(PlayerException error) async {
     if (_disposed || _queue.isEmpty || _recovering) return;
     final trackId = currentTrack?.id;
@@ -1625,7 +1461,6 @@ class BiliAudioService extends BaseAudioHandler
         _autoRetries++;
         // Errors on a weak network are often bandwidth-related, so give the
         // next attempt a lighter stream to work with.
-        if (_canLowerQuality()) _qualityOverride = _loweredQuality();
         await Future<void>.delayed(_retryBackoff(_autoRetries));
         if (_disposed ||
             currentTrack?.id != trackId ||
@@ -1713,9 +1548,9 @@ class BiliAudioService extends BaseAudioHandler
 
   MediaItem _toMediaItem(MediaTrack track, Duration duration) => MediaItem(
     id: track.id,
-    title: track.displayTitle,
+    title: track.title,
     artist: track.artist,
-    album: track.partTitle ?? '',
+    album: track.albumName,
     duration: duration > Duration.zero ? duration : null,
     artUri: _artUri(track.cover),
   );
@@ -1873,23 +1708,22 @@ typedef PlayNextPlan = ({List<MediaTrack> queue, int currentIndex});
 
 /// The part of [tracks] that is not queued yet, in order.
 ///
-/// Entries are matched by [MediaTrack.partKey], like [planPlayNext], and
+/// Entries are matched by [MediaTrack.id], like [planPlayNext], and
 /// repeats inside [tracks] itself are dropped as well. The result is meant to
 /// be appended to [queue], leaving the entry playing untouched.
 List<MediaTrack> planAppendTracks(
   List<MediaTrack> queue,
   Iterable<MediaTrack> tracks,
 ) {
-  final known = {for (final track in queue) track.partKey};
+  final known = {for (final track in queue) track.id};
   return [
     for (final track in tracks)
-      if (known.add(track.partKey)) track,
+      if (known.add(track.id)) track,
   ];
 }
 
 /// Rewrites [queue] so the entry [track] plays directly after the entry at
-/// [currentIndex], moving it there when the queue already holds that video
-/// part.
+/// [currentIndex], moving it there when the queue already holds that song.
 ///
 /// Returns `null` when the request cannot change anything: [track] is the entry
 /// that is playing, which cannot be moved behind itself.
@@ -1899,7 +1733,7 @@ PlayNextPlan? planPlayNext(
   MediaTrack track,
 ) {
   assert(currentIndex >= 0 && currentIndex < queue.length);
-  final existing = queue.indexWhere((item) => item.partKey == track.partKey);
+  final existing = queue.indexWhere((item) => item.id == track.id);
   if (existing == currentIndex) return null;
 
   final next = List.of(queue);
@@ -1950,5 +1784,5 @@ class _PrefetchedPlayable {
   final String? cacheKey;
 
   bool get isFresh =>
-      DateTime.now().difference(fetchedAt) < BiliAudioService._prefetchTtl;
+      DateTime.now().difference(fetchedAt) < FlowingAudioService._prefetchTtl;
 }

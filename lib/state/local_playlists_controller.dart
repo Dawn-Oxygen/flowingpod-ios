@@ -64,3 +64,10 @@ class LocalPlaylistsController extends Notifier<List<LocalPlaylist>> {
     if (ref.mounted) state = updated;
   }
 }
+
+/// Whether [track] is stored in the built-in 我喜欢的音乐 playlist.
+final trackFavouredProvider = Provider.family<bool, MediaTrack>((ref, track) {
+  return ref.watch(
+    likedTracksProvider.select((tracks) => tracks.any((item) => item.id == track.id)),
+  );
+}, isAutoDispose: true);

@@ -123,14 +123,14 @@ class LocalPlaylistRepository {
     String playlistId,
     List<MediaTrack> tracks,
   ) async {
-    final keys = {for (final track in tracks) track.partKey};
+    final keys = {for (final track in tracks) track.id};
     if (keys.isEmpty) return load();
     final current = load();
     final index = current.indexWhere((item) => item.id == playlistId);
     if (index < 0) return current;
     final filtered = [
       for (final track in current[index].tracks)
-        if (!keys.contains(track.partKey)) track,
+        if (!keys.contains(track.id)) track,
     ];
     final next = [...current]..[index] = current[index].copyWith(
       tracks: filtered,
@@ -197,16 +197,16 @@ class LocalPlaylistRepository {
     if (playlist.isLiked) {
       // 我喜欢的音乐 is newest first: a re-added or resolved entry moves to the
       // front instead of keeping its old slot.
-      final keys = {for (final track in incoming) track.partKey};
+      final keys = {for (final track in incoming) track.id};
       final seen = <String>{};
       final additions = [
         for (final track in incoming)
-          if (seen.add(track.partKey)) track,
+          if (seen.add(track.id)) track,
       ];
       return [
         ...additions,
         for (final track in playlist.tracks)
-          if (!keys.contains(track.partKey)) track,
+          if (!keys.contains(track.id)) track,
       ];
     }
 
@@ -214,12 +214,12 @@ class LocalPlaylistRepository {
     final additions = <MediaTrack>[];
     final addedKeys = <String>{};
     for (final track in incoming) {
-      final index = tracks.indexWhere((item) => item.partKey == track.partKey);
+      final index = tracks.indexWhere((item) => item.id == track.id);
       if (index >= 0) {
         // Replace the stored copy with the newly seen one; a queue placeholder
         // is thereby upgraded to its resolved twin instead of being ignored.
         tracks[index] = track;
-      } else if (addedKeys.add(track.partKey)) {
+      } else if (addedKeys.add(track.id)) {
         additions.add(track);
       }
     }
@@ -284,7 +284,9 @@ class LocalPlaylistRepository {
       return [
         for (final item in decoded)
           if (item is Map)
-            MediaTrack.fromJson(item.map((k, v) => MapEntry('$k', v))),
+            if (MediaTrack.fromJson(item.map((k, v) => MapEntry('$k', v)))
+                case final track when track.isResolved)
+              track,
       ];
     } on FormatException {
       return const [];

@@ -5,7 +5,6 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/models/track_source.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -138,7 +137,6 @@ class _FakeRepository extends NeteaseRepository {
 }
 
 MediaTrack _song(int id) => MediaTrack(
-  source: TrackSource.netease,
   songId: id,
   title: '漫游歌曲$id',
   artist: '歌手$id',
@@ -189,7 +187,7 @@ void main() {
       expect(client.requireLogin, isTrue);
       expect(tracks, hasLength(1));
       final track = tracks.single;
-      expect(track.source, TrackSource.netease);
+      expect(track.isResolved, isTrue);
       expect(track.songId, 101);
       expect(track.title, '第一首');
       expect(track.artist, '歌手A / 歌手B');
@@ -203,7 +201,7 @@ void main() {
 
       expect(
         repository.fetchPersonalFm,
-        throwsA(isA<BiliApiException>().having((e) => e.code, 'code', 301)),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 301)),
       );
     });
   });
@@ -288,7 +286,7 @@ void main() {
         expect(repository.fetchCalls, 0);
 
         repository.batches.add(
-          const BiliApiException(code: -1, message: '网络连接失败，请检查网络设置'),
+          const ApiException(code: -1, message: '网络连接失败，请检查网络设置'),
         );
         final container = await createContainer();
         final controller = container.read(personalFmProvider.notifier);
@@ -385,7 +383,7 @@ void main() {
       () async {
         repository.batches
           ..add(_batch(1))
-          ..add(const BiliApiException(code: -1, message: '网络异常'))
+          ..add(const ApiException(code: -1, message: '网络异常'))
           ..add(_batch(4));
         final container = await createContainer();
         await container.read(personalFmProvider.notifier).start();

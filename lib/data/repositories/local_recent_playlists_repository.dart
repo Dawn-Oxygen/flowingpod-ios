@@ -25,7 +25,8 @@ class LocalRecentPlaylistsRepository {
       return [
         for (final item in decoded)
           if (item is Map)
-            RecentPlaylist.fromJson(item.map((k, v) => MapEntry('$k', v))),
+            if (item['source'] != 'bilibili')
+              RecentPlaylist.fromJson(item.map((k, v) => MapEntry('$k', v))),
       ];
     } on FormatException {
       return const [];
