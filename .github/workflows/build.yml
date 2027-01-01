@@ -92,7 +92,8 @@ jobs:
   ios:
     name: Build iOS IPA (unsigned)
     needs: check
-    runs-on: macos-latest
+    # 固定 macOS 14 镜像：macos-latest 公共 runner 高峰期常排队超过 15 分钟被取消
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
