@@ -595,7 +595,7 @@ class NeteaseRepository {
         data: {
           'threadId': threadId,
           'content': trimmed,
-          if (replyToCommentId != null) 'commentId': replyToCommentId,
+          'commentId': ?replyToCommentId,
         },
         requireLogin: true,
       ),

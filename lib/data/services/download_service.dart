@@ -65,6 +65,7 @@ class DownloadService {
                 receiveTimeout: const Duration(minutes: 5),
               ),
             ),
+        // ignore: prefer_initializing_formals
         _directDownload = directDownload;
 
   static const Map<String, String> _neteaseHeaders = {

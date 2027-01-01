@@ -11,6 +11,7 @@ import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
+import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
