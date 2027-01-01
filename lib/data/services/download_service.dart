@@ -69,7 +69,7 @@ class DownloadService {
 
     final file = await _availableFile(folder, track, resolved.extension);
     final started = await DownloadBridge.enqueueDownload(
-      urls: [resolved.url, ...resolved.backupUrls],
+      urls: [resolved.url],
       headers: resolved.headers,
       filePath: file.path,
       title: track.title,
@@ -146,11 +146,9 @@ class _ResolvedDownload {
     required this.headers,
     required this.qualityLabel,
     required this.extension,
-    this.backupUrls = const [],
   });
 
   final String url;
-  final List<String> backupUrls;
   final Map<String, String> headers;
   final String qualityLabel;
   final String extension;

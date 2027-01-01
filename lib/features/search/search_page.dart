@@ -8,7 +8,8 @@ import 'package:flowingpod/state/search_history_controller.dart';
 import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
-import 'package:flutter/widgets.dart' show ValueListenable, ValueListenableBuilder;
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/widgets.dart' show ValueListenableBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +23,6 @@ class SearchPage extends ConsumerStatefulWidget {
 
 class _SearchPageState extends ConsumerState<SearchPage> {
   final TextEditingController _queryController = TextEditingController();
-  bool _lastHasQuery = false;
 
   @override
   void initState() {
@@ -39,8 +39,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _onQueryChanged() {
-    final hasQuery = _queryController.text.trim().isNotEmpty;
-    if (hasQuery != _lastHasQuery) setState(() {});
+    setState(() {});
   }
 
   /// Runs a search and records the keyword when history is enabled.

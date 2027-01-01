@@ -12,7 +12,6 @@ import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
@@ -26,7 +25,6 @@ class _PlaylistData {
     required this.tracks,
     this.loading = false,
     this.error,
-    this.hasMore = false,
     this.canReorder = false,
     this.removeTracks,
   });
@@ -34,7 +32,6 @@ class _PlaylistData {
   final List<MediaTrack> tracks;
   final bool loading;
   final String? error;
-  final bool hasMore;
   final bool canReorder;
   final Future<void> Function(List<MediaTrack> tracks)? removeTracks;
 }
@@ -248,22 +245,9 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   Widget _plainList(_PlaylistData data) => ListView.builder(
     controller: _scrollController,
     padding: const EdgeInsets.only(bottom: 16),
-    itemCount: data.tracks.length + (data.hasMore ? 1 : 0),
-    itemBuilder: (context, index) {
-      if (index >= data.tracks.length) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Center(
-            child: SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            ),
-          ),
-        );
-      }
-      return _row(context, data, data.tracks[index], index);
-    },
+    itemCount: data.tracks.length,
+    itemBuilder: (context, index) =>
+        _row(context, data, data.tracks[index], index),
   );
 
   Widget _row(

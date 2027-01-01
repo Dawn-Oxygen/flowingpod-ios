@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/data/services/download_service.dart';
 import 'package:flowingpod/features/player/lyric_view.dart';
@@ -10,7 +9,6 @@ import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/settings/effects_page.dart';
 import 'package:flowingpod/state/sleep_timer_controller.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
-import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/settings_controller.dart';

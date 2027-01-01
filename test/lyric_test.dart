@@ -2,6 +2,7 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
 import 'package:flowingpod/features/player/lyric_view.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
+import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,8 +38,8 @@ void main() {
         translation: '',
         yrc: '[1000,2000](1000,500,0)你好(1500,500,0)世界',
       );
-      expect(lyric.hasWordTiming, isTrue);
       final line = lyric.lines.first;
+      expect(line.hasWords, isTrue);
       expect(line.words, hasLength(2));
       expect(line.words.first.text, '你好');
       expect(

@@ -1,4 +1,3 @@
-import 'json_utils.dart';
 
 /// A single timed word/segment of a word-by-word (YRC) lyric line.
 class LyricWord {

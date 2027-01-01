@@ -12,7 +12,7 @@ class _FixedPlayer extends PlayerController {
   final MediaTrack? current;
 
   @override
-  PlayerState build() => PlayerState(currentTrack: current, currentIndex: current == null ? -1 : 0);
+  PlayerState build() => PlayerState(queue: current == null ? const [] : [current!], currentIndex: current == null ? -1 : 0);
 }
 
 Widget _host(MediaTrack track, {MediaTrack? current, VoidCallback? onTap, VoidCallback? onLongPress}) =>
@@ -51,7 +51,7 @@ void main() {
   });
 
   testWidgets('long artist names ellipsize without overflow', (tester) async {
-    const track = MediaTrack(title: '测试曲', artist: '很长的歌手名' * 20, cover: '', songId: 3);
+    final track = MediaTrack(title: '测试曲', artist: '很长的歌手名' * 20, cover: '', songId: 3);
     await tester.pumpWidget(_host(track));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
