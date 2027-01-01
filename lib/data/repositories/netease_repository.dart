@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_endpoints.dart';
@@ -7,8 +8,10 @@ import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
+import 'package:flowingpod/core/models/netease_notice.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
+import 'package:flowingpod/core/models/netease_radio.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/paged_result.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
@@ -187,6 +190,61 @@ class NeteaseRepository {
       );
     }
   }
+
+  // --- Password / cookie login ---------------------------------------------
+
+  /// Logs in with a NetEase account (email / phone) and password.
+  ///
+  /// The eapi endpoint expects the MD5 hex of the password; the plain text
+  /// never leaves the device.
+  Future<void> loginWithPassword({
+    required String account,
+    required String password,
+  }) async {
+    final trimmed = account.trim();
+    if (trimmed.isEmpty || password.isEmpty) {
+      throw const ApiException(code: -1, message: '请输入账号和密码');
+    }
+    final hashed = crypto.md5.convert(utf8.encode(password)).toString();
+    final path = NeteaseEndpoints.passwordLoginApi;
+    final response = await _client.requestEapi(
+      path,
+      data: {
+        'type': '0',
+        'https': 'true',
+        'username': trimmed,
+        'password': hashed,
+        'rememberLogin': 'true',
+      },
+      includeAccount: false,
+    );
+    final code = JsonUtils.integer(response['code'], fallback: 200);
+    if (code == 502 || code == 501) {
+      throw const ApiException(code: 502, message: '账号或密码错误', path: path);
+    }
+    if (code != 200) {
+      throw ApiException(
+        code: code,
+        message: JsonUtils.string(
+          response['message'] ?? response['msg'],
+          fallback: '账号或密码错误',
+        ),
+        path: path,
+      );
+    }
+    await _storeLoginCookie(response);
+    if (!isLoggedIn) {
+      throw const ApiException(
+        code: -1,
+        message: '登录失败，请检查账号和密码',
+        path: path,
+      );
+    }
+  }
+
+  /// Imports a cookie header copied from a signed-in music.163.com session.
+  Future<void> loginWithCookie(String rawCookie) =>
+      _client.cookies.importCookieHeader(rawCookie);
 
   // --- Search -------------------------------------------------------------
 
@@ -1447,6 +1505,184 @@ class NeteaseRepository {
       ],
       hasMore: JsonUtils.boolean(body['hasMore']),
       cursor: JsonUtils.integer(body['time'] ?? body['cursor'], fallback: -1),
+    );
+  }
+
+  // --- Notifications (消息通知 / @我) ---------------------------------------
+
+  /// Comment / reply / like notifications for the signed-in account.
+  Future<List<NeteaseNotice>> fetchNotices({
+    int limit = 30,
+    int time = -1,
+  }) async {
+    final path = NeteaseEndpoints.msgNotices;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'limit': limit, 'time': time},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final raw = JsonUtils.list(response['notices']).isNotEmpty
+        ? JsonUtils.list(response['notices'])
+        : JsonUtils.list(JsonUtils.map(response['data'])['notices']);
+    return [for (final item in raw) NeteaseNotice.fromJson(item)];
+  }
+
+  /// Mentions of the signed-in account (`@我`).
+  Future<List<NeteaseNotice>> fetchMentions({
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.msgForwards;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'offset': offset, 'limit': limit, 'total': 'true'},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final raw = JsonUtils.list(response['forwards']).isNotEmpty
+        ? JsonUtils.list(response['forwards'])
+        : JsonUtils.list(response['data']);
+    return [
+      for (final item in raw) NeteaseNotice.fromJson({...item, 'type': 'at'}),
+    ];
+  }
+
+  // --- Podcast / radio (播客电台) -------------------------------------------
+
+  List<NeteaseRadio> _radiosFrom(Map<String, dynamic> response) {
+    for (final key in const ['radios', 'djRadios', 'data', 'hotRadios']) {
+      final value = response[key];
+      if (value is List) {
+        return [
+          for (final item in JsonUtils.list(value))
+            NeteaseRadio.fromJson(item),
+        ];
+      }
+      if (value is Map) {
+        final nested = JsonUtils.map(value);
+        for (final innerKey in const ['radios', 'djRadios', 'list', 'data']) {
+          final inner = nested[innerKey];
+          if (inner is List) {
+            return [
+              for (final item in JsonUtils.list(inner))
+                NeteaseRadio.fromJson(item),
+            ];
+          }
+        }
+      }
+    }
+    return const [];
+  }
+
+  Future<List<NeteaseRadioCategory>> fetchDjCategories() async {
+    final path = NeteaseEndpoints.djCategories;
+    final response = _client.expectOk(await _client.request(path), path);
+    var raw = JsonUtils.list(response['categories']);
+    if (raw.isEmpty) {
+      raw = JsonUtils.list(JsonUtils.map(response['data'])['categories']);
+    }
+    if (raw.isEmpty) raw = JsonUtils.list(response['data']);
+    return [for (final item in raw) NeteaseRadioCategory.fromJson(item)];
+  }
+
+  Future<List<NeteaseRadio>> fetchRecommendedRadios() async {
+    final path = NeteaseEndpoints.djRecommend;
+    final response = _client.expectOk(await _client.request(path), path);
+    return _radiosFrom(response);
+  }
+
+  Future<List<NeteaseRadio>> fetchHotRadios({
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.djHot;
+    final response = _client.expectOk(
+      await _client.request(path, data: {'limit': limit, 'offset': offset}),
+      path,
+    );
+    return _radiosFrom(response);
+  }
+
+  Future<List<NeteaseRadio>> fetchCategoryHotRadios({
+    required int categoryId,
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.djCategoryHot;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'cateId': categoryId, 'limit': limit, 'offset': offset},
+      ),
+      path,
+    );
+    return _radiosFrom(response);
+  }
+
+  Future<NeteaseRadio> fetchRadioDetail(int radioId) async {
+    final path = NeteaseEndpoints.djDetail;
+    final response = _client.expectOk(
+      await _client.request(path, data: {'id': radioId}),
+      path,
+    );
+    final data = JsonUtils.map(response['data']);
+    final nestedRadio = JsonUtils.map(data['radio']);
+    final body = data.isNotEmpty
+        ? (nestedRadio.isNotEmpty ? nestedRadio : data)
+        : response;
+    return NeteaseRadio.fromJson(body);
+  }
+
+  Future<List<NeteaseDjProgram>> fetchRadioPrograms({
+    required int radioId,
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.djPrograms;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'radioId': radioId,
+          'limit': limit,
+          'offset': offset,
+          'asc': false,
+        },
+      ),
+      path,
+    );
+    return [
+      for (final item in JsonUtils.list(response['programs']))
+        NeteaseDjProgram.fromJson(item),
+    ];
+  }
+
+  Future<List<NeteaseRadio>> fetchSubscribedRadios({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.djSublist;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'limit': limit, 'offset': offset, 'total': true},
+        requireLogin: true,
+      ),
+      path,
+    );
+    return _radiosFrom(response);
+  }
+
+  Future<void> subscribeRadio(int radioId, {required bool subscribe}) async {
+    final path = subscribe ? NeteaseEndpoints.djSub : NeteaseEndpoints.djUnsub;
+    _client.expectOk(
+      await _client.request(path, data: {'id': radioId}, requireLogin: true),
+      path,
     );
   }
 

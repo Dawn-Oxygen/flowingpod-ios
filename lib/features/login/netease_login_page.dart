@@ -1,26 +1,38 @@
+import 'package:flowingpod/core/api/api_exception.dart';
+import 'package:flowingpod/state/account_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-/// NetEase Cloud Music login: phone verification or QR code.
+/// NetEase Cloud Music login: QR code, SMS, password or cookie import.
 class NeteaseLoginPage extends StatelessWidget {
   const NeteaseLoginPage({super.key});
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
+    length: 4,
     child: Scaffold(
       appBar: AppBar(
         title: const Text('登录网易云音乐'),
         bottom: const TabBar(
+          isScrollable: true,
           tabs: [
             Tab(text: '扫码登录（推荐）'),
             Tab(text: '手机号登录'),
+            Tab(text: '密码登录'),
+            Tab(text: 'Cookie 导入'),
           ],
         ),
       ),
-      body: const TabBarView(children: [_QrLoginView(), _PhoneLoginView()]),
+      body: const TabBarView(
+        children: [
+          _QrLoginView(),
+          _PhoneLoginView(),
+          _PasswordLoginView(),
+          _CookieLoginView(),
+        ],
+      ),
     ),
   );
 }
@@ -75,6 +87,7 @@ class _QrLoginViewState extends ConsumerState<_QrLoginView> {
 
     ref.listen(neteaseQrProvider, (previous, next) {
       if (next.status == NeteaseQrViewStatus.success) {
+        ref.read(savedAccountsProvider.notifier).rememberCurrent();
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('登录成功')));
         Navigator.of(context).maybePop();
@@ -189,6 +202,7 @@ class _PhoneLoginViewState extends ConsumerState<_PhoneLoginView> {
 
     ref.listen(neteaseSmsProvider, (previous, next) {
       if (next.succeeded && !(previous?.succeeded ?? false)) {
+        ref.read(savedAccountsProvider.notifier).rememberCurrent();
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('登录成功')));
         Navigator.of(context).maybePop();
@@ -251,6 +265,241 @@ class _PhoneLoginViewState extends ConsumerState<_PhoneLoginView> {
               const SizedBox(height: 16),
               Text(
                 state.message!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Email / account + password login.
+class _PasswordLoginView extends ConsumerStatefulWidget {
+  const _PasswordLoginView();
+
+  @override
+  ConsumerState<_PasswordLoginView> createState() => _PasswordLoginViewState();
+}
+
+class _PasswordLoginViewState extends ConsumerState<_PasswordLoginView> {
+  final TextEditingController _accountController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _busy = false;
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _accountController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final account = _accountController.text.trim();
+    final password = _passwordController.text;
+    if (account.isEmpty || password.isEmpty) {
+      setState(() => _error = '请输入账号和密码');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(neteaseAuthProvider.notifier)
+          .loginWithPassword(account: account, password: password);
+      await ref.read(savedAccountsProvider.notifier).rememberCurrent();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('登录成功')));
+      Navigator.of(context).maybePop();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('password_account_field'),
+              controller: _accountController,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: '网易云账号（邮箱 / 手机号）',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('password_input_field'),
+              controller: _passwordController,
+              obscureText: _obscure,
+              onSubmitted: (_) {
+                if (!_busy) _submit();
+              },
+              decoration: InputDecoration(
+                labelText: '密码',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  tooltip: _obscure ? '显示密码' : '隐藏密码',
+                  icon: Icon(
+                    _obscure ? Icons.visibility : Icons.visibility_off,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('password_login_button'),
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('登录'),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '密码登录可能触发网易云风控验证；若一直失败，请改用扫码登录或 Cookie 导入。',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Imports the cookie header from a signed-in music.163.com web session.
+class _CookieLoginView extends ConsumerStatefulWidget {
+  const _CookieLoginView();
+
+  @override
+  ConsumerState<_CookieLoginView> createState() => _CookieLoginViewState();
+}
+
+class _CookieLoginViewState extends ConsumerState<_CookieLoginView> {
+  final TextEditingController _cookieController = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _cookieController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final raw = _cookieController.text.trim();
+    if (raw.isEmpty) {
+      setState(() => _error = '请粘贴网页版 Cookie');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(neteaseAuthProvider.notifier).loginWithCookie(raw);
+      await ref.read(savedAccountsProvider.notifier).rememberCurrent();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('登录成功')));
+      Navigator.of(context).maybePop();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('cookie_input_field'),
+              controller: _cookieController,
+              minLines: 4,
+              maxLines: 8,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Cookie（需包含 MUSIC_U）',
+                hintText: 'MUSIC_U=...; __csrf=...;',
+                alignLabelWithHint: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('cookie_login_button'),
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('使用 Cookie 登录'),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '在浏览器登录 music.163.com 后，从开发者工具复制请求头里的 Cookie 粘贴到上方。',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,

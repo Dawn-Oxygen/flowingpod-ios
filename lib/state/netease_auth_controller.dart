@@ -88,6 +88,34 @@ class NeteaseAuthController extends Notifier<NeteaseAuthState> {
     await _repository.logout();
     if (ref.mounted) state = const NeteaseAuthState(initialized: true);
   }
+
+  /// Signs in with a NetEase account and password, then loads the profile.
+  Future<void> loginWithPassword({
+    required String account,
+    required String password,
+  }) async {
+    await _repository.loginWithPassword(account: account, password: password);
+    await refresh();
+    if (!state.isLoggedIn) {
+      throw const ApiException(code: 502, message: '账号或密码错误');
+    }
+  }
+
+  /// Signs in by importing a cookie header from a signed-in web session.
+  Future<void> loginWithCookie(String rawCookie) async {
+    try {
+      await _repository.loginWithCookie(rawCookie);
+    } on FormatException catch (error) {
+      throw ApiException(code: -1, message: error.message);
+    }
+    await refresh();
+    if (!state.isLoggedIn) {
+      throw const ApiException(
+        code: 301,
+        message: 'Cookie 已失效，请重新登录网页版后复制新的 Cookie',
+      );
+    }
+  }
 }
 
 // --- QR login ---------------------------------------------------------------

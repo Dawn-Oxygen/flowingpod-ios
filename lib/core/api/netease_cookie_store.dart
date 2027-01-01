@@ -118,6 +118,60 @@ class NeteaseCookieStore {
     if (changed) await _persist();
   }
 
+  /// Copy of the current jar, stored as an account snapshot.
+  Map<String, String> snapshot() => Map<String, String>.unmodifiable(_cookies);
+
+  /// Replaces the jar with a saved snapshot (account switching).
+  Future<void> restore(Map<String, String> cookies) async {
+    _cookies
+      ..clear()
+      ..addAll(cookies);
+    _ensureClientCookies();
+    await _persist();
+  }
+
+  /// Parses a manually pasted cookie header (`name=value; ...`).
+  ///
+  /// Newlines and a leading `Cookie:` label (copied from browser dev tools)
+  /// are accepted. Returns only non-empty pairs that are not cookie attributes.
+  static Map<String, String> parseCookieHeader(String raw) {
+    final result = <String, String>{};
+    final normalized = raw
+        .replaceAll(RegExp(r'(?im)^\s*cookie\s*:\s*'), '')
+        .replaceAll(RegExp(r'[\r\n]+'), '; ');
+    for (final part in normalized.split(';')) {
+      final pair = part.trim();
+      final separator = pair.indexOf('=');
+      if (separator <= 0) continue;
+      final name = pair.substring(0, separator).trim();
+      final value = pair.substring(separator + 1).trim();
+      if (name.isEmpty || value.isEmpty || _isAttribute(name)) continue;
+      // Values may be quoted in exported cookie strings.
+      result[name] = value.length > 1 &&
+              value.startsWith('"') &&
+              value.endsWith('"')
+          ? value.substring(1, value.length - 1)
+          : value;
+    }
+    return result;
+  }
+
+  /// Imports a pasted cookie string, requiring a NetEase session cookie.
+  ///
+  /// Throws [FormatException] when `MUSIC_U` is missing or the input has no
+  /// cookie pairs at all.
+  Future<void> importCookieHeader(String raw) async {
+    final parsed = parseCookieHeader(raw);
+    if (parsed.isEmpty) {
+      throw const FormatException('没有解析到有效的 Cookie');
+    }
+    if ((parsed['MUSIC_U'] ?? '').isEmpty) {
+      throw const FormatException('Cookie 中缺少 MUSIC_U，请确认已登录网页版网易云');
+    }
+    _cookies.addAll(parsed);
+    await _persist();
+  }
+
   static const Set<String> _attributes = {
     'path',
     'domain',

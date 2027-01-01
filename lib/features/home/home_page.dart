@@ -9,6 +9,7 @@ import 'package:flowingpod/features/discovery/toplists_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
+import 'package:flowingpod/features/podcast/podcast_page.dart';
 import 'package:flowingpod/features/search/search_page.dart';
 import 'package:flowingpod/state/local_history_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
@@ -56,6 +57,7 @@ class HomePage extends ConsumerWidget {
                   children: const [
                     _NeteasePersonalFmCard(),
                     _DiscoverySection(),
+                    _PodcastEntry(),
                     _RecentPlaylists(),
                     _RecentPlays(),
                   ],
@@ -281,6 +283,33 @@ class _Glow extends StatelessWidget {
       color: color.withValues(alpha: 0.07),
     ),
   );
+}
+
+/// Entry to 播客电台, placed between discovery and recent playlists.
+class _PodcastEntry extends StatelessWidget {
+  const _PodcastEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(Icons.headphones_rounded, color: scheme.primary),
+          title: const Text('播客电台'),
+          subtitle: const Text('电台推荐、分类热门与我的订阅'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PodcastPage()),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Playlists played recently, shown as large cover shortcuts under 最近歌单.

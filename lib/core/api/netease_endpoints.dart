@@ -108,6 +108,26 @@ abstract final class NeteaseEndpoints {
       '/api/playmode/intelligence/list';
   static const String simiArtist = '/discovery/simiArtist';
 
+  // --- Password / cookie login ---------------------------------------------
+  /// Email / account + password login (eapi, `md5(password)` in `password`).
+  static const String passwordLoginApi = '/api/w/login';
+
+  // --- Notifications (消息通知 / @我) ---------------------------------------
+  static const String msgNotices = '/msg/notices';
+  static const String msgForwards = '/forwards/get';
+
+  // --- Podcast / radio (播客电台) -------------------------------------------
+  static const String djCategories = '/djradio/category/get';
+  static const String djHot = '/djradio/hot/v1';
+  static const String djCategoryHot = '/djradio/hot';
+  static const String djRecommend = '/djradio/recommend/v1';
+  static const String djDetail = '/djradio/v2/get';
+  static const String djPrograms = '/dj/program/byradio';
+  static const String djProgramDetail = '/dj/program/detail';
+  static const String djSub = '/djradio/sub';
+  static const String djUnsub = '/djradio/unsub';
+  static const String djSublist = '/djradio/get/subed';
+
   // --- Comment management & floor -------------------------------------------
   static const String commentDelete = '/resource/comments/delete';
   static const String commentFloor = '/resource/comment/floor/get';

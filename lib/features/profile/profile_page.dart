@@ -1,3 +1,5 @@
+import 'package:flowingpod/features/login/accounts_page.dart';
+import 'package:flowingpod/features/messages/notifications_page.dart';
 import 'package:flowingpod/features/messages/private_messages_page.dart';
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
 import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
@@ -55,6 +57,16 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             ListTile(
+            leading: const Icon(Icons.notifications_none),
+            title: const Text('消息通知'),
+              subtitle: const Text('评论、回复、点赞与 @ 提醒'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsPage(),
+                ),
+              ),
+            ),
+            ListTile(
               leading: const Icon(Icons.mail_outline_rounded),
               title: const Text('私信'),
               subtitle: const Text('与网易云好友文字聊天、分享歌曲'),
@@ -73,6 +85,14 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ],
+          ListTile(
+            leading: const Icon(Icons.person_outline_rounded),
+            title: const Text('账号管理'),
+            subtitle: const Text('密码 / Cookie 登录与多账号切换'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AccountsPage()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
             title: const Text('设置'),

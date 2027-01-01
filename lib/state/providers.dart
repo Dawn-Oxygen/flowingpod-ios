@@ -1,3 +1,4 @@
+import 'package:flowingpod/core/api/netease_account_store.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/data/repositories/local_history_repository.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
@@ -103,6 +104,12 @@ final Provider<LocalPlaylistRepository> localPlaylistRepositoryProvider =
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>(
       (ref) => SettingsRepository(ref.watch(sharedPreferencesProvider)),
+    );
+
+/// Saved NetEase account snapshots used for switching accounts.
+final Provider<NeteaseAccountStore> neteaseAccountStoreProvider =
+    Provider<NeteaseAccountStore>(
+      (ref) => NeteaseAccountStore(ref.watch(sharedPreferencesProvider)),
     );
 
 /// Reads the project's GitCode release feed for update checks.
