@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flowingpod/core/models/app_update.dart';
 import 'package:flowingpod/core/models/update_check_frequency.dart';
+import 'package:flowingpod/core/utils/responsive.dart';
 import 'package:flowingpod/features/home/home_page.dart';
 import 'package:flowingpod/features/library/library_page.dart';
 import 'package:flowingpod/features/profile/profile_page.dart';
@@ -104,49 +105,97 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final unread = ref.watch(totalUnreadProvider);
+    // The Scaffold hands its body a MediaQuery that already has the bottom
+    // padding and the keyboard inset taken out, because it reserves that space
+    // itself for the navigation bar. Rebuilding the MediaQuery here — this
+    // context sits above the Scaffold — would put the keyboard inset back, and
+    // each page would then subtract it a second time and leave a blank band
+    // the height of the keyboard above the keyboard.
+    Widget content = Column(
+      children: [
+        Expanded(
+          child: IndexedStack(index: _index, children: _pages),
+        ),
+        const MiniPlayer(),
+      ],
+    );
+
     return Scaffold(
-      body: Column(
-        children: [
-          // The Scaffold hands its body a MediaQuery that already has the
-          // bottom padding and the keyboard inset taken out, because it
-          // reserves that space itself for the navigation bar. Rebuilding the
-          // MediaQuery here — this context sits above the Scaffold — would put
-          // the keyboard inset back, and each page would then subtract it a
-          // second time and leave a blank band the height of the keyboard
-          // above the keyboard.
-          Expanded(
-            child: IndexedStack(index: _index, children: _pages),
-          ),
-          const MiniPlayer(),
-        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < wideLayoutBreakpoint) return content;
+          // 宽屏（平板 / 横屏）：侧边导航栏 + 内容区，底部不再占用高度。
+          return Row(
+            children: [
+              SafeArea(
+                right: false,
+                child: NavigationRail(
+                  selectedIndex: _index,
+                  onDestinationSelected: (index) =>
+                      setState(() => _index = index),
+                  labelType: NavigationRailLabelType.all,
+                  destinations: [
+                    const NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: Text('首页'),
+                    ),
+                    const NavigationRailDestination(
+                      icon: Icon(Icons.library_music_outlined),
+                      selectedIcon: Icon(Icons.library_music_rounded),
+                      label: Text('媒体库'),
+                    ),
+                    NavigationRailDestination(
+                      icon: _TabBadge(
+                        count: unread,
+                        child: const Icon(Icons.person_outline_rounded),
+                      ),
+                      selectedIcon: _TabBadge(
+                        count: unread,
+                        child: const Icon(Icons.person_rounded),
+                      ),
+                      label: const Text('我的'),
+                    ),
+                  ],
+                ),
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(child: content),
+            ],
+          );
+        },
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: '首页',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.library_music_outlined),
-            selectedIcon: Icon(Icons.library_music_rounded),
-            label: '媒体库',
-          ),
-          NavigationDestination(
-            icon: _TabBadge(
-              count: unread,
-              child: const Icon(Icons.person_outline_rounded),
-            ),
-            selectedIcon: _TabBadge(
-              count: unread,
-              child: const Icon(Icons.person_rounded),
-            ),
-            label: '我的',
-          ),
-        ],
-      ),
+      bottomNavigationBar: MediaQuery.sizeOf(context).width <
+              wideLayoutBreakpoint
+          ? NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (index) =>
+                  setState(() => _index = index),
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: '首页',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.library_music_outlined),
+                  selectedIcon: Icon(Icons.library_music_rounded),
+                  label: '媒体库',
+                ),
+                NavigationDestination(
+                  icon: _TabBadge(
+                    count: unread,
+                    child: const Icon(Icons.person_outline_rounded),
+                  ),
+                  selectedIcon: _TabBadge(
+                    count: unread,
+                    child: const Icon(Icons.person_rounded),
+                  ),
+                  label: '我的',
+                ),
+              ],
+            )
+          : null,
     );
   }
 }

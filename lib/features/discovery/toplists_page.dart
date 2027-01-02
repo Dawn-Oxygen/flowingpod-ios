@@ -1,5 +1,6 @@
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
+import 'package:flowingpod/core/utils/responsive.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
@@ -47,47 +48,53 @@ class ToplistsPage extends ConsumerWidget {
               ),
             ],
           ),
-          data: (items) => GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 3.1,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 12,
+          data: (items) => LayoutBuilder(
+            builder: (context, constraints) => GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: responsiveGridColumns(
+                  constraints.maxWidth - 32,
+                  minTileWidth: 300,
+                  min: 2,
+                  max: 4,
                 ),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              final playlist = items[index];
-              return Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _openPlaylist(context, playlist),
-                  child: Row(
-                    children: [
-                      CoverImage(
-                        url: playlist.coverUrl,
-                        width: 58,
-                        height: 58,
-                        radius: 10,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          playlist.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
+                childAspectRatio: 3.1,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 12,
+              ),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final playlist = items[index];
+                return Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _openPlaylist(context, playlist),
+                    child: Row(
+                      children: [
+                        CoverImage(
+                          url: playlist.coverUrl,
+                          width: 58,
+                          height: 58,
+                          radius: 10,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            playlist.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

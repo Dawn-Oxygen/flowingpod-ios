@@ -8,16 +8,18 @@ import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/mv_player_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
+import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
+import 'package:flowingpod/widgets/track_action_menu.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 网易云搜索的类型分类。
-enum NeteaseSearchCategory { song, all, artist, album, playlist, video }
+enum NeteaseSearchCategory { song, all, lyric, artist, album, playlist, video }
 
 final _allSongsSearchProvider =
     FutureProvider.family<List<MediaTrack>, String>((ref, keyword) async {
@@ -63,6 +65,17 @@ final _mvSearchProvider =
           .searchMvs(keyword, includeAccount: includeAccount);
     });
 
+final _lyricSearchProvider =
+    FutureProvider.family<List<NeteaseLyricSearchItem>, String>((
+      ref,
+      keyword,
+    ) {
+      final includeAccount = ref.watch(neteaseSearchAccountProvider);
+      return ref
+          .watch(neteaseRepositoryProvider)
+          .searchLyrics(keyword, includeAccount: includeAccount);
+    });
+
 /// 分类选择条，仅网易云搜索结果下展示。
 class NeteaseCategoryBar extends StatelessWidget {
   const NeteaseCategoryBar({
@@ -77,6 +90,7 @@ class NeteaseCategoryBar extends StatelessWidget {
   static const _labels = {
     NeteaseSearchCategory.song: '单曲',
     NeteaseSearchCategory.all: '综合',
+    NeteaseSearchCategory.lyric: '歌词',
     NeteaseSearchCategory.artist: '歌手',
     NeteaseSearchCategory.album: '专辑',
     NeteaseSearchCategory.playlist: '歌单',
@@ -143,6 +157,8 @@ class NeteaseTypedResults extends ConsumerWidget {
     switch (category) {
       case NeteaseSearchCategory.all:
         return _AllSearchResults(keyword: keyword);
+      case NeteaseSearchCategory.lyric:
+        return _LyricSearchResults(keyword: keyword);
       case NeteaseSearchCategory.artist:
         return _buildList<NeteaseArtistCard>(
           context,
@@ -252,6 +268,80 @@ class NeteaseTypedResults extends ConsumerWidget {
       case NeteaseSearchCategory.song:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// 歌词搜索结果：每行展示歌曲信息与命中的歌词片段。
+class _LyricSearchResults extends ConsumerWidget {
+  const _LyricSearchResults({required this.keyword});
+
+  final String keyword;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final results = ref.watch(_lyricSearchProvider(keyword));
+    final theme = Theme.of(context);
+    return results.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('$error', textAlign: TextAlign.center),
+        ),
+      ),
+      data: (items) => items.isEmpty
+          ? const Center(child: Text('没有找到相关歌词'))
+          : ListView.builder(
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return ListTile(
+                  leading: CoverImage(
+                    url: item.track.cover,
+                    size: 48,
+                    radius: 6,
+                  ),
+                  title: Text(
+                    item.track.displayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.track.artist,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (item.lyric.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            item.lyric,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.play_circle_outline_rounded),
+                  onTap: () async {
+                    await ref
+                        .read(playerStateProvider.notifier)
+                        .playTrack(item.track);
+                    if (!context.mounted) return;
+                    await openPlayerIfEnabled(context, ref);
+                  },
+                  onLongPress: () =>
+                      showTrackActions(context, ref, track: item.track),
+                );
+              },
+            ),
+    );
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_endpoints.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/models/netease_cloud.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_event.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
@@ -317,6 +318,50 @@ class NeteaseRepository {
       add(JsonUtils.string(item['name']));
     }
     return suggestions.take(10).toList();
+  }
+
+  /// 搜索歌词（`type = 1006`），返回歌曲与命中的歌词片段。
+  Future<List<NeteaseLyricSearchItem>> searchLyrics(
+    String keyword, {
+    int page = 1,
+    bool includeAccount = true,
+  }) async {
+    final result = await _typedSearch(keyword, 1006, page, includeAccount);
+    final raw = JsonUtils.list(result['songs']).isNotEmpty
+        ? JsonUtils.list(result['songs'])
+        : JsonUtils.list(result['lyrics']);
+    final items = <NeteaseLyricSearchItem>[];
+    for (final item in raw) {
+      final track = _toTrack(item);
+      if (track.songId <= 0) continue;
+      items.add(
+        NeteaseLyricSearchItem(
+          track: track,
+          lyric: NeteaseLyricSearchItem.plainSnippet(
+            JsonUtils.string(
+              item['lyric'] ?? item['lyricSnippet'] ?? item['content'],
+            ),
+          ),
+        ),
+      );
+    }
+    return items;
+  }
+
+  /// 搜索页默认关键词（`/api/search/defaultkeyword/get`，eapi）。
+  Future<String> fetchDefaultSearchKeyword() async {
+    final path = NeteaseEndpoints.searchDefaultApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(path, data: const {}),
+      path,
+    );
+    final data = JsonUtils.map(response['data']);
+    return JsonUtils.string(
+      data['realkeyword'] ??
+          data['showKeyword'] ??
+          response['realkeyword'] ??
+          response['showKeyword'],
+    ).trim();
   }
 
   // --- Songs --------------------------------------------------------------
@@ -1062,6 +1107,141 @@ class NeteaseRepository {
       ),
       path,
     );
+  }
+
+  // --- 云盘上传与匹配 ---------------------------------------------------------
+
+  /// 检查云盘文件是否需要上传（`/api/cloud/upload/check`，eapi）。
+  Future<CloudUploadCheck> checkCloudUpload({
+    required String md5,
+    required int length,
+    String ext = '',
+    int bitrate = 999000,
+  }) async {
+    final path = NeteaseEndpoints.cloudUploadCheckApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'bitrate': '$bitrate',
+          'ext': ext,
+          'length': length,
+          'md5': md5,
+          'songId': '0',
+          'version': 1,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    return CloudUploadCheck.fromJson(response);
+  }
+
+  /// 分配云盘上传的 NOS 令牌（`/nos/token/alloc`，weapi）。
+  Future<CloudUploadToken> allocCloudUploadToken({
+    required String filename,
+    required String md5,
+    required String ext,
+  }) async {
+    final dot = filename.lastIndexOf('.');
+    final stem = dot > 0 ? filename.substring(0, dot) : filename;
+    final cleanName = stem.replaceAll(' ', '').replaceAll('.', '_');
+    final path = NeteaseEndpoints.cloudUploadToken;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'bucket': NeteaseEndpoints.cloudBucket,
+          'ext': ext,
+          'filename': cleanName,
+          'local': false,
+          'nos_product': 3,
+          'type': 'audio',
+          'md5': md5,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final token = CloudUploadToken.fromJson(response);
+    if (token.objectKey.isEmpty || token.token.isEmpty) {
+      throw ApiException(
+        code: -1,
+        message: '无法获取云盘上传令牌，请稍后重试',
+        path: path,
+      );
+    }
+    return token;
+  }
+
+  /// 提交云盘上传信息（`/api/upload/cloud/info/v2`，eapi），返回云盘歌曲 id。
+  Future<int> submitCloudUploadInfo({
+    required String resourceId,
+    required String songId,
+    required String md5,
+    required String filename,
+    required String title,
+    required String artist,
+    required String album,
+  }) async {
+    final path = NeteaseEndpoints.cloudUploadInfoApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'resourceId': resourceId,
+          'songid': songId,
+          'md5': md5,
+          'filename': filename,
+          'song': _cloudText(title),
+          'artist': _cloudText(artist),
+          'album': _cloudText(album),
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    return JsonUtils.integer(response['songId']);
+  }
+
+  /// 发布云盘资源（`/api/cloud/pub/v2`，eapi）。
+  Future<void> publishCloudSong(int songId) async {
+    final path = NeteaseEndpoints.cloudPubApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'songid': '$songId'},
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// 将云盘歌曲 [cloudSongId] 匹配为网易云曲库中的 [adjustSongId]。
+  Future<void> matchCloudSong({
+    required int userId,
+    required int cloudSongId,
+    required int adjustSongId,
+  }) async {
+    final path = NeteaseEndpoints.cloudMatch;
+    _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'userId': userId,
+          'songId': cloudSongId,
+          'adjustSongId': adjustSongId,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// 云盘元数据不允许包含 `.` 和 `/`。
+  String _cloudText(String value) {
+    final cleaned = value.replaceAll(RegExp(r'[./]'), ' ').trim();
+    return cleaned.isEmpty ? '未知' : cleaned;
   }
 
   /// 私人 FM 垃圾桶 / 减少推荐。

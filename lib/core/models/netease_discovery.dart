@@ -198,6 +198,26 @@ class NeteaseHotSearchItem {
       );
 }
 
+/// 歌词搜索结果：歌曲信息与命中的歌词片段。
+class NeteaseLyricSearchItem {
+  const NeteaseLyricSearchItem({required this.track, this.lyric = ''});
+
+  final MediaTrack track;
+
+  /// 去掉高亮标签后的歌词片段。
+  final String lyric;
+
+  /// 去掉接口返回的 `<em>` 等高亮标签并还原常见 HTML 实体。
+  static String plainSnippet(String raw) => raw
+      .replaceAll(RegExp(r'<[^>]*>'), '')
+      .replaceAll('&apos;', "'")
+      .replaceAll('&quot;', '"')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .trim();
+}
+
 /// Public profile summary of a NetEase user (`/v1/user/detail/{uid}`).
 class NeteaseUserDetail {
   const NeteaseUserDetail({

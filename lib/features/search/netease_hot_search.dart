@@ -7,8 +7,14 @@ final hotSearchesProvider = FutureProvider<List<NeteaseHotSearchItem>>(
   (ref) => ref.watch(neteaseRepositoryProvider).fetchHotSearches(),
 );
 
+/// 默认搜索关键词（`/api/search/defaultkeyword/get`）。
+final defaultSearchKeywordProvider = FutureProvider<String>(
+  (ref) => ref.watch(neteaseRepositoryProvider).fetchDefaultSearchKeyword(),
+);
+
 /// Empty-query discovery view for the NetEase search tab: compact search
-/// history chips on top, ranked hot-search list below (single scroll view).
+/// history chips on top, 搜索发现 keyword chips, then the ranked hot-search
+/// list below (single scroll view).
 class NeteaseEmptySearchView extends ConsumerWidget {
   const NeteaseEmptySearchView({
     super.key,
@@ -26,6 +32,7 @@ class NeteaseEmptySearchView extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final hot = ref.watch(hotSearchesProvider);
     final items = hot.asData?.value ?? const <NeteaseHotSearchItem>[];
+    final discovery = items.take(8).toList();
 
     return ListView(
       children: [
@@ -86,6 +93,41 @@ class NeteaseEmptySearchView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
+        ],
+        if (discovery.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.explore_outlined,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Text('搜索发现', style: Theme.of(context).textTheme.titleSmall),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final item in discovery)
+                  ActionChip(
+                    label: Text(
+                      item.keyword,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onPressed: () => onSelected(item.keyword),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
         ],
         if (items.isNotEmpty) ...[
           Padding(

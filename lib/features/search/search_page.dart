@@ -61,14 +61,18 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   @override
   Widget build(BuildContext context) {
     final hasQuery = _queryController.text.trim().isNotEmpty;
+    final defaultKeyword =
+        ref.watch(defaultSearchKeywordProvider).value ?? '';
     return Scaffold(
       appBar: AppBar(
         title: TextField(
           controller: _queryController,
           textInputAction: TextInputAction.search,
           onSubmitted: _searchWith,
-          decoration: const InputDecoration(
-            hintText: '搜索网易云音乐',
+          decoration: InputDecoration(
+            hintText: defaultKeyword.isEmpty
+                ? '搜索网易云音乐'
+                : '搜索网易云音乐 · $defaultKeyword',
             border: InputBorder.none,
           ),
         ),

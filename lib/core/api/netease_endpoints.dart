@@ -23,6 +23,9 @@ abstract final class NeteaseEndpoints {
   static const String search = '/cloudsearch/pc';
   static const String searchSuggest = '/search/suggest/web';
 
+  /// 默认搜索关键词（eapi）。
+  static const String searchDefaultApi = '/api/search/defaultkeyword/get';
+
   // --- Songs --------------------------------------------------------------
   /// Player URL endpoint selected by a named `level` instead of a bitrate.
   static const String songUrlV1 = '/song/enhance/player/url/v1';
@@ -158,4 +161,15 @@ abstract final class NeteaseEndpoints {
 
   // --- Cloud drive ----------------------------------------------------------
   static const String cloudDeleteApi = '/api/cloud/del';
+
+  /// 云盘上传：检查文件、分配 NOS 令牌、提交信息、发布与匹配。
+  static const String cloudUploadCheckApi = '/api/cloud/upload/check';
+  static const String cloudUploadToken = '/nos/token/alloc';
+  static const String cloudUploadInfoApi = '/api/upload/cloud/info/v2';
+  static const String cloudPubApi = '/api/cloud/pub/v2';
+  static const String cloudMatch = '/cloud/user/song/match';
+
+  /// 云盘音频文件存放的 NOS bucket 与上传入口。
+  static const String cloudBucket = 'jd-musicrep-privatecloud-audio-public';
+  static const String cloudNosUploadHost = 'http://45.127.129.8';
 }

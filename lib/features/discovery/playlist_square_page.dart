@@ -1,6 +1,7 @@
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
+import 'package:flowingpod/core/utils/responsive.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/cover_image.dart';
@@ -205,61 +206,71 @@ class _PlaylistSquarePageState extends ConsumerState<PlaylistSquarePage> {
       return const Center(child: Text('该分类暂无歌单'));
     }
     final theme = Theme.of(context);
-    return RefreshIndicator(
-      onRefresh: () async => _reload(),
-      child: CustomScrollView(
-        controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.66,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 12,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => _PlaylistCard(
-                  playlist: _items[index],
-                  onTap: () => _openPlaylist(_items[index]),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = responsiveGridColumns(
+          constraints.maxWidth - 32,
+          minTileWidth: 170,
+          min: 2,
+          max: 5,
+        );
+        return RefreshIndicator(
+          onRefresh: () async => _reload(),
+          child: CustomScrollView(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    childAspectRatio: 0.66,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 12,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _PlaylistCard(
+                      playlist: _items[index],
+                      onTap: () => _openPlaylist(_items[index]),
+                    ),
+                    childCount: _items.length,
+                  ),
                 ),
-                childCount: _items.length,
               ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              child: Center(
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : _error != null
-                    ? TextButton(
-                        onPressed: _loadMore,
-                        child: const Text('加载失败，点击重试'),
-                      )
-                    : _hasMore
-                    ? TextButton(
-                        onPressed: _loadMore,
-                        child: const Text('加载更多'),
-                      )
-                    : Text(
-                        '没有更多了',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  child: Center(
+                    child: _loading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : _error != null
+                        ? TextButton(
+                            onPressed: _loadMore,
+                            child: const Text('加载失败，点击重试'),
+                          )
+                        : _hasMore
+                        ? TextButton(
+                            onPressed: _loadMore,
+                            child: const Text('加载更多'),
+                          )
+                        : Text(
+                            '没有更多了',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

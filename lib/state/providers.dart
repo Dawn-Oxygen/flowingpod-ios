@@ -10,6 +10,7 @@ import 'package:flowingpod/data/repositories/settings_repository.dart';
 import 'package:flowingpod/data/repositories/update_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/audio_effects.dart';
+import 'package:flowingpod/data/services/cloud_upload_service.dart';
 import 'package:flowingpod/data/services/download_service.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,6 +71,18 @@ final Provider<DownloadService> downloadServiceProvider =
       ref.onDispose(service.dispose);
       return service;
     });
+
+/// 网易云盘上传服务（检查、令牌、NOS 上传、提交与发布）。
+final Provider<CloudUploadService> cloudUploadServiceProvider =
+    Provider<CloudUploadService>(
+      (ref) => CloudUploadService(ref.watch(neteaseRepositoryProvider)),
+    );
+
+/// 云盘上传时的本地音频选择器；测试中可替换。
+final Provider<Future<PickedCloudFile?> Function()> cloudFilePickerProvider =
+    Provider<Future<PickedCloudFile?> Function()>(
+      (ref) => pickAudioFileForCloudUpload,
+    );
 
 /// Playback cache shared by the audio service and the settings page.
 final Provider<AudioCache> audioCacheProvider = Provider<AudioCache>(

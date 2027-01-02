@@ -7,5 +7,7 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">127.0.0.1</domain>
         <domain includeSubdomains="false">localhost</domain>
+        <!-- 网易云盘 NOS 音频上传入口（仅 HTTP）。 -->
+        <domain includeSubdomains="false">45.127.129.8</domain>
     </domain-config>
 </network-security-config>

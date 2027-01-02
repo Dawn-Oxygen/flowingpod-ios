@@ -1,5 +1,6 @@
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/utils/responsive.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -98,17 +99,24 @@ class _NewAlbumsTab extends ConsumerWidget {
         if (items.isEmpty) return const Center(child: Text('暂无新碟'));
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(newAlbumsProvider),
-          child: GridView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              childAspectRatio: 0.68,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
+          child: LayoutBuilder(
+            builder: (context, constraints) => GridView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: responsiveGridColumns(
+                  constraints.maxWidth - 32,
+                  minTileWidth: 110,
+                  min: 3,
+                  max: 6,
+                ),
+                childAspectRatio: 0.68,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+              ),
+              itemCount: items.length,
+              itemBuilder: (context, index) => AlbumCard(album: items[index]),
             ),
-            itemCount: items.length,
-            itemBuilder: (context, index) => AlbumCard(album: items[index]),
           ),
         );
       },

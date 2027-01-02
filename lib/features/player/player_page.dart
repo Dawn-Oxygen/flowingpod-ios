@@ -75,130 +75,234 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           : SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final artSize = math.max(
-                    160.0,
-                    math.min(
-                      constraints.maxWidth - 64,
-                      constraints.maxHeight * 0.42,
-                    ),
-                  );
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          switchInCurve: Curves.easeOut,
-                          switchOutCurve: Curves.easeIn,
-                          child: showLyric
-                              ? LyricView(
-                                  key: const ValueKey('lyric'),
-                                  track: track,
-                                  onExit: () =>
-                                      setState(() => _showLyric = false),
-                                )
-                              : Column(
-                                  key: const ValueKey('cover'),
-                                  children: [
-                                    const Spacer(),
-                                    GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => setState(
-                                        () => _showLyric = true,
-                                      ),
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .shadow
-                                                  .withValues(alpha: 0.25),
-                                              blurRadius: 24,
-                                              offset: const Offset(0, 8),
-                                            ),
-                                          ],
+                  final compactLandscape =
+                      constraints.maxWidth > constraints.maxHeight &&
+                      constraints.maxHeight < 500;
+                  if (compactLandscape) {
+                    // 手机横屏：封面 / 歌词在左，歌名与播放控制居中在右。
+                    final artSize = math
+                        .max(
+                          120.0,
+                          math.min(
+                            constraints.maxWidth * 0.32,
+                            constraints.maxHeight - 96,
+                          ),
+                        )
+                        .clamp(120.0, 360.0)
+                        .toDouble();
+                    return Row(
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            child: showLyric
+                                ? LyricView(
+                                    key: const ValueKey('lyric'),
+                                    track: track,
+                                    onExit: () =>
+                                        setState(() => _showLyric = false),
+                                  )
+                                : Center(
+                                    key: const ValueKey('cover'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(20),
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => setState(
+                                          () => _showLyric = true,
                                         ),
-                                        child: CoverImage(
-                                          url: track.cover,
+                                        child: _CoverArtwork(
+                                          track: track,
                                           size: artSize,
-                                          radius: 16,
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 28),
-                                    // Full width so the names can align to the left edge.
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            MarqueeText(
-                                              text: track.displayTitle,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleLarge
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            MarqueeText(
-                                              text: track.artist,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                  ],
-                                ),
+                                  ),
+                          ),
                         ),
-                      ),
-                      if (state.error != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                          child: Text(
-                            state.error!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
+                        Expanded(
+                          flex: 6,
+                          child: Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _TrackTitles(track: track),
+                                  const SizedBox(height: 12),
+                                  if (state.error != null)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        8,
+                                        0,
+                                        8,
+                                        8,
+                                      ),
+                                      child: Text(
+                                        state.error!,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                        ),
+                                      ),
+                                    ),
+                                  _PlayerActionBar(track: track),
+                                  _SeekBar(duration: state.duration),
+                                  const SizedBox(height: 8),
+                                  _Controls(
+                                    playing: state.playing,
+                                    buffering: state.buffering,
+                                    onToggle: controller.togglePlay,
+                                    onPrevious: controller.previous,
+                                    onNext: controller.next,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      _PlayerActionBar(track: track),
-                      _SeekBar(duration: state.duration),
-                      const SizedBox(height: 8),
-                      _Controls(
-                        playing: state.playing,
-                        buffering: state.buffering,
-                        onToggle: controller.togglePlay,
-                        onPrevious: controller.previous,
-                        onNext: controller.next,
+                      ],
+                    );
+                  }
+                  final contentWidth = math.min(constraints.maxWidth, 560.0);
+                  final artSize = math.max(
+                    160.0,
+                    math.min(contentWidth - 64, constraints.maxHeight * 0.42),
+                  );
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 250),
+                              switchInCurve: Curves.easeOut,
+                              switchOutCurve: Curves.easeIn,
+                              child: showLyric
+                                  ? LyricView(
+                                      key: const ValueKey('lyric'),
+                                      track: track,
+                                      onExit: () =>
+                                          setState(() => _showLyric = false),
+                                    )
+                                  : Column(
+                                      key: const ValueKey('cover'),
+                                      children: [
+                                        const Spacer(),
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () => setState(
+                                            () => _showLyric = true,
+                                          ),
+                                          child: _CoverArtwork(
+                                            track: track,
+                                            size: artSize,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 28),
+                                        _TrackTitles(track: track),
+                                        const Spacer(),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                          if (state.error != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                              child: Text(
+                                state.error!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          _PlayerActionBar(track: track),
+                          _SeekBar(duration: state.duration),
+                          const SizedBox(height: 8),
+                          _Controls(
+                            playing: state.playing,
+                            buffering: state.buffering,
+                            onToggle: controller.togglePlay,
+                            onPrevious: controller.previous,
+                            onNext: controller.next,
+                          ),
+                          const SizedBox(height: 24),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                    ],
+                    ),
                   );
                 },
               ),
             ),
     );
   }
+}
+
+/// 带阴影的方形封面。
+class _CoverArtwork extends StatelessWidget {
+  const _CoverArtwork({required this.track, required this.size});
+
+  final MediaTrack track;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: [
+        BoxShadow(
+          color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.25),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    ),
+    child: CoverImage(url: track.cover, size: size, radius: 16),
+  );
+}
+
+/// 左对齐的歌名与歌手。
+class _TrackTitles extends StatelessWidget {
+  const _TrackTitles({required this.track});
+
+  final MediaTrack track;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MarqueeText(
+            text: track.displayTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          MarqueeText(
+            text: track.artist,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Secondary actions shown right above the progress bar: the equalizer with
