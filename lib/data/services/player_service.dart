@@ -113,14 +113,6 @@ class FlowingAudioService extends BaseAudioHandler
     'Referer': 'https://music.163.com/',
   };
 
-  /// Headers for the Dart-side cache proxy (`LockCachingAudioSource`): the
-  /// platform player cannot carry request headers for proxied sources, so the
-  /// proxy itself must send the Referer/UA the CDN expects.
-  static const Map<String, String> _neteaseProxyHeaders = {
-    ..._neteaseStreamHeaders,
-    'Connection': 'keep-alive',
-  };
-
   /// Playback errors are recovered this many times before giving up. Each
   /// attempt first retries the same track's backup CDN nodes.
   static const int _maxAutoRetries = 3;
@@ -241,6 +233,10 @@ class FlowingAudioService extends BaseAudioHandler
   List<String> _candidateUrls = const [];
   int _candidateIndex = 0;
   Map<String, String> _activeHeaders = const {};
+
+  /// Last `setAudioSource` failure, surfaced when every candidate URL fails so
+  /// the UI can show why loading failed rather than a generic message.
+  String? _lastSourceError;
 
   /// Play URL resolved ahead of time for the entry that will play next.
   _PrefetchedPlayable? _prefetch;
@@ -1012,6 +1008,7 @@ class FlowingAudioService extends BaseAudioHandler
     _candidateUrls = const [];
     _candidateIndex = 0;
     _activeHeaders = const {};
+    _lastSourceError = null;
     _buffering = true;
     _error = null;
     _emit();
@@ -1062,7 +1059,20 @@ class FlowingAudioService extends BaseAudioHandler
         _candidateIndex = 0;
         if (!await _applyFirstWorkingSource(playable, token)) {
           if (token != _loadToken) return;
-          throw const ApiException(code: -1, message: '音频加载失败，请稍后重试');
+          final raw = _lastSourceError
+              ?.replaceAll(RegExp(r'\s+'), ' ')
+              .trim();
+          final detail = raw == null || raw.isEmpty
+              ? null
+              : raw.length > 120
+                  ? '${raw.substring(0, 120)}…'
+                  : raw;
+          throw ApiException(
+            code: -1,
+            message: detail == null
+                ? '音频加载失败，请稍后重试'
+                : '音频加载失败：$detail',
+          );
         }
         if (token != _loadToken) return;
       }
@@ -1142,8 +1152,13 @@ class FlowingAudioService extends BaseAudioHandler
 
   /// Loads the first candidate URL that prepares successfully.
   ///
-  /// The primary node is played through a caching source so its audio is
-  /// written to the cache while streaming; backup nodes stay online-only.
+  /// Playback always goes through the native engine's direct HTTP request with
+  /// the CDN headers. Reading through `LockCachingAudioSource` used to be the
+  /// primary path, but its Dart-side localhost proxy fetches the remote audio
+  /// asynchronously: a TLS/proxy failure there only surfaces as a 500 to the
+  /// native player after `setAudioSource` has already returned, so this method
+  /// believed the load succeeded and no fallback could ever run. Caching is now
+  /// a background side effect of streaming and never gates playback.
   Future<bool> _applyFirstWorkingSource(_Playable playable, int token) async {
     _activeHeaders = playable.headers;
     File? cacheFile;
@@ -1156,53 +1171,63 @@ class FlowingAudioService extends BaseAudioHandler
         // An unusable cache must not block streaming.
       }
     }
+    final errors = <String>[];
     for (var i = 0; i < playable.urls.length; i++) {
       if (token != _loadToken) return false;
-      File? cached;
+      final uri = Uri.parse(playable.urls[i]);
       try {
-        final uri = Uri.parse(playable.urls[i]);
-        if (i == 0 && cacheFile != null && _cache.claimStream(cacheFile)) {
-          cached = cacheFile;
-        }
-        if (cached == null) {
-          _cache.markActive(null);
-          await _player.setAudioSource(
-            AudioSource.uri(uri, headers: playable.headers),
-          );
-        } else {
-          _cache.markActive(cached);
-          // The caching path streams through a Dart-side HTTP proxy that the
-          // platform player cannot reach, so it must carry the CDN headers
-          // itself instead of forwarding them to the native engine.
-          // ignore: experimental_member_use
-          final source = LockCachingAudioSource(
-            uri,
-            headers: _neteaseProxyHeaders,
-            cacheFile: cached,
-          );
-          final writing = cached;
-          // The claim is released whether the file completes or the download
-          // fails, so a later attempt may cache this entry again.
-          unawaited(
-            source.downloadProgressStream
-                .firstWhere((progress) => progress >= 1)
-                .then(
-                  (_) => _cache.releaseStream(writing),
-                  onError: (_, _) => _cache.releaseStream(writing),
-                ),
-          );
-          await _player.setAudioSource(source);
+        _cache.markActive(null);
+        await _player.setAudioSource(
+          AudioSource.uri(uri, headers: playable.headers),
+        );
+        // Cache a copy for offline replay without blocking or gating playback.
+        if (i == 0 && cacheFile != null) {
+          unawaited(_cacheStreamToDisk(uri, playable.headers, cacheFile));
         }
         _candidateIndex = i;
         return true;
-      } catch (_) {
-        if (cached != null) _cache.releaseStream(cached);
+      } catch (error) {
+        errors.add('$error');
         // A failing node is skipped; a backup may still be reachable.
         if (token != _loadToken) return false;
       }
     }
     _cache.markActive(null);
+    _lastSourceError = errors.isEmpty ? null : errors.join('; ');
     return false;
+  }
+
+  /// Downloads [uri] to [target] for offline replay without touching playback.
+  Future<void> _cacheStreamToDisk(
+    Uri uri,
+    Map<String, String> headers,
+    File target,
+  ) async {
+    if (_disposed || !_cache.claimStream(target)) return;
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+    final partial = File('${target.path}.part');
+    try {
+      final request = await client.getUrl(uri);
+      headers.forEach((name, value) => request.headers.set(name, value));
+      final response = await request.close();
+      if (response.statusCode != 200) return;
+      await response.pipe(partial.openWrite());
+      if (_disposed) return;
+      await File('${target.path}.mime')
+          .writeAsString(response.headers.contentType?.toString() ?? 'audio/mpeg');
+      await partial.rename(target.path);
+    } catch (_) {
+      // Caching is best effort; a failed download leaves playback untouched.
+    } finally {
+      client.close(force: true);
+      try {
+        if (await partial.exists()) await partial.delete();
+      } on FileSystemException {
+        // Nothing to clean up if the partial file already vanished.
+      }
+      _cache.releaseStream(target);
+    }
   }
 
   /// Plays an on-device file (a download or a cache entry).
