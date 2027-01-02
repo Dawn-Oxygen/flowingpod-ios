@@ -1,9 +1,12 @@
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/models/netease_mv.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
+import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
+import 'package:flowingpod/features/discovery/mv_player_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -14,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 网易云搜索的类型分类。
-enum NeteaseSearchCategory { song, all, artist, album, playlist }
+enum NeteaseSearchCategory { song, all, artist, album, playlist, video }
 
 final _allSongsSearchProvider =
     FutureProvider.family<List<MediaTrack>, String>((ref, keyword) async {
@@ -52,6 +55,14 @@ final _playlistSearchProvider =
           .searchPlaylists(keyword, includeAccount: includeAccount);
     });
 
+final _mvSearchProvider =
+    FutureProvider.family<List<NeteaseMv>, String>((ref, keyword) {
+      final includeAccount = ref.watch(neteaseSearchAccountProvider);
+      return ref
+          .watch(neteaseRepositoryProvider)
+          .searchMvs(keyword, includeAccount: includeAccount);
+    });
+
 /// 分类选择条，仅网易云搜索结果下展示。
 class NeteaseCategoryBar extends StatelessWidget {
   const NeteaseCategoryBar({
@@ -69,6 +80,7 @@ class NeteaseCategoryBar extends StatelessWidget {
     NeteaseSearchCategory.artist: '歌手',
     NeteaseSearchCategory.album: '专辑',
     NeteaseSearchCategory.playlist: '歌单',
+    NeteaseSearchCategory.video: '视频',
   };
 
   @override
@@ -200,6 +212,42 @@ class NeteaseTypedResults extends ConsumerWidget {
               ),
             ),
           ),
+        );
+      case NeteaseSearchCategory.video:
+        return _buildList<NeteaseMv>(
+          context,
+          ref.watch(_mvSearchProvider(keyword)),
+          (mv) {
+            final subtitle = [
+              if (mv.artistName.isNotEmpty) mv.artistName,
+              if (mv.duration > Duration.zero) Formatters.duration(mv.duration),
+              if (mv.playCount > 0) '${Formatters.count(mv.playCount)}播放',
+            ].join(' · ');
+            return ListTile(
+              leading: CoverImage(
+                url: mv.cover,
+                width: 96,
+                height: 54,
+                radius: 8,
+              ),
+              title: Text(
+                mv.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.play_circle_outline_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MvPlayerPage(mvId: mv.id, title: mv.name),
+                ),
+              ),
+            );
+          },
         );
       case NeteaseSearchCategory.song:
         return const SizedBox.shrink();

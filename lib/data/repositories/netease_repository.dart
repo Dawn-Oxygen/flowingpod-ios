@@ -7,7 +7,9 @@ import 'package:flowingpod/core/api/netease_endpoints.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/models/netease_event.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
+import 'package:flowingpod/core/models/netease_mv.dart';
 import 'package:flowingpod/core/models/netease_notice.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
@@ -899,6 +901,22 @@ class NeteaseRepository {
     return tracks;
   }
 
+  /// 删除云盘歌曲（[songIds] 为云盘条目映射的歌曲 id）。
+  Future<void> deleteCloudSongs(List<int> songIds) async {
+    if (songIds.isEmpty) return;
+    final path = NeteaseEndpoints.cloudDeleteApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'songIds': [for (final id in songIds) '$id'],
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
   /// 私人 FM 垃圾桶 / 减少推荐。
   Future<void> trashPersonalFm(int songId, {int time = 25}) async {
     _client.expectOk(
@@ -946,6 +964,192 @@ class NeteaseRepository {
     return [
       for (final item in JsonUtils.list(result['playlists']))
         if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+    ];
+  }
+
+  /// 云搜索「视频」（MV）分类（`type = 1004`）。
+  Future<List<NeteaseMv>> searchMvs(
+    String keyword, {
+    int page = 1,
+    bool includeAccount = true,
+  }) async {
+    final result = await _typedSearch(keyword, 1004, page, includeAccount);
+    return [
+      for (final item in JsonUtils.list(result['mvs']))
+        if (JsonUtils.integer(item['id']) > 0) NeteaseMv.fromJson(item),
+    ];
+  }
+
+  // --- Moments (好友动态) ---------------------------------------------------
+
+  /// 关注动态流，`lastTime` 为上一页最后一条动态的时间（毫秒）。
+  Future<List<NeteaseEvent>> fetchFollowEvents({
+    int lastTime = -1,
+    int pageSize = 20,
+  }) async {
+    final path = NeteaseEndpoints.eventFeedApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'pagesize': pageSize, 'lasttime': lastTime},
+        requireLogin: true,
+      ),
+      path,
+    );
+    return _parseEvents(response);
+  }
+
+  /// 某个用户的动态列表。
+  Future<List<NeteaseEvent>> fetchUserEvents(
+    int userId, {
+    int lastTime = -1,
+    int limit = 30,
+  }) async {
+    final path = NeteaseEndpoints.userEventsApi(userId);
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'getcounts': true,
+          'time': lastTime,
+          'limit': limit,
+          'total': false,
+        },
+      ),
+      path,
+    );
+    return _parseEvents(response);
+  }
+
+  List<NeteaseEvent> _parseEvents(Map<String, dynamic> response) {
+    final raw = JsonUtils.list(response['event']).isNotEmpty
+        ? JsonUtils.list(response['event'])
+        : JsonUtils.list(response['events']).isNotEmpty
+        ? JsonUtils.list(response['events'])
+        : JsonUtils.list(response['data']);
+    return [
+      for (final item in raw)
+        if (JsonUtils.integer(item['id'] ?? item['eventId']) > 0)
+          NeteaseEvent.fromJson(item),
+    ];
+  }
+
+  /// 点赞 / 取消点赞资源（歌曲、MV、歌单、动态等，按 threadId 区分）。
+  Future<void> likeResource({
+    required String threadId,
+    required bool like,
+    int? cid,
+  }) async {
+    final path = like
+        ? NeteaseEndpoints.resourceLikeApi
+        : NeteaseEndpoints.resourceUnlikeApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'threadId': threadId, 'cid': ?cid},
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// 删除自己发布的动态。
+  Future<void> deleteEvent(int eventId) async {
+    final path = NeteaseEndpoints.eventDeleteApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'id': '$eventId'},
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// 转发动态，[content] 为附带文案（可为空）。
+  Future<void> forwardEvent({
+    required int eventId,
+    required int eventUserId,
+    String content = '',
+  }) async {
+    final path = NeteaseEndpoints.eventForwardApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'forwards': content.trim(),
+          'id': '$eventId',
+          'eventUserId': '$eventUserId',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  /// 将歌曲分享到好友动态，[message] 为附带文案（可为空）。
+  Future<void> shareTrackToEvent(MediaTrack track, {String message = ''}) async {
+    final path = NeteaseEndpoints.shareFriendsResourceApi;
+    _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'type': 'song',
+          'msg': message.trim(),
+          'id': '${track.songId}',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+  }
+
+  // --- MV / video -----------------------------------------------------------
+
+  Future<NeteaseMv> fetchMvDetail(int mvId) async {
+    final path = NeteaseEndpoints.mvDetailApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(path, data: {'id': mvId}),
+      path,
+    );
+    final data = JsonUtils.map(response['data']);
+    return NeteaseMv.fromJson(data.isNotEmpty ? data : response);
+  }
+
+  /// 解析 MV 播放地址；受版权或地区限制时返回 `null`。
+  Future<String?> fetchMvUrl(int mvId, {int r = 1080}) async {
+    final path = NeteaseEndpoints.mvUrlApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(path, data: {'id': mvId, 'r': r}),
+      path,
+    );
+    final data = JsonUtils.map(response['data']);
+    final url = JsonUtils.string(data['url'] ?? response['url']);
+    return url.isEmpty ? null : url;
+  }
+
+  /// 歌手 MV 列表。
+  Future<List<NeteaseMv>> fetchArtistMvs(
+    int artistId, {
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final path = NeteaseEndpoints.artistMvsApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'artistId': artistId,
+          'limit': limit,
+          'offset': offset,
+          'total': true,
+        },
+      ),
+      path,
+    );
+    return [
+      for (final item in JsonUtils.list(response['mvs']))
+        if (JsonUtils.integer(item['id']) > 0) NeteaseMv.fromJson(item),
     ];
   }
 

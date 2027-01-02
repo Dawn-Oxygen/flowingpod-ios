@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/utils/local_media.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
@@ -30,6 +32,7 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
   StreamSubscription<DownloadProgress>? _progressSub;
   Map<String, DownloadProgress> _active = const {};
   bool _loading = true;
+  bool _importing = false;
   String? _error;
   String _directory = '';
 
@@ -99,6 +102,36 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
     return known;
   }
 
+  Future<void> _importLocal() async {
+    if (_importing) return;
+    final directory =
+        ref.read(downloadDirectoryProvider) ??
+        StoragePaths.defaultMusicDirectory;
+    setState(() => _importing = true);
+    try {
+      final picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: LocalMedia.extensions.toList()..sort(),
+      );
+      if (picked.isEmpty) return;
+      final result = await importAudioFiles(directory, [
+        for (final file in picked)
+          PickedAudioFile(
+            name: file.name,
+            path: file.path,
+            readBytes: file.readAsBytes,
+          ),
+      ]);
+      await _scan();
+      if (!mounted) return;
+      _toast(result.imported == 0 ? '没有可导入的音频文件' : '已导入 ${result.imported} 首本地音乐');
+    } catch (_) {
+      if (mounted) _toast('导入失败，请稍后重试');
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(localPlaylistsProvider);
@@ -131,6 +164,14 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
                               ),
                         ),
                 ),
+                const SizedBox(height: 16),
+                Center(
+                  child: OutlinedButton.icon(
+                    onPressed: _importing ? null : _importLocal,
+                    icon: const Icon(Icons.library_add_rounded),
+                    label: const Text('导入本地音乐'),
+                  ),
+                ),
               ],
             )
           : ListView.builder(
@@ -146,13 +187,24 @@ class _DownloadsTabState extends ConsumerState<DownloadsTab> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    trailing: tracks.isEmpty
-                        ? null
-                        : IconButton(
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: '导入本地音乐',
+                          icon: const Icon(Icons.library_add_rounded),
+                          onPressed: _importing ? null : _importLocal,
+                        ),
+                        if (tracks.isNotEmpty)
+                          IconButton(
                             tooltip: '播放全部已下载',
-                            icon: const Icon(Icons.play_circle_outline_rounded),
+                            icon: const Icon(
+                              Icons.play_circle_outline_rounded,
+                            ),
                             onPressed: () => _play(tracks, 0),
                           ),
+                      ],
+                    ),
                   );
                 }
                 final activeEntries = _active.entries.toList();
@@ -282,6 +334,66 @@ String _formatSize(int bytes) {
   }
   if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
   return '$bytes B';
+}
+
+/// 一个待导入的本地音频文件，隔离文件选择器以便测试。
+class PickedAudioFile {
+  const PickedAudioFile({
+    required this.name,
+    this.path,
+    required this.readBytes,
+  });
+
+  final String name;
+  final String? path;
+  final Future<Uint8List> Function() readBytes;
+}
+
+/// 把选中的音频文件复制到 [directory]，重名自动追加编号并清洗文件名。
+///
+/// 仅保留 [LocalMedia.extensions] 中的音频扩展名；无法读取的文件计入跳过。
+Future<({int imported, int skipped})> importAudioFiles(
+  String directory,
+  List<PickedAudioFile> picked,
+) async {
+  final folder = Directory(directory);
+  await folder.create(recursive: true);
+  var imported = 0;
+  var skipped = 0;
+  for (final file in picked) {
+    final dot = file.name.lastIndexOf('.');
+    final extension = dot > 0
+        ? file.name.substring(dot + 1).toLowerCase()
+        : '';
+    if (!LocalMedia.extensions.contains(extension)) {
+      skipped++;
+      continue;
+    }
+    final rawStem = LocalMedia.sanitize(file.name.substring(0, dot));
+    final stem = rawStem.isEmpty ? '本地音乐' : rawStem;
+    var candidate = File(
+      '${folder.path}${Platform.pathSeparator}$stem.$extension',
+    );
+    var index = 1;
+    while (await candidate.exists()) {
+      candidate = File(
+        '${folder.path}${Platform.pathSeparator}$stem ($index).$extension',
+      );
+      index++;
+    }
+    try {
+      final sourcePath = file.path;
+      if (sourcePath != null && await File(sourcePath).exists()) {
+        await File(sourcePath).copy(candidate.path);
+      } else {
+        await candidate.writeAsBytes(await file.readBytes(), flush: true);
+      }
+      imported++;
+    } on FileSystemException {
+      skipped++;
+    }
+  }
+  return (imported: imported, skipped: skipped);
 }
 
 /// Scans [directory] for downloaded audio files and maps them to known library

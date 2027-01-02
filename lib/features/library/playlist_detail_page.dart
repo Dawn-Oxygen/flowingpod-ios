@@ -14,9 +14,12 @@ import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
+import 'package:flowingpod/state/providers.dart';
+import 'package:flowingpod/state/settings_controller.dart';
 import 'package:flowingpod/widgets/netease_subscribe_buttons.dart';
 import 'package:flowingpod/widgets/player_scaffold.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
+import 'package:flowingpod/widgets/storage_permission_dialog.dart';
 import 'package:flowingpod/widgets/track_tile.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
@@ -127,6 +130,13 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
           onPressed: selectedTracks.isEmpty || _busy
               ? null
               : () => _addSelected(selectedTracks),
+        ),
+        IconButton(
+          tooltip: '下载所选',
+          icon: const Icon(Icons.download_rounded),
+          onPressed: selectedTracks.isEmpty || _busy
+              ? null
+              : () => _downloadSelected(selectedTracks),
         ),
         IconButton(
           tooltip: '删除',
@@ -548,6 +558,36 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     _exitSelection();
   }
 
+  Future<void> _downloadSelected(List<MediaTrack> selectedTracks) async {
+    final downloadable = [
+      for (final track in selectedTracks)
+        if (track.songId > 0) track,
+    ];
+    if (downloadable.isEmpty) {
+      _toast('所选歌曲没有可下载的在线歌曲');
+      return;
+    }
+    if (!await ensureStoragePermission(context)) return;
+    if (!mounted) return;
+    setState(() => _busy = true);
+    final service = ref.read(downloadServiceProvider);
+    final directory = ref.read(downloadDirectoryProvider);
+    final result = await downloadTracksInBatch(
+      downloadable,
+      enqueue: (track) async {
+        await service.enqueue(track, directory: directory);
+      },
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _exitSelection();
+    _toast(
+      result.failed == 0
+          ? '已下载 ${result.succeeded} 首歌曲'
+          : '已下载 ${result.succeeded} 首，失败 ${result.failed} 首',
+    );
+  }
+
   Future<void> _deleteSelected(
     _PlaylistData data,
     List<MediaTrack> selectedTracks,
@@ -651,4 +691,33 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   void _toast(String message) => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
   );
+}
+
+/// 以最多 [concurrency] 个并发依次下载 [tracks]，返回成功与失败数量。
+Future<({int succeeded, int failed})> downloadTracksInBatch(
+  List<MediaTrack> tracks, {
+  required Future<void> Function(MediaTrack track) enqueue,
+  int concurrency = 2,
+}) async {
+  var succeeded = 0;
+  var failed = 0;
+  var next = 0;
+  Future<void> worker() async {
+    while (true) {
+      final index = next++;
+      if (index >= tracks.length) return;
+      try {
+        await enqueue(tracks[index]);
+        succeeded++;
+      } catch (_) {
+        failed++;
+      }
+    }
+  }
+
+  final workers = concurrency < 1 ? 1 : concurrency;
+  await Future.wait([
+    for (var i = 0; i < workers && i < tracks.length; i++) worker(),
+  ]);
+  return (succeeded: succeeded, failed: failed);
 }

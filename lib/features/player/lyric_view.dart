@@ -169,6 +169,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
     final lines = widget.lyric.lines;
     final offsetMs = ref.watch(lyricOffsetProvider);
     final showTranslation = ref.watch(showLyricTranslationProvider);
+    final fontScale = ref.watch(lyricFontScaleProvider);
     final activeIndex = ref.watch(
       playbackPositionProvider.select((position) {
         final value = position.value;
@@ -203,6 +204,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
                     line: lines[index],
                     active: index == activeIndex,
                     showTranslation: showTranslation,
+                    fontScale: fontScale,
                     onDoubleTap: () {
                       final ms =
                           lines[index].time.inMilliseconds - offsetMs;
@@ -229,19 +231,21 @@ class _LyricLineTile extends StatelessWidget {
     required this.active,
     required this.showTranslation,
     required this.onDoubleTap,
+    this.fontScale = 1.0,
   });
 
   final LyricLine line;
   final bool active;
   final bool showTranslation;
   final VoidCallback onDoubleTap;
+  final double fontScale;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final textStyle = theme.textTheme.headlineSmall?.copyWith(
-      fontSize: active ? 24 : 20,
+      fontSize: (active ? 24 : 20) * fontScale,
       height: 1.4,
       color: active
           ? scheme.primary
@@ -249,7 +253,7 @@ class _LyricLineTile extends StatelessWidget {
       fontWeight: active ? FontWeight.w600 : FontWeight.normal,
     );
     final translationStyle = theme.textTheme.bodyLarge?.copyWith(
-      fontSize: active ? 16 : 14,
+      fontSize: (active ? 16 : 14) * fontScale,
       height: 1.4,
       color: active
           ? scheme.primary.withValues(alpha: 0.85)
@@ -354,10 +358,19 @@ class _LyricToolsBar extends ConsumerWidget {
     );
   }
 
+  Future<void> _openFontSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const _LyricFontSheet(),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offsetMs = ref.watch(lyricOffsetProvider);
     final showTranslation = ref.watch(showLyricTranslationProvider);
+    final fontScale = ref.watch(lyricFontScaleProvider);
     final scheme = Theme.of(context).colorScheme;
     // Absorb taps so the surrounding player view does not close on tool clicks.
     return GestureDetector(
@@ -375,6 +388,13 @@ class _LyricToolsBar extends ConsumerWidget {
                 offsetMs == 0
                     ? '偏移校准'
                     : '偏移 ${(offsetMs / 1000).toStringAsFixed(1)}s',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+            TextButton(
+              onPressed: () => _openFontSheet(context),
+              child: Text(
+                '字号 ${(fontScale * 100).round()}%',
                 style: const TextStyle(fontSize: 12),
               ),
             ),
@@ -403,6 +423,60 @@ class _LyricToolsBar extends ConsumerWidget {
               tooltip: '复制歌词',
               icon: const Icon(Icons.copy_all_outlined, size: 18),
               onPressed: () => _copy(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LyricFontSheet extends ConsumerWidget {
+  const _LyricFontSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scale = ref.watch(lyricFontScaleProvider);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('歌词字号', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              '当前：${(scale * 100).round()}%',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            Slider(
+              value: scale,
+              min: LyricFontScaleController.minScale,
+              max: LyricFontScaleController.maxScale,
+              divisions: 6,
+              label: '${(scale * 100).round()}%',
+              onChanged: (value) => ref
+                  .read(lyricFontScaleProvider.notifier)
+                  .setScale(value),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton.icon(
+                  onPressed: (scale - LyricFontScaleController.defaultScale)
+                              .abs() <
+                          0.001
+                      ? null
+                      : () => ref.read(lyricFontScaleProvider.notifier).reset(),
+                  icon: const Icon(Icons.restart_alt_rounded),
+                  label: const Text('重置'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('完成'),
+                ),
+              ],
             ),
           ],
         ),

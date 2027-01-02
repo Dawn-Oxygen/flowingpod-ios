@@ -6,6 +6,7 @@ import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/discovery/similar_songs_page.dart';
+import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/player/lyric_poster_page.dart';
 import 'package:flowingpod/state/heart_mode_controller.dart';
 import 'package:flowingpod/state/local_playlists_controller.dart';
@@ -32,6 +33,7 @@ enum TrackAction {
   dislikeTrack,
   addToPlaylist,
   share,
+  shareToEvent,
   lyricPoster,
   heartMode,
 }
@@ -137,6 +139,8 @@ Future<void> showTrackActions(
       }
     case TrackAction.share:
       await _shareTrack(context, track);
+    case TrackAction.shareToEvent:
+      await _shareToEvent(context, ref, track);
     case TrackAction.lyricPoster:
       await openLyricPoster(context, ref, track: track);
     case TrackAction.heartMode:
@@ -195,6 +199,35 @@ Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
     if (!launched && context.mounted) _toast(context, '无法打开链接：$url');
   } catch (_) {
     if (context.mounted) _toast(context, '无法打开链接：$url');
+  }
+}
+
+/// Shares [track] to the friends moments feed with an optional message.
+Future<void> _shareToEvent(
+  BuildContext context,
+  WidgetRef ref,
+  MediaTrack track,
+) async {
+  if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+    _toast(context, '请先登录网易云账号');
+    return;
+  }
+  final message = await showMomentComposerDialog(
+    context,
+    title: '分享到动态',
+    hint: '说说你此刻的想法…',
+    confirmLabel: '分享',
+  );
+  if (message == null || !context.mounted) return;
+  try {
+    await ref
+        .read(neteaseRepositoryProvider)
+        .shareTrackToEvent(track, message: message);
+    if (context.mounted) _toast(context, '已分享到动态');
+  } on ApiException catch (error) {
+    if (context.mounted) _toast(context, error.message);
+  } catch (_) {
+    if (context.mounted) _toast(context, '分享失败，请稍后重试');
   }
 }
 
@@ -330,6 +363,11 @@ class _TrackActionSheet extends ConsumerWidget {
               leading: const Icon(Icons.share_outlined),
               title: const Text('分享歌曲'),
               onTap: () => Navigator.of(context).pop(TrackAction.share),
+            ),
+            ListTile(
+              leading: const Icon(Icons.send_rounded),
+              title: const Text('分享到动态'),
+              onTap: () => Navigator.of(context).pop(TrackAction.shareToEvent),
             ),
             ListTile(
               leading: const Icon(Icons.image_outlined),

@@ -94,6 +94,52 @@ class _CloudMusicPageState extends ConsumerState<CloudMusicPage> {
     await openPlayerIfEnabled(context, ref);
   }
 
+  Future<void> _confirmDelete(int index) async {
+    if (index < 0 || index >= _items.length) return;
+    final track = _items[index];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('从云盘删除'),
+        content: Text('确定从云盘删除「${track.displayTitle}」吗？此操作不可恢复。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false) || !mounted) return;
+    if (track.songId <= 0) {
+      _toast('无法识别该云盘歌曲');
+      return;
+    }
+    try {
+      await ref.read(neteaseRepositoryProvider).deleteCloudSongs([
+        track.songId,
+      ]);
+      if (!mounted) return;
+      setState(() => _items.removeWhere((item) => item.id == track.id));
+      _toast('已从云盘删除');
+    } on ApiException catch (error) {
+      _toast(error.message);
+    } catch (_) {
+      _toast('删除失败，请稍后重试');
+    }
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loggedIn = ref.watch(
@@ -185,7 +231,12 @@ class _CloudMusicPageState extends ConsumerState<CloudMusicPage> {
                   final track = _items[index];
                   return TrackTile(
                     track: track,
-                                        onTap: () => _play(index),
+                    trailing: IconButton(
+                      tooltip: '从云盘删除',
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () => _confirmDelete(index),
+                    ),
+                    onTap: () => _play(index),
                     onLongPress: () =>
                         showTrackActions(context, ref, track: track),
                   );

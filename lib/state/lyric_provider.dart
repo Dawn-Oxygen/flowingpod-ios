@@ -52,6 +52,37 @@ class ShowLyricTranslationController extends Notifier<bool> {
   }
 }
 
+/// Persisted lyric font scale (0.8x..1.4x of the default lyric size).
+final NotifierProvider<LyricFontScaleController, double>
+lyricFontScaleProvider =
+    NotifierProvider<LyricFontScaleController, double>(
+      LyricFontScaleController.new,
+    );
+
+class LyricFontScaleController extends Notifier<double> {
+  static const prefsKey = 'lyric_font_scale_v1';
+  static const minScale = 0.8;
+  static const maxScale = 1.4;
+  static const defaultScale = 1.0;
+
+  @override
+  double build() {
+    final raw =
+        ref.watch(sharedPreferencesProvider).getDouble(prefsKey) ??
+        defaultScale;
+    return raw.clamp(minScale, maxScale).toDouble();
+  }
+
+  Future<void> setScale(double value) async {
+    final clamped = value.clamp(minScale, maxScale).toDouble();
+    final rounded = (clamped * 100).round() / 100;
+    state = rounded;
+    await ref.read(sharedPreferencesProvider).setDouble(prefsKey, rounded);
+  }
+
+  Future<void> reset() => setScale(defaultScale);
+}
+
 /// Timed lyrics of a NetEase song.
 ///
 /// The repository keeps its own cache, so re-entering the lyrics view does not

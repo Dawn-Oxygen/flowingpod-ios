@@ -7,6 +7,7 @@ import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/audio_cache.dart';
+import 'package:flowingpod/data/services/background_download.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
   final neteaseRepository = NeteaseRepository(neteaseClient);
   final audioCache = AudioCache(preferences);
   unawaited(audioCache.initialize());
+  if (Platform.isIOS) unawaited(startIosBackgroundDownloads());
 
   // audio_service must own the player so playback survives in the background
   // and the system notification can control it.

@@ -84,7 +84,9 @@ class NeteaseAlbumDetail {
 /// prefixes (`R_SO_4_` songs, `A_PL_0_` playlists).
 enum CommentResourceType {
   song('R_SO_4_'),
-  playlist('A_PL_0_');
+  playlist('A_PL_0_'),
+  mv('R_MV_5_'),
+  event('A_EV_2_');
 
   const CommentResourceType(this.threadPrefix);
 

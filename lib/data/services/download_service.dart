@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -8,6 +9,7 @@ import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/local_media.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
+import 'package:flowingpod/data/services/background_download.dart';
 import 'package:flowingpod/data/services/download_bridge.dart';
 
 /// Raised when a track cannot be downloaded; [message] is user facing.
@@ -51,13 +53,16 @@ class DownloadProgress {
 /// Resolves a playable stream and downloads it to local storage.
 ///
 /// Android hands the transfer to the native foreground service (progress in a
-/// system notification). Other platforms (such as iOS) stream the file directly
-/// into place with Dio and report progress through [progressStream].
+/// system notification). iOS runs through `URLSession` so downloads keep going
+/// while the app is in the background, and other platforms stream the file
+/// directly into place with Dio, both reporting progress through
+/// [progressStream].
 class DownloadService {
   DownloadService(
     this._neteaseRepository, {
     Dio? dio,
     bool? directDownload,
+    BackgroundDownloadClient? backgroundDownloader,
   })  : _dio = dio ??
             Dio(
               BaseOptions(
@@ -66,7 +71,9 @@ class DownloadService {
               ),
             ),
         // ignore: prefer_initializing_formals
-        _directDownload = directDownload;
+        _directDownload = directDownload,
+        // ignore: prefer_initializing_formals
+        _backgroundDownloader = backgroundDownloader;
 
   static const Map<String, String> _neteaseHeaders = {
     'User-Agent':
@@ -80,6 +87,7 @@ class DownloadService {
   final NeteaseRepository _neteaseRepository;
   final Dio _dio;
   final bool? _directDownload;
+  final BackgroundDownloadClient? _backgroundDownloader;
   final StreamController<DownloadProgress> _progressController =
       StreamController<DownloadProgress>.broadcast();
   final Map<String, DownloadProgress> _active = {};
@@ -89,7 +97,11 @@ class DownloadService {
   /// In-flight direct downloads keyed by `track.id`.
   Map<String, DownloadProgress> get activeDownloads => Map.unmodifiable(_active);
 
-  bool get _useDirectDownload => _directDownload ?? !Platform.isAndroid;
+  bool get _useDirectDownload =>
+      _directDownload ?? (!Platform.isAndroid && !Platform.isIOS);
+
+  bool get _useBackgroundDownload =>
+      _backgroundDownloader != null || (_directDownload == null && Platform.isIOS);
 
   void dispose() {
     _progressController.close();
@@ -109,8 +121,13 @@ class DownloadService {
       throw DownloadException(error.message);
     }
 
+    final useBackground = _useBackgroundDownload;
+    // iOS background URLSession tasks always land in Documents/Music, so a
+    // stale custom folder preference cannot be honoured there.
     final folder = Directory(
-      (directory == null || directory.trim().isEmpty)
+      useBackground && _backgroundDownloader == null
+          ? StoragePaths.defaultMusicDirectory
+          : (directory == null || directory.trim().isEmpty)
           ? StoragePaths.defaultMusicDirectory
           : directory,
     );
@@ -121,7 +138,9 @@ class DownloadService {
     }
 
     final file = await _availableFile(folder, track, resolved.extension);
-    if (_useDirectDownload) {
+    if (useBackground) {
+      await _downloadInBackground(track, resolved, file);
+    } else if (_useDirectDownload) {
       await _downloadDirect(track, resolved, file);
     } else {
       final started = await DownloadBridge.enqueueDownload(
@@ -138,6 +157,67 @@ class DownloadService {
       }
     }
     return QueuedDownload(file: file, qualityLabel: resolved.qualityLabel);
+  }
+
+  Future<void> _downloadInBackground(
+    MediaTrack track,
+    _ResolvedDownload resolved,
+    File target,
+  ) async {
+    final client = _backgroundDownloader ?? const IosBackgroundDownloadClient();
+    final filename = target.path.split(Platform.pathSeparator).last;
+    var latest = DownloadProgress(track: track, received: 0, total: 1000);
+    _active[track.id] = latest;
+    if (!_progressController.isClosed) _progressController.add(latest);
+    try {
+      await client.download(
+        taskId: 'track-${track.songId}-${DateTime.now().millisecondsSinceEpoch}',
+        url: resolved.url,
+        filename: filename,
+        directory: 'Music',
+        headers: resolved.headers,
+        metaData: jsonEncode(track.toJson()),
+        onProgress: (progress) {
+          final fraction = progress.clamp(0.0, 1.0);
+          latest = DownloadProgress(
+            track: track,
+            received: (fraction * 1000).round(),
+            total: 1000,
+          );
+          _active[track.id] = latest;
+          if (!_progressController.isClosed) _progressController.add(latest);
+        },
+      );
+      final done = DownloadProgress(
+        track: track,
+        received: 1000,
+        total: 1000,
+        done: true,
+      );
+      _active.remove(track.id);
+      if (!_progressController.isClosed) _progressController.add(done);
+    } on BackgroundDownloadException catch (error) {
+      _active.remove(track.id);
+      final failed = DownloadProgress(
+        track: track,
+        received: latest.received,
+        total: latest.total,
+        error: error.message,
+      );
+      if (!_progressController.isClosed) _progressController.add(failed);
+      throw DownloadException(error.message);
+    } catch (_) {
+      _active.remove(track.id);
+      const message = '下载失败：网络中断或服务器无响应';
+      final failed = DownloadProgress(
+        track: track,
+        received: latest.received,
+        total: latest.total,
+        error: message,
+      );
+      if (!_progressController.isClosed) _progressController.add(failed);
+      throw const DownloadException(message);
+    }
   }
 
   Future<void> _downloadDirect(

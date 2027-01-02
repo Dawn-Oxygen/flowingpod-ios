@@ -1,6 +1,7 @@
 import 'package:flowingpod/features/login/accounts_page.dart';
 import 'package:flowingpod/features/messages/notifications_page.dart';
 import 'package:flowingpod/features/messages/private_messages_page.dart';
+import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
 import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
 import 'package:flowingpod/features/profile/user_assets_pages.dart';
@@ -84,6 +85,16 @@ class ProfilePage extends ConsumerWidget {
                 MaterialPageRoute<void>(builder: (_) => const CloudMusicPage()),
               ),
             ),
+            ListTile(
+              leading: const Icon(Icons.forum_outlined),
+              title: const Text('我的动态'),
+              subtitle: const Text('我发布的歌曲分享与转发'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MomentsPage(userId: userId, title: '我的动态'),
+                ),
+              ),
+            ),
           ],
           ListTile(
             leading: const Icon(Icons.person_outline_rounded),
@@ -151,7 +162,17 @@ class _UserStatsStrip extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 16),
-            Text('动态 ${data.eventCount}'),
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MomentsPage(userId: userId, title: '我的动态'),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('动态 ${data.eventCount}'),
+              ),
+            ),
           ],
         ),
       ),

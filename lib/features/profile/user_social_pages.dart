@@ -5,6 +5,7 @@ import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/messages/chat_page.dart';
+import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/profile/user_assets_pages.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -299,6 +300,19 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage> {
                                       ),
                                     ),
                                     child: Text('粉丝 ${detail.followeds}'),
+                                  ),
+                                  InkWell(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => MomentsPage(
+                                          userId: widget.userId,
+                                          title: widget.nickname.isEmpty
+                                              ? 'TA 的动态'
+                                              : '${widget.nickname} 的动态',
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text('动态 ${detail.eventCount}'),
                                   ),
                                 ],
                               ),

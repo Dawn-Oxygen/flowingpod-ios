@@ -8,6 +8,7 @@ import 'package:flowingpod/features/discovery/daily_recommend_page.dart';
 import 'package:flowingpod/features/discovery/toplists_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
+import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/podcast/podcast_page.dart';
 import 'package:flowingpod/features/search/search_page.dart';
@@ -58,6 +59,7 @@ class HomePage extends ConsumerWidget {
                     _NeteasePersonalFmCard(),
                     _DiscoverySection(),
                     _PodcastEntry(),
+                    _MomentsEntry(),
                     _RecentPlaylists(),
                     _RecentPlays(),
                   ],
@@ -305,6 +307,32 @@ class _PodcastEntry extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const PodcastPage()),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MomentsEntry extends StatelessWidget {
+  const _MomentsEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(Icons.forum_outlined, color: scheme.primary),
+          title: const Text('好友动态'),
+          subtitle: const Text('关注的人分享的歌曲与动态'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MomentsPage()),
           ),
         ),
       ),

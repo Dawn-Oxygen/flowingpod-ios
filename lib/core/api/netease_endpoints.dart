@@ -132,4 +132,21 @@ abstract final class NeteaseEndpoints {
   static const String commentDelete = '/resource/comments/delete';
   static const String commentFloor = '/resource/comment/floor/get';
   static const String commentNewApi = '/api/v2/resource/comments';
+
+  // --- Moments / events (好友动态) -------------------------------------------
+  static const String eventFeedApi = '/api/v1/event/get';
+  static String userEventsApi(int userId) => '/api/event/get/$userId';
+  static const String eventDeleteApi = '/api/event/delete';
+  static const String eventForwardApi = '/api/event/forward';
+  static const String shareFriendsResourceApi = '/api/share/friends/resource';
+  static const String resourceLikeApi = '/api/resource/like';
+  static const String resourceUnlikeApi = '/api/resource/unlike';
+
+  // --- MV / video -----------------------------------------------------------
+  static const String mvDetailApi = '/api/v1/mv/detail';
+  static const String mvUrlApi = '/api/song/enhance/play/mv/url';
+  static const String artistMvsApi = '/api/artist/mvs';
+
+  // --- Cloud drive ----------------------------------------------------------
+  static const String cloudDeleteApi = '/api/cloud/del';
 }

@@ -1,6 +1,9 @@
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/models/netease_mv.dart';
+import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
+import 'package:flowingpod/features/discovery/mv_player_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -28,6 +31,11 @@ final similarArtistsProvider =
           ref.watch(neteaseRepositoryProvider).fetchSimilarArtists(artistId),
     );
 
+final artistMvsProvider = FutureProvider.family<List<NeteaseMv>, int>(
+  (ref, artistId) =>
+      ref.watch(neteaseRepositoryProvider).fetchArtistMvs(artistId, limit: 50),
+);
+
 /// 歌手页：歌手信息、热门歌曲与专辑。
 class ArtistPage extends ConsumerWidget {
   const ArtistPage({
@@ -53,7 +61,7 @@ class ArtistPage extends ConsumerWidget {
           ),
         ),
         data: (data) => DefaultTabController(
-          length: 3,
+          length: 4,
           child: Column(
             children: [
               Padding(
@@ -88,6 +96,7 @@ class ArtistPage extends ConsumerWidget {
                 tabs: [
                   Tab(text: '热门歌曲'),
                   Tab(text: '专辑'),
+                  Tab(text: 'MV'),
                   Tab(text: '相似歌手'),
                 ],
               ),
@@ -96,6 +105,7 @@ class ArtistPage extends ConsumerWidget {
                   children: [
                     _HotSongsTab(tracks: data.hotSongs),
                     _ArtistAlbumsTab(artistId: artistId),
+                    _ArtistMvsTab(artistId: artistId),
                     _SimilarArtistsTab(artistId: artistId),
                   ],
                 ),
@@ -166,6 +176,65 @@ class _ArtistAlbumsTab extends ConsumerWidget {
               itemCount: items.length,
               itemBuilder: (context, index) =>
                   AlbumCard(album: items[index]),
+            ),
+    );
+  }
+}
+
+class _ArtistMvsTab extends ConsumerWidget {
+  const _ArtistMvsTab({required this.artistId});
+
+  final int artistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mvsAsync = ref.watch(artistMvsProvider(artistId));
+    return mvsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('$error', textAlign: TextAlign.center),
+        ),
+      ),
+      data: (mvs) => mvs.isEmpty
+          ? const Center(child: Text('暂无 MV'))
+          : ListView.builder(
+              itemCount: mvs.length,
+              itemBuilder: (context, index) {
+                final mv = mvs[index];
+                final subtitle = [
+                  if (mv.artistName.isNotEmpty) mv.artistName,
+                  if (mv.duration > Duration.zero)
+                    Formatters.duration(mv.duration),
+                  if (mv.playCount > 0) '${Formatters.count(mv.playCount)}播放',
+                ].join(' · ');
+                return ListTile(
+                  leading: CoverImage(
+                    url: mv.cover,
+                    width: 96,
+                    height: 54,
+                    radius: 8,
+                  ),
+                  title: Text(
+                    mv.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.play_circle_outline_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          MvPlayerPage(mvId: mv.id, title: mv.name),
+                    ),
+                  ),
+                );
+              },
             ),
     );
   }
