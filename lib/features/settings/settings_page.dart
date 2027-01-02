@@ -4,6 +4,7 @@ import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
 import 'package:flowingpod/data/services/storage_bridge.dart';
+import 'package:flowingpod/features/login/accounts_page.dart';
 import 'package:flowingpod/features/settings/about_page.dart';
 import 'package:flowingpod/state/cache_controller.dart';
 import 'package:flowingpod/state/settings_controller.dart';
@@ -13,66 +14,120 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Settings categories, reachable from 我的.
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String _query = '';
+
+  static const List<_SettingsEntry> _entries = [
+    _SettingsEntry(
+      icon: Icons.manage_accounts_outlined,
+      title: '账号管理',
+      subtitle: '密码 / Cookie 登录与多账号切换',
+      page: AccountsPage(),
+    ),
+    _SettingsEntry(
+      icon: Icons.play_circle_outline_rounded,
+      title: '播放',
+      page: _PlaybackSettingsPage(),
+    ),
+    _SettingsEntry(
+      icon: Icons.palette_outlined,
+      title: '显示',
+      page: _DisplaySettingsPage(),
+    ),
+    _SettingsEntry(
+      icon: Icons.folder_outlined,
+      title: '下载与缓存',
+      page: _DownloadSettingsPage(),
+    ),
+    _SettingsEntry(
+      icon: Icons.privacy_tip_outlined,
+      title: '隐私',
+      page: _PrivacySettingsPage(),
+    ),
+    _SettingsEntry(
+      icon: Icons.info_outline_rounded,
+      title: '关于',
+      page: AboutPage(),
+    ),
+  ];
+
+  @override
   Widget build(BuildContext context) {
+    final query = _query.trim().toLowerCase();
+    final visible = query.isEmpty
+        ? _entries
+        : _entries
+              .where(
+                (e) =>
+                    e.title.toLowerCase().contains(query) ||
+                    (e.subtitle?.toLowerCase().contains(query) ?? false),
+              )
+              .toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          _CategoryTile(
-            icon: Icons.play_circle_outline_rounded,
-            title: '播放',
-            builder: (_) => const _PlaybackSettingsPage(),
+      appBar: AppBar(
+        title: const Text('设置'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: '搜索设置',
+                prefixIcon: const Icon(Icons.search_rounded),
+                isDense: true,
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
           ),
-          _CategoryTile(
-            icon: Icons.palette_outlined,
-            title: '显示',
-            builder: (_) => const _DisplaySettingsPage(),
-          ),
-          _CategoryTile(
-            icon: Icons.folder_outlined,
-            title: '下载与缓存',
-            builder: (_) => const _DownloadSettingsPage(),
-          ),
-          _CategoryTile(
-            icon: Icons.privacy_tip_outlined,
-            title: '隐私',
-            builder: (_) => const _PrivacySettingsPage(),
-          ),
-          _CategoryTile(
-            icon: Icons.info_outline_rounded,
-            title: '关于',
-            builder: (_) => const AboutPage(),
-          ),
-        ],
+        ),
       ),
+      body: visible.isEmpty
+          ? const Center(child: Text('没有匹配的设置项'))
+          : ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                for (final entry in visible)
+                  ListTile(
+                    leading: Icon(entry.icon),
+                    title: Text(entry.title),
+                    subtitle:
+                        entry.subtitle == null ? null : Text(entry.subtitle!),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute<void>(builder: (_) => entry.page)),
+                  ),
+              ],
+            ),
     );
   }
 }
 
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
+class _SettingsEntry {
+  const _SettingsEntry({
     required this.icon,
     required this.title,
-    required this.builder,
+    required this.page,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
-  final WidgetBuilder builder;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon),
-    title: Text(title),
-    trailing: const Icon(Icons.chevron_right_rounded),
-    onTap: () =>
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: builder)),
-  );
+  final String? subtitle;
+  final Widget page;
 }
 
 class _PlaybackSettingsPage extends ConsumerWidget {

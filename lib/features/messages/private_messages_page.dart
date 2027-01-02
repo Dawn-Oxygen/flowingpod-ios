@@ -40,45 +40,65 @@ class PrivateMessagesView extends ConsumerWidget {
             onRetry: () =>
                 ref.read(privateSessionsProvider.notifier).refresh(),
           ),
-          data: (sessions) => RefreshIndicator(
-            onRefresh: () =>
-                ref.read(privateSessionsProvider.notifier).refresh(),
-            child: sessions.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: Text('还没有私信会话')),
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: sessions.length,
-                    separatorBuilder: (_, _) =>
-                        const Divider(height: 1, indent: 80),
-                    itemBuilder: (context, index) {
-                      final session = sessions[index];
-                      return _SessionTile(
-                        session: session,
-                        onTap: () {
-                          ref
-                              .read(privateSessionsProvider.notifier)
-                              .markRead(session.user.userId);
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ChatPage(
-                                peerUserId: session.user.userId,
-                                peerName: session.user.nickname,
-                                peerAvatar: session.user.avatarUrl,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
+          data: (sessions) => Column(
+            children: [
+              if (sessions.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.done_all_rounded, size: 18),
+                    label: const Text('一键已读'),
+                    onPressed: () => ref
+                        .read(privateSessionsProvider.notifier)
+                        .markAllRead(),
                   ),
+                ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () =>
+                      ref.read(privateSessionsProvider.notifier).refresh(),
+                  child: sessions.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const [
+                            Padding(
+                              padding: EdgeInsets.all(32),
+                              child: Center(child: Text('还没有私信会话')),
+                            ),
+                          ],
+                        )
+                      : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: sessions.length,
+                          separatorBuilder: (_, _) =>
+                              const Divider(height: 1, indent: 80),
+                          itemBuilder: (context, index) {
+                            final session = sessions[index];
+                            return _SessionTile(
+                              session: session,
+                              onTap: () {
+                                ref
+                                    .read(privateSessionsProvider.notifier)
+                                    .markRead(
+                                      session.user.userId,
+                                      lastTime: session.lastTime,
+                                    );
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ChatPage(
+                                      peerUserId: session.user.userId,
+                                      peerName: session.user.nickname,
+                                      peerAvatar: session.user.avatarUrl,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ],
           ),
         );
   }

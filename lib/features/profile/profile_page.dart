@@ -1,4 +1,3 @@
-import 'package:flowingpod/features/login/accounts_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
 import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
@@ -20,7 +19,18 @@ class ProfilePage extends ConsumerWidget {
       neteaseAuthProvider.select((state) => state.user?.userId),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('我的')),
+      appBar: AppBar(
+        title: const Text('我的'),
+        actions: [
+          IconButton(
+            tooltip: '设置',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -103,23 +113,6 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          const _SectionTitle('账号与设置'),
-          ListTile(
-            leading: const Icon(Icons.person_outline_rounded),
-            title: const Text('账号管理'),
-            subtitle: const Text('密码 / Cookie 登录与多账号切换'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AccountsPage()),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.settings_outlined),
-            title: const Text('设置'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-            ),
-          ),
         ],
       ),
     );

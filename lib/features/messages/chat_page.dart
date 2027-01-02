@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
+import 'package:flowingpod/core/utils/emoji_text.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -41,6 +42,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _sendingSong = false;
   bool _loadingOlder = false;
   bool _canLoadOlder = true;
+  bool _initialScrolled = false;
 
   @override
   void initState() {
@@ -144,6 +146,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       neteaseAuthProvider.select((state) => state.user?.userId ?? 0),
     );
     final messagesAsync = ref.watch(privateChatProvider(widget.peerUserId));
+    // On first load, scroll to the newest message (bottom of the ascending list)
+    // so the conversation opens on the latest message instead of the top.
+    messagesAsync.whenData((messages) {
+      if (messages.isNotEmpty && !_initialScrolled) {
+        _initialScrolled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+      }
+    });
     return PlayerScaffold(
       title: Text(widget.peerName, maxLines: 1, overflow: TextOverflow.ellipsis),
       body: Column(
@@ -339,7 +349,10 @@ class _MessageBubble extends StatelessWidget {
           if (message.song != null) _songCard(context, message.song!),
           if (message.text.isNotEmpty) ...[
             if (message.song != null) const SizedBox(height: 6),
-            Text(message.text, style: Theme.of(context).textTheme.bodyMedium),
+            EmojiText(
+              message.text,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
           if (message.song == null && message.text.isEmpty)
             Text(

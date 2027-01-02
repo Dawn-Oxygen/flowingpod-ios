@@ -64,6 +64,36 @@ class NeteaseRepository {
   /// Lyrics already fetched, so toggling the lyrics view does not refetch.
   final Map<int, SongLyric> _lyricCache = {};
 
+  /// Built-in square categories used while the online category list endpoint
+  /// (`/playlist/catlist`) is offline. Group numbers mirror the model's
+  /// `labelOfGroup`: 0 语种 / 1 风格 / 2 场景 / 3 情感 / 4 主题.
+  static const List<NeteasePlaylistCategory> _builtinPlaylistCategories = [
+    NeteasePlaylistCategory(name: '华语', category: 0, hot: true),
+    NeteasePlaylistCategory(name: '欧美', category: 0, hot: true),
+    NeteasePlaylistCategory(name: '日语', category: 0),
+    NeteasePlaylistCategory(name: '韩语', category: 0),
+    NeteasePlaylistCategory(name: '粤语', category: 0),
+    NeteasePlaylistCategory(name: '流行', category: 1, hot: true),
+    NeteasePlaylistCategory(name: '摇滚', category: 1),
+    NeteasePlaylistCategory(name: '民谣', category: 1),
+    NeteasePlaylistCategory(name: '电子', category: 1),
+    NeteasePlaylistCategory(name: '轻音乐', category: 1),
+    NeteasePlaylistCategory(name: 'R&B/Soul', category: 1),
+    NeteasePlaylistCategory(name: '深夜', category: 2),
+    NeteasePlaylistCategory(name: '下午茶', category: 2),
+    NeteasePlaylistCategory(name: '通勤', category: 2),
+    NeteasePlaylistCategory(name: '运动', category: 2),
+    NeteasePlaylistCategory(name: '学习', category: 2),
+    NeteasePlaylistCategory(name: '感伤', category: 3),
+    NeteasePlaylistCategory(name: '治愈', category: 3),
+    NeteasePlaylistCategory(name: '开心', category: 3),
+    NeteasePlaylistCategory(name: '清新', category: 3),
+    NeteasePlaylistCategory(name: '怀旧', category: 4),
+    NeteasePlaylistCategory(name: '影视原声', category: 4),
+    NeteasePlaylistCategory(name: 'ACG', category: 4),
+    NeteasePlaylistCategory(name: '官方', category: 4),
+  ];
+
   bool get isLoggedIn => _client.isLoggedIn;
 
   // --- Account ------------------------------------------------------------
@@ -571,35 +601,26 @@ class NeteaseRepository {
   }
 
   /// 歌单广场分类（语种 / 风格 / 场景 / 情感 / 主题）。
+  ///
+  /// 旧的 weapi `/playlist/catlist` 已被网易云下线（404），这里回退到一
+  /// 组内置常用分类，保证广场分类栏仍可用。
   Future<List<NeteasePlaylistCategory>> fetchPlaylistCategories() async {
-    final response = _client.expectOk(
-      await _client.request(
-        NeteaseEndpoints.playlistCatlist,
-        data: const {},
-      ),
-      NeteaseEndpoints.playlistCatlist,
-    );
-    final raw = JsonUtils.list(response['sub']).isNotEmpty
-        ? JsonUtils.list(response['sub'])
-        : JsonUtils.list(JsonUtils.map(response['data'])['sub']);
-    final categories = <NeteasePlaylistCategory>[];
-    for (final item in raw) {
-      final category = NeteasePlaylistCategory.fromJson(item);
-      if (category.name.isNotEmpty) categories.add(category);
-    }
-    return categories;
+    return _builtinPlaylistCategories;
   }
 
   /// 歌单广场按分类分页的歌单；[order] 为 `hot`（最热）或 `new`（最新）。
+  ///
+  /// 走 eapi `/api/playlist/list`（旧的 weapi `/top/playlist` 已下线）。
   Future<PagedResult<NeteasePlaylist>> fetchCategoryPlaylists({
     String category = '全部',
     int page = 1,
     int pageSize = 30,
     String order = 'hot',
   }) async {
+    final path = NeteaseEndpoints.playlistListApi;
     final response = _client.expectOk(
-      await _client.request(
-        NeteaseEndpoints.topPlaylist,
+      await _client.requestEapi(
+        path,
         data: {
           'cat': category,
           'order': order,
@@ -608,7 +629,7 @@ class NeteaseRepository {
           'total': true,
         },
       ),
-      NeteaseEndpoints.topPlaylist,
+      path,
     );
     final raw = JsonUtils.list(response['playlists']);
     final total = JsonUtils.integer(response['total']);
@@ -2197,8 +2218,14 @@ class NeteaseRepository {
     final body = JsonUtils.map(response['data']).isNotEmpty
         ? JsonUtils.map(response['data'])
         : response;
+    // The web player returns the *accounts this user is following* under
+    // `follow`, while the same key doubles as "do I follow them" in other
+    // routes; `follows`/`users` are the older fallbacks. Reading the wrong
+    // key silently yields an empty list, so all three are covered.
     return [
-      for (final item in JsonUtils.list(body['follows'] ?? body['users']))
+      for (final item in JsonUtils.list(
+        body['follow'] ?? body['follows'] ?? body['users'],
+      ))
         NeteaseUser.fromProfile(item),
     ];
   }

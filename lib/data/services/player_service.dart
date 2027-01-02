@@ -113,6 +113,14 @@ class FlowingAudioService extends BaseAudioHandler
     'Referer': 'https://music.163.com/',
   };
 
+  /// Headers for the Dart-side cache proxy (`LockCachingAudioSource`): the
+  /// platform player cannot carry request headers for proxied sources, so the
+  /// proxy itself must send the Referer/UA the CDN expects.
+  static const Map<String, String> _neteaseProxyHeaders = {
+    ..._neteaseStreamHeaders,
+    'Connection': 'keep-alive',
+  };
+
   /// Playback errors are recovered this many times before giving up. Each
   /// attempt first retries the same track's backup CDN nodes.
   static const int _maxAutoRetries = 3;
@@ -1134,8 +1142,8 @@ class FlowingAudioService extends BaseAudioHandler
 
   /// Loads the first candidate URL that prepares successfully.
   ///
-  /// The primary node is played through a [LockCachingAudioSource] so its audio
-  /// is written to the cache while streaming; backup nodes stay online-only.
+  /// The primary node is played through a caching source so its audio is
+  /// written to the cache while streaming; backup nodes stay online-only.
   Future<bool> _applyFirstWorkingSource(_Playable playable, int token) async {
     _activeHeaders = playable.headers;
     File? cacheFile;
@@ -1163,10 +1171,13 @@ class FlowingAudioService extends BaseAudioHandler
           );
         } else {
           _cache.markActive(cached);
+          // The caching path streams through a Dart-side HTTP proxy that the
+          // platform player cannot reach, so it must carry the CDN headers
+          // itself instead of forwarding them to the native engine.
           // ignore: experimental_member_use
           final source = LockCachingAudioSource(
             uri,
-            headers: playable.headers,
+            headers: _neteaseProxyHeaders,
             cacheFile: cached,
           );
           final writing = cached;

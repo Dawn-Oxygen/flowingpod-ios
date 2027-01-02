@@ -2,6 +2,7 @@ import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_event.dart';
+import 'package:flowingpod/core/utils/emoji_text.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
@@ -563,7 +564,7 @@ class _EventCard extends StatelessWidget {
               ),
               if (event.text.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Text(event.text, style: theme.textTheme.bodyMedium),
+                EmojiText(event.text, style: theme.textTheme.bodyMedium),
               ],
               if (song != null) ...[
                 const SizedBox(height: 10),
@@ -643,7 +644,7 @@ class _ForwardedEvent extends StatelessWidget {
           ),
           if (event.text.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(event.text, style: theme.textTheme.bodySmall),
+            EmojiText(event.text, style: theme.textTheme.bodySmall),
           ],
           if (song != null) ...[
             const SizedBox(height: 8),

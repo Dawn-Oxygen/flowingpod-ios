@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -23,40 +25,85 @@ class PrivateSessionsController
       neteaseAuthProvider.select((state) => state.user?.userId),
     );
     if (userId == null) return const [];
-    return ref
+    final sessions = await ref
         .read(neteaseRepositoryProvider)
         .fetchPrivateSessions(currentUserId: userId);
+    return _applyLocalRead(sessions);
+  }
+
+  /// Zeroes the unread counter on sessions we already opened on this device,
+  /// so the badge does not come back after every app restart.
+  List<NeteasePrivateSession> _applyLocalRead(
+    List<NeteasePrivateSession> sessions,
+  ) {
+    final store = ref.read(privateReadStoreProvider);
+    return [
+      for (final session in sessions)
+        store.isRead(session)
+            ? NeteasePrivateSession(
+                user: session.user,
+                lastMessage: session.lastMessage,
+                lastTime: session.lastTime,
+                unreadCount: 0,
+              )
+            : session,
+    ];
   }
 
   Future<void> refresh() async {
     final userId = ref.read(neteaseAuthProvider).user?.userId ?? 0;
-    state = await AsyncValue.guard(
-      () => ref
+    state = await AsyncValue.guard(() async {
+      final sessions = await ref
           .read(neteaseRepositoryProvider)
-          .fetchPrivateSessions(currentUserId: userId),
-    );
+          .fetchPrivateSessions(currentUserId: userId);
+      return _applyLocalRead(sessions);
+    });
   }
 
-  /// Locally clears the unread counter of one session once its chat is opened.
-  void markRead(int peerUserId) {
+  /// Locally clears the unread counter of one session once its chat is opened,
+  /// and persists the read position so it survives app restarts.
+  Future<void> markRead(int peerUserId, {int lastTime = 0}) async {
     final current = state.value;
     if (current == null) return;
-    if (!current.any(
-      (session) => session.user.userId == peerUserId && session.unreadCount > 0,
-    )) {
-      return;
+    final session = current
+        .where((s) => s.user.userId == peerUserId)
+        .cast<NeteasePrivateSession?>()
+        .firstWhere((s) => s != null, orElse: () => null);
+    // Persist the read position with the conversation's latest timestamp.
+    final time = lastTime > 0
+        ? lastTime
+        : (session?.lastTime ?? 0);
+    if (time > 0) {
+      await ref.read(privateReadStoreProvider).markRead(peerUserId, time);
     }
+    if (session == null || session.unreadCount == 0) return;
     state = AsyncData([
-      for (final session in current)
-        if (session.user.userId == peerUserId)
+      for (final s in current)
+        if (s.user.userId == peerUserId)
           NeteasePrivateSession(
-            user: session.user,
-            lastMessage: session.lastMessage,
-            lastTime: session.lastTime,
+            user: s.user,
+            lastMessage: s.lastMessage,
+            lastTime: s.lastTime,
             unreadCount: 0,
           )
         else
-          session,
+          s,
+    ]);
+  }
+
+  /// One-tap read-all: persist every session's latest timestamp as read.
+  Future<void> markAllRead() async {
+    final current = state.value;
+    if (current == null || current.isEmpty) return;
+    await ref.read(privateReadStoreProvider).markAllRead(current);
+    state = AsyncData([
+      for (final s in current)
+        NeteasePrivateSession(
+          user: s.user,
+          lastMessage: s.lastMessage,
+          lastTime: s.lastTime,
+          unreadCount: 0,
+        ),
     ]);
   }
 }
@@ -68,6 +115,75 @@ final Provider<int> privateUnreadCountProvider = Provider<int>((ref) {
       const <NeteasePrivateSession>[];
   return sessions.fold<int>(0, (sum, session) => sum + session.unreadCount);
 });
+
+/// Persistent per-session read state.
+///
+/// The NetEase web inbox only exposes a server-side `newMsgCount` snapshot,
+/// which is recomputed on every `/msg/private/users` fetch and has no public
+/// "mark read" route. To make "opening a conversation" stick across app
+/// restarts we store, per peer, the timestamp up to which the conversation
+/// has been read. Sessions whose last message is at or before that timestamp
+/// are treated as read.
+class PrivateReadStore {
+  PrivateReadStore(this._prefs);
+
+  static const String _key = 'private_msg_read_v1';
+
+  final dynamic _prefs; // SharedPreferences; dynamic to avoid importing here.
+
+  Map<String, int> _load() {
+    final raw = _prefs.getString(_key);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return {
+        for (final entry in decoded.entries)
+          entry.key: (entry.value as num).toInt(),
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _save(Map<String, int> data) async {
+    await _prefs.setString(_key, jsonEncode(data));
+  }
+
+  /// Latest read timestamp for [peerUserId] (0 = never opened).
+  int readUpTo(int peerUserId) =>
+      _load()['$peerUserId'] ?? 0;
+
+  /// Marks the conversation with [peerUserId] as read up to [time].
+  Future<void> markRead(int peerUserId, int time) async {
+    final data = _load();
+    final key = '$peerUserId';
+    if (time <= (data[key] ?? 0)) return;
+    data[key] = time;
+    await _save(data);
+  }
+
+  /// Marks every currently-open conversation read (one-tap read-all).
+  Future<void> markAllRead(Iterable<NeteasePrivateSession> sessions) async {
+    final data = _load();
+    for (final session in sessions) {
+      final key = '${session.user.userId}';
+      final t = session.lastTime;
+      if (t > 0 && t > (data[key] ?? 0)) data[key] = t;
+    }
+    await _save(data);
+  }
+
+  /// Whether [session] still carries unread content locally.
+  bool isRead(NeteasePrivateSession session) {
+    final readAt = readUpTo(session.user.userId);
+    return readAt > 0 && session.lastTime <= readAt;
+  }
+}
+
+final Provider<PrivateReadStore> privateReadStoreProvider =
+    Provider<PrivateReadStore>((ref) {
+      return PrivateReadStore(ref.watch(sharedPreferencesProvider));
+    });
 
 final privateChatProvider =
     AsyncNotifierProvider.family<

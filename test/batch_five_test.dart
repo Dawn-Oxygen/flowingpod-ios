@@ -47,6 +47,7 @@ class _RecordingClient extends NeteaseClient {
   _RecordingClient(super.cookies);
 
   final List<String> weapiCalls = [];
+  final List<String> eapiCalls = [];
   final List<Map<String, Object?>> payloads = [];
   Map<String, dynamic> nextResponse = const {'code': 200};
 
@@ -58,6 +59,18 @@ class _RecordingClient extends NeteaseClient {
     bool includeAccount = true,
   }) async {
     weapiCalls.add(path);
+    payloads.add(data);
+    return nextResponse;
+  }
+
+  @override
+  Future<Map<String, dynamic>> requestEapi(
+    String path, {
+    Map<String, Object?> data = const {},
+    bool requireLogin = false,
+    bool includeAccount = true,
+  }) async {
+    eapiCalls.add(path);
     payloads.add(data);
     return nextResponse;
   }
@@ -308,28 +321,18 @@ void main() {
       _RecordingClient(await NeteaseCookieStore.load(prefs));
 
   group('Playlist square & new music endpoints', () {
-    test('fetchPlaylistCategories parses sub categories and groups', () async {
+    test('fetchPlaylistCategories returns built-in fallback categories', () async {
       final client = await recordingClient();
-      client.nextResponse = {
-        'code': 200,
-        'sub': [
-          {'name': '华语', 'category': 0, 'hot': true},
-          {'name': '摇滚', 'category': 1, 'hot': false},
-          {'name': '', 'category': 1},
-        ],
-      };
       final repo = NeteaseRepository(client);
       final categories = await repo.fetchPlaylistCategories();
-
-      expect(client.weapiCalls.single, '/playlist/catlist');
-      expect(categories.map((c) => c.name).toList(), ['华语', '摇滚']);
-      expect(categories.first.hot, isTrue);
+      // The online /playlist/catlist route is offline; categories are built-in.
+      expect(categories, isNotEmpty);
+      expect(categories.any((c) => c.name == '华语'), isTrue);
       expect(categories.first.groupLabel, '语种');
-      expect(categories.last.groupLabel, '风格');
       expect(NeteasePlaylistCategory.labelOfGroup(4), '主题');
     });
 
-    test('fetchCategoryPlaylists sends category/order/paging params', () async {
+    test('fetchCategoryPlaylists sends category/order/paging params via eapi', () async {
       final client = await recordingClient();
       client.nextResponse = {
         'code': 200,
@@ -353,7 +356,7 @@ void main() {
         order: 'new',
       );
 
-      expect(client.weapiCalls.single, '/top/playlist');
+      expect(client.eapiCalls.single, '/api/playlist/list');
       final payload = client.payloads.single;
       expect(payload['cat'], '华语');
       expect(payload['order'], 'new');

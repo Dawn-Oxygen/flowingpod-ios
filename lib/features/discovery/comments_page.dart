@@ -1,5 +1,6 @@
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/utils/emoji_text.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/features/messages/chat_page.dart';
@@ -32,7 +33,8 @@ class CommentsPage extends ConsumerStatefulWidget {
   ConsumerState<CommentsPage> createState() => _CommentsPageState();
 }
 
-class _CommentsPageState extends ConsumerState<CommentsPage> {
+class _CommentsPageState extends ConsumerState<CommentsPage>
+    with SingleTickerProviderStateMixin {
   static const int _pageSize = 20;
 
   final ScrollController _controller = ScrollController();
@@ -45,6 +47,10 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
 
   /// `null` 默认接口顺序，`2` 最热，`3` 最新。
   int? _sortType;
+  late final TabController _sortTabs = TabController(
+    length: 3,
+    vsync: this,
+  );
   String? _cursor;
   bool _loading = false;
   bool _sending = false;
@@ -55,6 +61,15 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
   void initState() {
     super.initState();
     _controller.addListener(_onScroll);
+    _sortTabs.addListener(() {
+      if (!_sortTabs.indexIsChanging) {
+        _setSortType(switch (_sortTabs.index) {
+          1 => 2,
+          2 => 3,
+          _ => null,
+        });
+      }
+    });
     _loadMore();
   }
 
@@ -63,6 +78,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
     _controller
       ..removeListener(_onScroll)
       ..dispose();
+    _sortTabs.dispose();
     _composer.dispose();
     _composerFocus.dispose();
     super.dispose();
@@ -411,29 +427,13 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('默认'),
-                  selected: _sortType == null,
-                  onSelected: (_) => _setSortType(null),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('最热'),
-                  selected: _sortType == 2,
-                  onSelected: (_) => _setSortType(2),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('最新'),
-                  selected: _sortType == 3,
-                  onSelected: (_) => _setSortType(3),
-                ),
-              ],
-            ),
+          TabBar(
+            controller: _sortTabs,
+            tabs: const [
+              Tab(text: '默认'),
+              Tab(text: '最热'),
+              Tab(text: '最新'),
+            ],
           ),
           Expanded(child: list),
           _buildComposer(context),
@@ -628,7 +628,7 @@ class _CommentRowState extends State<_CommentRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 4),
-          Text(
+          EmojiText(
             comment.content,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: scheme.onSurface,
@@ -687,7 +687,7 @@ class _CommentRowState extends State<_CommentRow> {
                     for (final reply in _floorReplies)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Text(
+                        child: EmojiText(
                           '${reply.nickname}：${reply.content}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),

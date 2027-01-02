@@ -317,7 +317,8 @@ void main() {
     await tester.pumpWidget(_wrap(prefs, const ProfilePage()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('设置'));
+    // Settings now lives behind the top-right icon button.
+    await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsPage), findsOneWidget);

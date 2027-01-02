@@ -419,4 +419,34 @@ void main() {
       expect(result.totalBytes, 3);
     });
   });
+
+  group('Follow list', () {
+    test('fetchUserFollows reads the `follow` key the web API returns', () async {
+      final client = await _client();
+      client.nextResponse = {
+        'code': 200,
+        'follow': [
+          {'userId': 111, 'nickname': 'A', 'avatarUrl': 'http://a'},
+          {'userId': 222, 'nickname': 'B'},
+        ],
+      };
+      final repo = NeteaseRepository(client);
+      final users = await repo.fetchUserFollows(userId: 451505590);
+      expect(users.map((u) => u.userId).toList(), [111, 222]);
+      expect(users[0].nickname, 'A');
+    });
+
+    test('fetchUserFollows still reads legacy `follows`/`users` keys', () async {
+      final client = await _client();
+      client.nextResponse = {
+        'code': 200,
+        'follows': [
+          {'userId': 1, 'nickname': 'old'},
+        ],
+      };
+      final repo = NeteaseRepository(client);
+      final users = await repo.fetchUserFollows(userId: 1);
+      expect(users.single.nickname, 'old');
+    });
+  });
 }

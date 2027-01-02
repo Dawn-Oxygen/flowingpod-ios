@@ -53,7 +53,9 @@ abstract final class NeteaseEndpoints {
 
   /// 歌单广场：分类列表与按分类分页的歌单。
   static const String playlistCatlist = '/playlist/catlist';
-  static const String topPlaylist = '/top/playlist';
+
+  /// 歌单广场按分类分页（eapi，新路由；旧的 `/top/playlist` weapi 已下线）。
+  static const String playlistListApi = '/api/playlist/list';
 
   /// 新歌速递与新碟上架。
   static const String newSongs = '/personalized/newsong';

@@ -106,14 +106,14 @@ class NeteaseClient {
     final headerMap = <String, String>{
       'osver': '16.2',
       'deviceId': cookies['deviceId'] ?? '',
-      'os': 'iOS',
+      'os': 'ios',
       'appver': '9.0.90',
       'versioncode': '5038',
-      'mobilename': '',
+      'mobilename': 'iPhone13,2',
       'buildver': '${now ~/ 1000}',
-      'resolution': '1920x1080',
+      'resolution': '1179x2556',
       '__csrf': cookies['__csrf'] ?? '',
-      'channel': '',
+      'channel': 'netease',
       'requestId': '${now}_${(now % 1000).toString().padLeft(3, '0')}',
       if ((cookies['MUSIC_U'] ?? '').isNotEmpty)
         'MUSIC_U': cookies['MUSIC_U']!,
