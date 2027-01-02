@@ -424,9 +424,7 @@ class NeteaseRepository {
     };
 
     // One transport attempt: a risk-control rejection (`-460`, `-2`, …) or an
-    // empty URL returns null so the next transport can be tried. This is the
-    // difference between "无法播放" and a stream: NetEase's `-460` is bound to
-    // the eapi client fingerprint, not the account itself.
+    // empty URL returns null so the next transport can be tried.
     Future<NeteaseSongUrl?> attempt(
       String path,
       Future<Map<String, dynamic>> Function() send,
@@ -439,20 +437,9 @@ class NeteaseRepository {
       }
     }
 
-    // 1) weapi /song/enhance/player/url/v1. The web channel skips the
-    //    client-fingerprint risk control and serves the same quality levels.
-    final web = await attempt(
-      NeteaseEndpoints.songUrlV1Web,
-      () => _client.request(
-        NeteaseEndpoints.songUrlV1Web,
-        includeAccount: includeAccount,
-        data: v1Data,
-      ),
-    );
-    if (web != null) return web;
-
-    // 2) eapi /api/song/enhance/player/url/v1 — works for guest requests and
-    //    whenever the web route is rejected.
+    // 1) eapi /api/song/enhance/player/url/v1 — the kumone#236 route. With UA,
+    //    encrypted header and Cookie all speaking the same PC desktop identity,
+    //    this returns stream URLs for guest and signed-in sessions alike.
     final eapi = await attempt(
       NeteaseEndpoints.songUrlV1,
       () => _client.requestEapi(
@@ -462,6 +449,17 @@ class NeteaseRepository {
       ),
     );
     if (eapi != null) return eapi;
+
+    // 2) weapi /song/enhance/player/url/v1 — web channel fallback.
+    final web = await attempt(
+      NeteaseEndpoints.songUrlV1Web,
+      () => _client.request(
+        NeteaseEndpoints.songUrlV1Web,
+        includeAccount: includeAccount,
+        data: v1Data,
+      ),
+    );
+    if (web != null) return web;
 
     // 3) Legacy weapi /song/enhance/player/url selected by bitrate.
     return attempt(

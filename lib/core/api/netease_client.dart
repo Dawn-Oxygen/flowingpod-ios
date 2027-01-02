@@ -17,6 +17,51 @@ class NeteaseClient {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
+  /// Desktop client identity spoken by the eapi channel. The `User-Agent`,
+  /// encrypted `header` and `Cookie` must all agree on this desktop: an iPhone
+  /// UA with a Windows header (or a PC cookie with an iOS header) makes
+  /// `/api/song/enhance/player/url/v1` answer `-460 检测到您的网络环境存在风险`
+  /// (kumone#236).
+  static const String eapiAppVersion = '3.1.17.204416';
+  static const String eapiOsVersion =
+      'Microsoft-Windows-10-Professional-build-19045-64bit';
+  static const String eapiUserAgent =
+      'NeteaseMusic/$eapiAppVersion (Windows 10; zh_CN)';
+
+  /// Builds the encrypted eapi `header` describing the desktop client.
+  /// Exposed so the UA/header/cookie agreement can be asserted in tests.
+  static Map<String, String> buildEapiHeader(
+    NeteaseCookieStore cookies, {
+    required int now,
+    bool includeAccount = true,
+  }) =>
+      <String, String>{
+        'osver': eapiOsVersion,
+        'deviceId': cookies['deviceId'] ?? '',
+        'os': 'pc',
+        'appver': eapiAppVersion,
+        'versioncode': '140',
+        'mobilename': '',
+        'buildver': '${now ~/ 1000}',
+        'resolution': '1920x1080',
+        'channel': 'netease',
+        'requestId': '${now}_${(now % 1000).toString().padLeft(3, '0')}',
+        '__csrf': cookies['__csrf'] ?? '',
+        if (includeAccount && (cookies['MUSIC_U'] ?? '').isNotEmpty)
+          'MUSIC_U': cookies['MUSIC_U']!,
+        if (includeAccount && (cookies['NMTID'] ?? '').isNotEmpty)
+          'NMTID': cookies['NMTID']!,
+      };
+
+  /// Header fields that carry account identity and must be dropped when
+  /// [includeAccount] is false.
+  static const Set<String> _accountHeaderKeys = {
+    'MUSIC_U',
+    'MUSIC_A',
+    'NMTID',
+    '__csrf',
+  };
+
   NeteaseClient(this.cookies)
     : _dio = Dio(
         BaseOptions(
@@ -103,23 +148,11 @@ class NeteaseClient {
       throw ApiException(code: -101, message: '网易云账号未登录', path: path);
     }
     final now = DateTime.now().millisecondsSinceEpoch;
-    final headerMap = <String, String>{
-      'osver': '16.2',
-      'deviceId': cookies['deviceId'] ?? '',
-      'os': 'ios',
-      'appver': '9.0.90',
-      'versioncode': '5038',
-      'mobilename': 'iPhone13,2',
-      'buildver': '${now ~/ 1000}',
-      'resolution': '1179x2556',
-      '__csrf': cookies['__csrf'] ?? '',
-      'channel': 'netease',
-      'requestId': '${now}_${(now % 1000).toString().padLeft(3, '0')}',
-      if ((cookies['MUSIC_U'] ?? '').isNotEmpty)
-        'MUSIC_U': cookies['MUSIC_U']!,
-      if ((cookies['MUSIC_A'] ?? '').isNotEmpty)
-        'MUSIC_A': cookies['MUSIC_A']!,
-    };
+    final headerMap = buildEapiHeader(
+      cookies,
+      now: now,
+      includeAccount: includeAccount,
+    );
     final encrypted = NeteaseCrypto.eapi(path, {
       ...data,
       'header': headerMap,
@@ -127,7 +160,29 @@ class NeteaseClient {
     });
     final eapiPath = '/eapi${path.substring(4)}';
     final uri = Uri.parse('${NeteaseEndpoints.eapiHost}$eapiPath');
-    final cookie = cookies.headerFor(uri, includeAccount: includeAccount);
+    // Mirror the header identity into the Cookie header so header and cookie
+    // describe the same desktop device (kumone#236), while keeping the jar's
+    // account cookies gated by includeAccount.
+    final cookieFields = <String, String>{
+      for (final entry in headerMap.entries)
+        if (includeAccount || !_accountHeaderKeys.contains(entry.key))
+          entry.key: entry.value,
+    };
+    final jar = cookies.headerFor(uri, includeAccount: includeAccount);
+    if (jar.isNotEmpty) {
+      for (final part in jar.split(';')) {
+        final separator = part.indexOf('=');
+        if (separator <= 0) continue;
+        final name = part.substring(0, separator).trim();
+        if (name.isNotEmpty && !cookieFields.containsKey(name)) {
+          cookieFields[name] = part.substring(separator + 1).trim();
+        }
+      }
+    }
+    final cookie = cookieFields.entries
+        .where((entry) => entry.value.isNotEmpty)
+        .map((entry) => '${entry.key}=${entry.value}')
+        .join('; ');
     try {
       final response = await _dio.postUri<dynamic>(
         uri,
@@ -135,7 +190,8 @@ class NeteaseClient {
         options: Options(
           contentType: Headers.formUrlEncodedContentType,
           headers: {
-            'User-Agent': 'NeteaseMusic 9.0.90/5038 (iPhone; iOS 16.2; zh_CN)',
+            'User-Agent': eapiUserAgent,
+            'Referer': 'https://music.163.com',
             'Accept': '*/*',
             if (cookie.isNotEmpty) 'Cookie': cookie,
           },

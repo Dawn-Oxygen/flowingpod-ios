@@ -29,17 +29,14 @@ abstract final class NeteaseEndpoints {
   // --- Songs --------------------------------------------------------------
   /// Player URL endpoint selected by a named `level` instead of a bitrate.
   ///
-  /// eapi route (`/api/...` on `interface.music.163.com`). NetEase answers
-  /// this client channel with risk-control (`code: -460` / `-2`) for many
-  /// accounts, so [songUrlV1Web] is tried first; this route is the fallback
-  /// and the one guest tokens can use.
+  /// eapi route (`/api/...` on `interface.music.163.com`), tried first. The
+  /// `-460` risk control is bound to an inconsistent client fingerprint: the
+  /// eapi `User-Agent`, encrypted `header` and `Cookie` must all describe the
+  /// same desktop client (see kumone#236). [songUrlV1Web] and [songUrlLegacy]
+  /// remain as fallbacks.
   static const String songUrlV1 = '/api/song/enhance/player/url/v1';
 
-  /// Web (weapi) twin of [songUrlV1].
-  ///
-  /// The web client channel does not carry the device fingerprint that trips
-  /// the eapi risk-control, so it keeps returning stream URLs for signed-in
-  /// sessions (see the community fix in AlgerMusicPlayer#801 / kumone#236).
+  /// Web (weapi) twin of [songUrlV1], used as a fallback.
   static const String songUrlV1Web = '/song/enhance/player/url/v1';
 
   /// Legacy weapi player URL route selected by bitrate (`br`), last resort.

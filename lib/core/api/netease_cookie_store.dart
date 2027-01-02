@@ -221,6 +221,11 @@ class NeteaseCookieStore {
     put('__remember_me', 'true');
     put('ntes_kaola_ad', '1');
     put('WEVNSM', '1.0.0');
+    // Stable per-install device identity for the eapi desktop header/cookie.
+    // The service trusts a device it has seen before; a shared constant (or an
+    // empty value) looks like no device at all and trips -460 risk control.
+    put('deviceId', _randomHex(26).toUpperCase()); // 52 hex chars (kumone#236)
+    put('NMTID', _randomHex(16));
     return changed;
   }
 

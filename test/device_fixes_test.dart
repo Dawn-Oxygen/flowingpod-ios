@@ -214,7 +214,7 @@ void main() {
   });
 
   group('Playback URL', () {
-    test('fetchSongUrl prefers the weapi player url route', () async {
+    test('fetchSongUrl prefers the eapi player url route', () async {
       final client = await _client();
       client.nextResponse = {
         'code': 200,
@@ -231,8 +231,8 @@ void main() {
         quality: NeteaseQuality.lossless,
       );
 
-      expect(client.weapiCalls.single, '/song/enhance/player/url/v1');
-      expect(client.eapiCalls, isEmpty);
+      expect(client.eapiCalls.single, '/api/song/enhance/player/url/v1');
+      expect(client.weapiCalls, isEmpty);
       expect(client.payloads.single['ids'], '["123"]');
       expect(client.payloads.single['level'], 'lossless');
       expect(client.payloads.single['encodeType'], 'flac');
@@ -240,13 +240,13 @@ void main() {
       expect(result.level, NeteaseQuality.exhigh);
     });
 
-    test('fetchSongUrl falls back to eapi when the web route is risk-controlled', () async {
+    test('fetchSongUrl falls back to weapi when eapi is risk-controlled', () async {
       final client = await _scriptedClient();
-      client.enqueue('/song/enhance/player/url/v1', {
+      client.enqueue('/api/song/enhance/player/url/v1', {
         'code': -460,
         'message': '检测到您的网络环境存在风险，请稍后再试',
       });
-      client.enqueue('/api/song/enhance/player/url/v1', {
+      client.enqueue('/song/enhance/player/url/v1', {
         'code': 200,
         'data': [
           {'url': 'http://m7.music.126.net/e.mp3', 'level': 'standard'},
@@ -256,8 +256,8 @@ void main() {
       final result = await repo.fetchSongUrl(7);
 
       expect(client.calls, [
-        '/song/enhance/player/url/v1',
         '/api/song/enhance/player/url/v1',
+        '/song/enhance/player/url/v1',
       ]);
       expect(result!.url, 'https://m7.music.126.net/e.mp3');
       expect(result.level, NeteaseQuality.standard);
@@ -265,13 +265,13 @@ void main() {
 
     test('fetchSongUrl falls through empty data to the legacy route', () async {
       final client = await _scriptedClient();
-      client.enqueue('/song/enhance/player/url/v1', {
+      client.enqueue('/api/song/enhance/player/url/v1', {
         'code': 200,
         'data': [
           {'url': null},
         ],
       });
-      client.enqueue('/api/song/enhance/player/url/v1', {'code': -460});
+      client.enqueue('/song/enhance/player/url/v1', {'code': -460});
       client.enqueue('/song/enhance/player/url', {
         'code': 200,
         'data': [
@@ -282,8 +282,8 @@ void main() {
       final result = await repo.fetchSongUrl(8);
 
       expect(client.calls, [
-        '/song/enhance/player/url/v1',
         '/api/song/enhance/player/url/v1',
+        '/song/enhance/player/url/v1',
         '/song/enhance/player/url',
       ]);
       expect(result!.url, 'https://m8.music.126.net/l.mp3');
@@ -291,8 +291,8 @@ void main() {
 
     test('fetchSongUrl returns null instead of throwing when all routes fail', () async {
       final client = await _scriptedClient();
-      client.enqueue('/song/enhance/player/url/v1', {'code': -460});
-      client.enqueue('/api/song/enhance/player/url/v1', {'code': -2});
+      client.enqueue('/api/song/enhance/player/url/v1', {'code': -460});
+      client.enqueue('/song/enhance/player/url/v1', {'code': -2});
       client.enqueue('/song/enhance/player/url', {
         'code': 200,
         'data': [
@@ -302,6 +302,39 @@ void main() {
       final repo = NeteaseRepository(client);
 
       expect(await repo.fetchSongUrl(9), isNull);
+    });
+
+    test('eapi desktop fingerprint: UA, header and cookie agree', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cookies = await NeteaseCookieStore.load(prefs);
+      final now = 1700000000000;
+
+      final header = NeteaseClient.buildEapiHeader(cookies, now: now);
+      // A stable, non-empty device identity is required by the eapi risk
+      // control (kumone#236); a constant or empty value trips -460.
+      expect(header['deviceId'], isNotEmpty);
+      expect(header['deviceId'], matches(RegExp(r'^[0-9A-F]{52}$')));
+      expect(header['os'], 'pc');
+      expect(header['appver'], NeteaseClient.eapiAppVersion);
+      expect(header['osver'], NeteaseClient.eapiOsVersion);
+      // UA names the same Windows desktop version as the header.
+      expect(NeteaseClient.eapiUserAgent, contains(NeteaseClient.eapiAppVersion));
+      expect(NeteaseClient.eapiUserAgent, contains('Windows'));
+      expect(NeteaseClient.eapiUserAgent, isNot(contains('iPhone')));
+      // The persisted jar cookies already describe the same desktop.
+      expect(cookies['os'], 'pc');
+      expect(cookies['appver'], NeteaseClient.eapiAppVersion);
+      expect(cookies['osver'], NeteaseClient.eapiOsVersion);
+      // Account fields are omitted when includeAccount is false.
+      final anonHeader = NeteaseClient.buildEapiHeader(
+        cookies,
+        now: now,
+        includeAccount: false,
+      );
+      expect(anonHeader.containsKey('MUSIC_U'), isFalse);
+      expect(anonHeader.containsKey('NMTID'), isFalse);
     });
   });
 
