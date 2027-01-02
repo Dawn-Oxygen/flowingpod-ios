@@ -1,4 +1,4 @@
-import 'package:flowingpod/core/models/equalizer_curve.dart';
+﻿import 'package:wmusic/core/models/equalizer_curve.dart';
 
 /// A named frequency response applied to the equalizer in one tap.
 ///

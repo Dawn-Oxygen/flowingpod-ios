@@ -1,4 +1,4 @@
-import 'package:flowingpod/core/models/app_update.dart';
+﻿import 'package:wmusic/core/models/app_update.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 

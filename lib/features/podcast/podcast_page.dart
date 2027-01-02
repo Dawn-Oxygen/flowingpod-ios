@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/models/netease_radio.dart';
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/features/podcast/radio_tile.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/podcast_controllers.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
-import 'package:flowingpod/widgets/section_header.dart';
+﻿import 'package:wmusic/core/models/netease_radio.dart';
+import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/features/podcast/radio_tile.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/podcast_controllers.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
+import 'package:wmusic/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

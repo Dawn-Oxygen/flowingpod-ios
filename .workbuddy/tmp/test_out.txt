@@ -1,0 +1,450 @@
+﻿Resolving dependencies...
+Downloading packages...
+  cli_util 0.4.2 (0.6.2 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  petitparser 7.1.0 (7.4.0 available)
+  qr 3.0.3 (4.0.1 available)
+  test_api 0.7.12 (0.7.16 available)
+  xml 7.1.0 (7.4.0 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading D:/project/flowingpod-ios/test/audio_cache_test.dart
+00:00 +0: D:/project/flowingpod-ios/test/audio_cache_test.dart: stores, finds and clears completed entries
+00:00 +1: D:/project/flowingpod-ios/test/audio_cache_test.dart: prunes the least recently used entries above the limit
+00:00 +2: D:/project/flowingpod-ios/test/audio_cache_test.dart: keeps downloads still in progress when clearing
+00:00 +3: D:/project/flowingpod-ios/test/audio_cache_test.dart: never deletes the entry playback is using
+00:00 +4: D:/project/flowingpod-ios/test/audio_cache_test.dart: claims a cache file only once until the download finishes
+00:00 +5: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchPlaylistCategories parses sub categories and groups
+00:00 +6: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchCategoryPlaylists sends category/order/paging params
+00:00 +7: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchCategoryPlaylists derives hasMore from total when more is absent
+00:00 +8: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchNewSongs parses nested song payload and picUrl fallback
+00:00 +9: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchNewAlbums parses albums and sends new type
+00:00 +10: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchArtistSongs pages /artist/songs and parses tracks
+00:00 +11: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music endpoints fetchLyric parses romalrc into romanization
+00:00 +12: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization merges romanization aligned with LRC and exports plain text
+00:00 +13: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization ignores romanization lines that are too far from any LRC line
+00:00 +14: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization YRC-only fallback still attaches romanization
+00:00 +15: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization romanization preference defaults to off and persists
+00:00 +16: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +17: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +18: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +19: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +20: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +21: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +22: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +23: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +24: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +25: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +26: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +27: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +28: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +29: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +30: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +31: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +32: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +33: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +34: D:/project/flowingpod-ios/test/batch_five_test.dart: Lyric romanization LyricView shows romanization after toggling it on
+00:01 +35: D:/project/flowingpod-ios/test/batch_four_test.dart: Lyric font scale LyricView scales lyrics by saved font scale
+00:01 +36: D:/project/flowingpod-ios/test/batch_four_test.dart: Lyric font scale LyricView scales lyrics by saved font scale
+00:02 +37: D:/project/flowingpod-ios/test/batch_one_social_test.dart: private messages UI PrivateMessagesPage renders inbox sessions
+00:02 +38: D:/project/flowingpod-ios/test/batch_one_social_test.dart: private messages UI PrivateMessagesPage renders inbox sessions
+00:02 +39: D:/project/flowingpod-ios/test/batch_five_test.dart: Download quality setting settings page picks and persists the download quality
+00:02 +40: D:/project/flowingpod-ios/test/batch_five_test.dart: Download quality setting settings page picks and persists the download quality
+00:02 +41: D:/project/flowingpod-ios/test/batch_four_test.dart: Moments page forwards, deletes own event and shows snackbars
+00:02 +42: D:/project/flowingpod-ios/test/batch_four_test.dart: Moments page forwards, deletes own event and shows snackbars
+00:03 +43: D:/project/flowingpod-ios/test/batch_four_test.dart: Moments page forwards, deletes own event and shows snackbars
+00:03 +44: D:/project/flowingpod-ios/test/batch_one_social_test.dart: private messages UI ChatPage sends text and rolls back failed optimistic bubble
+00:03 +45: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music pages PlaylistSquarePage filters, orders and pages playlists
+00:03 +46: D:/project/flowingpod-ios/test/batch_four_test.dart: Moments page shares track to moments from track action menu
+00:03 +47: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+00:03 +48: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+00:03 +49: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+00:03 +50: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+00:03 +51: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+00:03 +52: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music pages ArtistPage 全部歌曲 tab loads pages on demand
+00:03 +53: D:/project/flowingpod-ios/test/batch_five_test.dart: Playlist square & new music pages ArtistPage 全部歌曲 tab loads pages on demand
+00:03 +54: D:/project/flowingpod-ios/test/batch_four_test.dart: MV page and search ArtistPage exposes MV tab with artist MVs
+00:03 +55: D:/project/flowingpod-ios/test/batch_four_test.dart: MV page and search ArtistPage exposes MV tab with artist MVs
+00:03 +56: D:/project/flowingpod-ios/test/batch_four_test.dart: MV page and search ArtistPage exposes MV tab with artist MVs
+00:03 +57: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI AlbumPage toggles album subscribe button
+00:03 +58: D:/project/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI AlbumPage toggles album subscribe button
+00:03 +59: D:/project/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI cloud page confirms and deletes a cloud track
+00:04 +60: D:/project/flowingpod-ios/test/batch_five_test.dart: Unread badges home message entry shows unread badge and clears notices
+00:04 +61: D:/project/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search CommentsPage deletes own comment, loads floor and sorts
+00:04 +62: D:/project/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search CommentsPage deletes own comment, loads floor and sorts
+00:04 +63: D:/project/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI playlist batch selection downloads all selected tracks
+00:04 +64: D:/project/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI playlist batch selection downloads all selected tracks
+00:04 +65: D:/project/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI playlist batch selection downloads all selected tracks
+00:04 +66: D:/project/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search PlaylistDetailPage filters tracks via in-playlist search
+00:04 +67: D:/project/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search PlaylistDetailPage filters tracks via in-playlist search
+00:04 +68: D:/project/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search PlaylistDetailPage filters tracks via in-playlist search
+00:04 +69: D:/project/flowingpod-ios/test/batch_five_test.dart: System share playlist share offers system sharing
+00:06 +70: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 models invitation parses share links and roomId:inviterId
+00:06 +71: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 models status and room payload parse room members
+00:06 +72: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 models playback parses playlist snapshot and play command
+00:06 +73: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 repository room lifecycle endpoints and payloads
+00:06 +74: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 repository heartbeat, play command, playlist and song details
+00:06 +75: D:/project/flowingpod-ios/test/batch_seven_test.dart: 动态发布 repository publishEvent sends pictures via weapi and falls back to eapi
+00:06 +76: D:/project/flowingpod-ios/test/batch_seven_test.dart: 动态发布 repository event image token and registration endpoints
+00:06 +77: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 controller loadStatus enters the room and applies remote play commands
+00:06 +78: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 controller create, join, leave and report helpers
+00:06 +79: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page logged-out prompt
+00:07 +80: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:07 +81: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:07 +82: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:07 +83: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:07 +84: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:07 +85: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +86: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +87: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +88: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +89: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +90: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +91: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +92: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +93: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +94: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +95: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +96: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +97: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +98: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +99: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +100: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +101: D:/project/flowingpod-ios/test/batch_seven_test.dart: 一起听 page create, sync and leave a room
+00:08 +102: D:/project/flowingpod-ios/test/batch_six_test.dart: 歌词搜索与搜索发现 lyric category renders snippets and plays on tap
+00:08 +103: D:/project/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+00:08 +104: D:/project/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+00:08 +105: D:/project/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+00:08 +106: D:/project/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+00:09 +107: D:/project/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+00:09 +108: D:/project/flowingpod-ios/test/batch_six_test.dart: 歌词搜索与搜索发现 empty search page shows discovery chips and default hint
+00:09 +109: D:/project/flowingpod-ios/test/batch_seven_test.dart: 动态发表图片 composer publishes text with uploaded images
+00:09 +110: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +111: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +112: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +113: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +114: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +115: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +116: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +117: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:09 +118: D:/project/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+00:10 +119: D:/project/flowingpod-ios/test/batch_three_test.dart: UI PodcastPage renders tabs and category radios
+00:10 +120: D:/project/flowingpod-ios/test/batch_seven_test.dart: 动态发表图片 moments page offers the publish action
+00:10 +121: D:/project/flowingpod-ios/test/batch_seven_test.dart: 动态发表图片 moments page offers the publish action
+00:10 +122: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +123: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +124: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +125: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +126: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +127: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +128: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +129: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +130: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +131: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +132: D:/project/flowingpod-ios/test/batch_six_test.dart: 云盘上传与匹配 cloud page matches a cloud track with a searched song
+00:10 +133: D:/project/flowingpod-ios/test/batch_two_test.dart: lyric view exposes the poster button and opens the poster
+00:10 +134: D:/project/flowingpod-ios/test/batch_two_test.dart: lyric view exposes the poster button and opens the poster
+00:10 +135: D:/project/flowingpod-ios/test/batch_two_test.dart: lyric view exposes the poster button and opens the poster
+00:10 +136: D:/project/flowingpod-ios/test/batch_six_test.dart: iPad / 横屏自适应 wide shell uses a NavigationRail instead of bottom tabs
+00:11 +137: D:/project/flowingpod-ios/test/batch_three_test.dart: UI Login page exposes password login and remembers the account
+00:11 +138: D:/project/flowingpod-ios/test/batch_three_test.dart: UI Login page exposes password login and remembers the account
+00:11 +139: D:/project/flowingpod-ios/test/batch_three_test.dart: UI Login page exposes password login and remembers the account
+00:11 +140: D:/project/flowingpod-ios/test/batch_six_test.dart: iPad / 横屏自适应 wide playlist square grid shows more columns
+00:11 +141: D:/project/flowingpod-ios/test/batch_six_test.dart: iPad / 横屏自适应 player page adapts to a short landscape viewport
+00:13 +142: D:/project/flowingpod-ios/test/effects_test.dart: curves interpolate on a logarithmic frequency axis
+00:13 +143: D:/project/flowingpod-ios/test/effects_test.dart: editing a point replaces the one at the same frequency
+00:13 +144: D:/project/flowingpod-ios/test/effects_test.dart: preset curves are sampled at the band frequencies
+00:13 +145: D:/project/flowingpod-ios/test/effects_test.dart: the native layout offers ten fixed bands
+00:13 +146: D:/project/flowingpod-ios/test/effects_test.dart: a ten-band engine receives the preset on all ten bands
+00:13 +147: D:/project/flowingpod-ios/test/effects_test.dart: effect labels read well in Chinese UI
+00:13 +148: D:/project/flowingpod-ios/test/effects_test.dart: sound-effect settings round-trip through the repository
+00:13 +149: D:/project/flowingpod-ios/test/effects_test.dart: legacy band gains are placed on the reference frequencies
+00:13 +150: D:/project/flowingpod-ios/test/effects_test.dart: a corrupt effects entry falls back to the defaults
+00:13 +151: D:/project/flowingpod-ios/test/effects_test.dart: presets and band edits are mirrored onto the engine
+00:13 +152: D:/project/flowingpod-ios/test/effects_test.dart: auto headroom keeps boosted curves out of clipping
+00:13 +153: D:/project/flowingpod-ios/test/effects_test.dart: editing a band of a one-point curve pins the other bands
+00:13 +154: D:/project/flowingpod-ios/test/effects_test.dart: stored gains follow the band count the engine reports
+00:13 +155: D:/project/flowingpod-ios/test/effects_test.dart: curves queue up until the engine reports its layout
+00:13 +156: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:13 +157: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:13 +158: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:13 +159: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:13 +160: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +161: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +162: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +163: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +164: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +165: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +166: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +167: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +168: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:14 +169: D:/project/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+00:15 +170: D:/project/flowingpod-ios/test/feature_completion_test.dart: Cloud likes and playlist grouping PlaylistsTab separates created and subscribed NetEase lists
+00:15 +171: D:/project/flowingpod-ios/test/feature_completion_test.dart: Cloud likes and playlist grouping PlaylistsTab separates created and subscribed NetEase lists
+00:15 +172: D:/project/flowingpod-ios/test/feature_completion_test.dart: Cloud likes and playlist grouping PlaylistsTab separates created and subscribed NetEase lists
+00:15 +173: D:/project/flowingpod-ios/test/effects_test.dart: the reference bands are editable while the engine is idle
+00:16 +174: D:/project/flowingpod-ios/test/feature_completion_test.dart: Lyrics translation toggle toggle hides and restores translated lines
+00:16 +175: D:/project/flowingpod-ios/test/feature_completion_test.dart: Comments composer sends a new comment and a reply via the input bar
+00:16 +176: D:/project/flowingpod-ios/test/feature_completion_test.dart: User record and subscribed artists pages UserRecordPage switches between week and all-time
+00:16 +177: D:/project/flowingpod-ios/test/feature_completion_test.dart: User record and subscribed artists pages SubscribedArtistsPage lists followed artists
+00:16 +178: D:/project/flowingpod-ios/test/feature_completion_test.dart: DownloadsTab scanDownloadedTracks matches files and ignores partial downloads
+00:16 +179: D:/project/flowingpod-ios/test/feature_completion_test.dart: (tearDownAll)
+00:17 +179: D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+00:19 +180: D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+00:19 +181: D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+00:19 +182: D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "最近播放": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///D:/project/flowingpod-ios/test/home_page_test.dart:66:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/project/flowingpod-ios/test/home_page_test.dart line 66
+The test description was:
+  the home page has no app bar and shows search and history
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +182 -1: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +182 -1: D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history [E]
+  Test failed. See exception logs above.
+  The test description was: the home page has no app bar and shows search and history
+  
+00:19 +183 -1: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +184 -1: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +185 -1: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +186 -1: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +186 -1: D:/project/flowingpod-ios/test/home_page_test.dart: recent tracks page three at a time across pages
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "最近播放": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///D:/project/flowingpod-ios/test/home_page_test.dart:75:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/project/flowingpod-ios/test/home_page_test.dart line 75
+The test description was:
+  recent tracks page three at a time across pages
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +186 -2: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:19 +186 -2: D:/project/flowingpod-ios/test/home_page_test.dart: recent tracks page three at a time across pages [E]
+  Test failed. See exception logs above.
+  The test description was: recent tracks page three at a time across pages
+  
+00:20 +186 -2: D:/project/flowingpod-ios/test/home_page_test.dart: an empty history keeps its hint
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "没有播放记录": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///D:/project/flowingpod-ios/test/home_page_test.dart:83:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/project/flowingpod-ios/test/home_page_test.dart line 83
+The test description was:
+  an empty history keeps its hint
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:20 +186 -3: D:/project/flowingpod-ios/test/library_page_test.dart: signed out, playlists ask to sign in and history stays local
+00:20 +186 -3: D:/project/flowingpod-ios/test/home_page_test.dart: an empty history keeps its hint [E]
+  Test failed. See exception logs above.
+  The test description was: an empty history keeps its hint
+  
+00:20 +187 -3: D:/project/flowingpod-ios/test/lyric_test.dart: LyricView renders NetEase lyrics
+00:20 +188 -3: D:/project/flowingpod-ios/test/lyric_test.dart: LyricView renders NetEase lyrics
+00:20 +189 -3: D:/project/flowingpod-ios/test/library_page_test.dart: long pressing a track enters batch mode and removes it
+00:20 +190 -3: D:/project/flowingpod-ios/test/library_page_test.dart: (tearDownAll)
+00:23 +190 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText keeps short text static
+00:23 +191 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText scrolls text that does not fit
+00:24 +192 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText falls back to a plain label without a bounded width
+00:24 +193 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText stops scrolling when an ancestor TickerMode is disabled
+00:24 +194 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +195 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +196 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +197 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +198 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +199 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +200 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +201 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+00:24 +202 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: PlayerPage left aligns the song name and the artist
+00:24 +203 -3: D:/project/flowingpod-ios/test/marquee_text_test.dart: PlayerPage scrolls a long song name
+00:24 +204 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:24 +205 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +206 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +207 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +208 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +209 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +210 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +211 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +212 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +213 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +214 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +215 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +216 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +217 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +218 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +219 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+00:25 +220 -3: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "没有播放记录": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///D:/project/flowingpod-ios/test/personal_fm_card_test.dart:138:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/project/flowingpod-ios/test/personal_fm_card_test.dart line 138
+The test description was:
+  the 私人漫游 card is the first thing on the home page
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:26 +220 -4: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+00:26 +220 -4: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page [E]
+  Test failed. See exception logs above.
+  The test description was: the 私人漫游 card is the first thing on the home page
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:27 +221 -4: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+00:27 +222 -4: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+00:27 +223 -4: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+00:27 +224 -4: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _IconWidgetFinder:<Found 0 widgets with icon "IconData(U+0F738)": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///D:/project/flowingpod-ios/test/player_page_test.dart:92:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///D:/project/flowingpod-ios/test/player_page_test.dart line 92
+The test description was:
+  signed-out player shows the local favourite as collected
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:27 +224 -5: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the card shows progress while the first batch is loading
+00:27 +224 -5: D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected [E]
+  Test failed. See exception logs above.
+  The test description was: signed-out player shows the local favourite as collected
+  
+00:27 +225 -5: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the card shows progress while the first batch is loading
+00:27 +226 -5: D:/project/flowingpod-ios/test/player_page_test.dart: the favourite button sits inside the body, not the app bar
+00:27 +227 -5: D:/project/flowingpod-ios/test/personal_fm_card_test.dart: a failed start shows the reason and keeps the entry usable
+00:27 +228 -5: D:/project/flowingpod-ios/test/player_page_test.dart: a NetEase song offers the sound quality picker
+00:27 +229 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: opens with the current track in the second row
+00:27 +230 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: opens with the current track in the second row
+00:27 +231 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: opens with the current track in the second row
+00:28 +232 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: leaves a queue that already fits where it is
+00:28 +233 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: keeps the current track visible when it is the first row
+00:28 +234 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: paints the selected row inside the list viewport
+00:29 +235 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: dragging a row forwards the final index to moveInQueue
+00:29 +236 -5: D:/project/flowingpod-ios/test/playlist_sheet_test.dart: 下一首播放 inserts a track behind the current one
+00:30 +237 -5: D:/project/flowingpod-ios/test/play_next_test.dart: planPlayNext inserts an unqueued track directly after current
+00:31 +238 -5: D:/project/flowingpod-ios/test/play_next_test.dart: planPlayNext moves an existing later track forward
+00:31 +239 -5: D:/project/flowingpod-ios/test/play_next_test.dart: planPlayNext moves an existing earlier track behind current
+00:31 +240 -5: D:/project/flowingpod-ios/test/play_next_test.dart: planPlayNext returns null when target is already current
+00:31 +241 -5: D:/project/flowingpod-ios/test/play_next_test.dart: planAppendTracks skips duplicates already queued and within batch
+00:31 +242 -5: D:/project/flowingpod-ios/test/privacy_settings_test.dart: privacy settings default to on and persist
+00:31 +243 -5: D:/project/flowingpod-ios/test/privacy_settings_test.dart: netease header drops login cookies but keeps device cookies
+00:31 +244 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist round trips through JSON and reopens its playlist
+00:32 +245 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist defaults the fields a bare payload leaves out
+00:32 +246 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist legacy local-source payloads fall back to NetEase
+00:32 +247 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository stores newest first and survives a reload
+00:32 +248 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository replaces entries with the same id and source
+00:32 +249 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository re-recording a playlist moves it to the front and refreshes it
+00:32 +250 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository caps the list so storage cannot grow without bound
+00:32 +251 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository remove and clear
+00:32 +252 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository starts empty and tolerates a corrupted payload
+00:32 +253 -5: D:/project/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository reads the favourites payload stored by older builds
+00:32 +254 -5: D:/project/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository stores newest first and moves repeats to the front
+00:32 +255 -5: D:/project/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository ignores blank keywords
+00:32 +256 -5: D:/project/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository keeps at most 20 keywords
+00:32 +257 -5: D:/project/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository removes a single keyword and clears everything
+00:32 +258 -5: D:/project/flowingpod-ios/test/search_history_test.dart: SearchPage history submitting a search records it and shows it when empty
+00:32 +259 -5: D:/project/flowingpod-ios/test/search_history_test.dart: SearchPage history submitting a search records it and shows it when empty
+00:33 +260 -5: D:/project/flowingpod-ios/test/search_keyboard_test.dart: small phone with a tall keyboard
+00:33 +261 -5: D:/project/flowingpod-ios/test/search_keyboard_test.dart: small phone with a tall keyboard
+00:33 +262 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+00:33 +263 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+00:34 +264 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+00:34 +265 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+00:34 +266 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+00:34 +267 -5: D:/project/flowingpod-ios/test/search_keyboard_test.dart: editing the query after a search keeps the field focused
+00:34 +268 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 动态取色 defaults to off and is persisted
+00:34 +269 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 动态取色 defaults to off and is persisted
+00:35 +270 -5: D:/project/flowingpod-ios/test/search_keyboard_test.dart: the real shell uses the whole area the keyboard leaves
+00:35 +271 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 音量均衡 defaults to off and is persisted
+00:35 +272 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the download folder is persisted
+00:36 +273 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the cache limit is shown from the stored preference
+00:36 +274 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: clearing the cache empties its usage
+00:36 +275 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: the theme dropdown defaults to the system and is persisted
+00:36 +276 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 我的 leads to the settings page and on to 关于
+00:37 +277 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +278 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +279 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +280 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +281 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +282 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +283 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +284 -5: D:/project/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+00:37 +285 -5: D:/project/flowingpod-ios/test/track_tile_test.dart: highlights the currently playing song
+00:38 +286 -5: D:/project/flowingpod-ios/test/track_tile_test.dart: highlights the currently playing song
+00:38 +287 -5: D:/project/flowingpod-ios/test/track_tile_test.dart: shows VIP badge for vip songs and fires callbacks
+00:38 +288 -5: D:/project/flowingpod-ios/test/track_tile_test.dart: long artist names ellipsize without overflow
+00:38 +289 -5: Some tests failed.
+
+Failing tests:
+  D:/project/flowingpod-ios/test/home_page_test.dart: an empty history keeps its hint
+  D:/project/flowingpod-ios/test/home_page_test.dart: recent tracks page three at a time across pages
+  D:/project/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+  D:/project/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+  D:/project/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected

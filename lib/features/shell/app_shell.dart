@@ -1,16 +1,16 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/models/app_update.dart';
-import 'package:flowingpod/core/models/update_check_frequency.dart';
-import 'package:flowingpod/core/utils/responsive.dart';
-import 'package:flowingpod/features/home/home_page.dart';
-import 'package:flowingpod/features/library/library_page.dart';
-import 'package:flowingpod/features/profile/profile_page.dart';
-import 'package:flowingpod/state/notification_controller.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/update_controller.dart';
-import 'package:flowingpod/widgets/mini_player.dart';
-import 'package:flowingpod/widgets/update_dialog.dart';
+import 'package:wmusic/core/models/app_update.dart';
+import 'package:wmusic/core/models/update_check_frequency.dart';
+import 'package:wmusic/core/utils/responsive.dart';
+import 'package:wmusic/features/home/home_page.dart';
+import 'package:wmusic/features/library/library_page.dart';
+import 'package:wmusic/features/profile/profile_page.dart';
+import 'package:wmusic/state/notification_controller.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/update_controller.dart';
+import 'package:wmusic/widgets/mini_player.dart';
+import 'package:wmusic/widgets/update_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

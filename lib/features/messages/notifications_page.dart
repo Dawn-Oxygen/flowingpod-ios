@@ -1,12 +1,12 @@
-import 'package:flowingpod/core/models/netease_notice.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/features/messages/private_messages_page.dart';
-import 'package:flowingpod/features/profile/user_social_pages.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/notification_controller.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
-import 'package:flowingpod/widgets/user_avatar.dart';
+﻿import 'package:wmusic/core/models/netease_notice.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/features/messages/private_messages_page.dart';
+import 'package:wmusic/features/profile/user_social_pages.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/notification_controller.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
+import 'package:wmusic/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

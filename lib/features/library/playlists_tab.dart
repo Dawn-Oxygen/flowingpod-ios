@@ -1,14 +1,14 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/netease_playlist.dart';
-import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/features/library/playlist_detail_page.dart';
-import 'package:flowingpod/features/library/playlist_import.dart';
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/netease_library_controllers.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/section_header.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/netease_playlist.dart';
+import 'package:wmusic/core/models/playlist_ref.dart';
+import 'package:wmusic/features/library/playlist_detail_page.dart';
+import 'package:wmusic/features/library/playlist_import.dart';
+import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/netease_library_controllers.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

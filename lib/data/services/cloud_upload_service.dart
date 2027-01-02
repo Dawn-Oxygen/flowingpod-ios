@@ -1,13 +1,13 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/netease_endpoints.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/utils/local_media.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/netease_endpoints.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/utils/local_media.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
 
 /// 云盘上传失败；[message] 面向用户。
 class CloudUploadException implements Exception {

@@ -1,6 +1,6 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:flowingpod/core/models/recent_playlist.dart';
+import 'package:wmusic/core/models/recent_playlist.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// On-device record of the playlists played from, newest first.

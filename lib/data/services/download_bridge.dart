@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 /// the app is backgrounded and reports progress in a notification.
 abstract final class DownloadBridge {
   static const MethodChannel _channel = MethodChannel(
-    'thirhythm.flowingpod/download',
+    'thirhythm.wmusic/download',
   );
 
   /// Starts a background download. Returns `false` when the service could not

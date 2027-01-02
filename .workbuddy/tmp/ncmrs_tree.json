@@ -1,0 +1,3373 @@
+{
+  "sha": "133b65bfe482e41ebccf018870d3fce07bf58eb3",
+  "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/133b65bfe482e41ebccf018870d3fce07bf58eb3",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "27e2f71d500ad7064519e277d01bf0cd0be6b5df",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/27e2f71d500ad7064519e277d01bf0cd0be6b5df"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9a5447f66f7f7dd6752ea65031277abdb47851f1",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/9a5447f66f7f7dd6752ea65031277abdb47851f1"
+    },
+    {
+      "path": ".github/workflows/publish.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c42d070c05153171af360df9df4adfb68f88092e",
+      "size": 813,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c42d070c05153171af360df9df4adfb68f88092e"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4736ca4f7ca0dfe5d76d6d82b66bed6db37df012",
+      "size": 2542,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4736ca4f7ca0dfe5d76d6d82b66bed6db37df012"
+    },
+    {
+      "path": ".github/workflows/rust.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fd45e090561a4fbafa690faa37c94f3a7a10313",
+      "size": 316,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9fd45e090561a4fbafa690faa37c94f3a7a10313"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd98ad53999ee5ed4b412abc16b95cd3bed5dd90",
+      "size": 138,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bd98ad53999ee5ed4b412abc16b95cd3bed5dd90"
+    },
+    {
+      "path": "Cargo.lock",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9442d1648c78b86eab48e21733d29bedd0c5cda4",
+      "size": 56225,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9442d1648c78b86eab48e21733d29bedd0c5cda4"
+    },
+    {
+      "path": "Cargo.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e6720068406241f41efd29249f621ac708e31c9",
+      "size": 1439,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8e6720068406241f41efd29249f621ac708e31c9"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c93f45654687732c6b9b568186deb766f78a81c",
+      "size": 483,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5c93f45654687732c6b9b568186deb766f78a81c"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f7b460d99f2d8dabc348f45cf9f19a74e621800",
+      "size": 30478,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4f7b460d99f2d8dabc348f45cf9f19a74e621800"
+    },
+    {
+      "path": "build.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90e329dd49dd7d2fb1432ff4df490eed1d6430fc",
+      "size": 2747,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/90e329dd49dd7d2fb1432ff4df490eed1d6430fc"
+    },
+    {
+      "path": "clippy.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09f6e8c9589b3cda48a17fab33f6d611bc35ae52",
+      "size": 65,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/09f6e8c9589b3cda48a17fab33f6d611bc35ae52"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "707c138d8cd8e0e02dc832cf88291c4f69b1e494",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/707c138d8cd8e0e02dc832cf88291c4f69b1e494"
+    },
+    {
+      "path": "docs/API.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2616151c0840cec86db9e511201378bdb38fd313",
+      "size": 149332,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2616151c0840cec86db9e511201378bdb38fd313"
+    },
+    {
+      "path": "examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3f5e3ea634312bc8fc7015b4b4718fa766bfa8fe",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/3f5e3ea634312bc8fc7015b4b4718fa766bfa8fe"
+    },
+    {
+      "path": "examples/basic.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6eff68522302d0d5391745820fd46efe04965002",
+      "size": 3059,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6eff68522302d0d5391745820fd46efe04965002"
+    },
+    {
+      "path": "examples/search_test.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "460196bbdde1673f2d4405e000852959de8c38cc",
+      "size": 4151,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/460196bbdde1673f2d4405e000852959de8c38cc"
+    },
+    {
+      "path": "rustfmt.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dce363edf5dcc335d4d4f6f8b5ad923a550335f2",
+      "size": 65,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dce363edf5dcc335d4d4f6f8b5ad923a550335f2"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0b7e9612eb8bf5db09382ad44b2cb74337510cf8",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/0b7e9612eb8bf5db09382ad44b2cb74337510cf8"
+    },
+    {
+      "path": "src/api",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "130d9496f671f25b980bce8662175fdb55e4dc93",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/130d9496f671f25b980bce8662175fdb55e4dc93"
+    },
+    {
+      "path": "src/api/activate_init_profile.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7551d8c412a5dae99e55e8ad793f453c37a5137e",
+      "size": 626,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7551d8c412a5dae99e55e8ad793f453c37a5137e"
+    },
+    {
+      "path": "src/api/aidj_content_rcmd.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97d52d695fdd2da44aefe87a7a33035eba7d21ca",
+      "size": 1322,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/97d52d695fdd2da44aefe87a7a33035eba7d21ca"
+    },
+    {
+      "path": "src/api/album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4523fd9d905c9d49955a6e9750da30a33753a703",
+      "size": 525,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4523fd9d905c9d49955a6e9750da30a33753a703"
+    },
+    {
+      "path": "src/api/album_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d80b3f36738601d640fca742eaa68181048a05dc",
+      "size": 615,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d80b3f36738601d640fca742eaa68181048a05dc"
+    },
+    {
+      "path": "src/api/album_detail_dynamic.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c36104b96088b5c264200edb87225dbbf3eb2fc",
+      "size": 607,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3c36104b96088b5c264200edb87225dbbf3eb2fc"
+    },
+    {
+      "path": "src/api/album_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ff6bfd1d842fe3822b664ced266a64aedab7b3f",
+      "size": 833,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9ff6bfd1d842fe3822b664ced266a64aedab7b3f"
+    },
+    {
+      "path": "src/api/album_list_style.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4c91c28bd380d025e1c2abd7bf72dc7775177b3",
+      "size": 814,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e4c91c28bd380d025e1c2abd7bf72dc7775177b3"
+    },
+    {
+      "path": "src/api/album_new.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9efcc6c74f5cf1d3293185ce6aca5e2fec0a703f",
+      "size": 699,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9efcc6c74f5cf1d3293185ce6aca5e2fec0a703f"
+    },
+    {
+      "path": "src/api/album_newest.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49f3e056fc112a325bbdd87667b5d3eede078f90",
+      "size": 518,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/49f3e056fc112a325bbdd87667b5d3eede078f90"
+    },
+    {
+      "path": "src/api/album_privilege.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc598860cfb1b21ab62b94f9c30974ff93499d09",
+      "size": 608,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bc598860cfb1b21ab62b94f9c30974ff93499d09"
+    },
+    {
+      "path": "src/api/album_songsaleboard.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3907182a345c2775f53da2529889f0d24d3b4262",
+      "size": 887,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3907182a345c2775f53da2529889f0d24d3b4262"
+    },
+    {
+      "path": "src/api/album_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f0886111ff5921b296d0429d05946a975b4662a",
+      "size": 691,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6f0886111ff5921b296d0429d05946a975b4662a"
+    },
+    {
+      "path": "src/api/album_sublist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a89330293540dbe78bebd36037fa3c91f7d24ff",
+      "size": 727,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8a89330293540dbe78bebd36037fa3c91f7d24ff"
+    },
+    {
+      "path": "src/api/api.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47643155eb83d7c133f302e6b6c5eaaa533308ba",
+      "size": 735,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/47643155eb83d7c133f302e6b6c5eaaa533308ba"
+    },
+    {
+      "path": "src/api/artist_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5156110aaf509c937f8df5f859647fa3accd1a80",
+      "size": 744,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5156110aaf509c937f8df5f859647fa3accd1a80"
+    },
+    {
+      "path": "src/api/artist_desc.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ecaffca0916fb975cec206a1b3ba148facea52f",
+      "size": 567,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9ecaffca0916fb975cec206a1b3ba148facea52f"
+    },
+    {
+      "path": "src/api/artist_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7b36d9609c861a3bc5c3b4189658285025f2b37",
+      "size": 578,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b7b36d9609c861a3bc5c3b4189658285025f2b37"
+    },
+    {
+      "path": "src/api/artist_detail_dynamic.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f53ef25f57cd12924ea701641e5803b839c49ba",
+      "size": 615,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9f53ef25f57cd12924ea701641e5803b839c49ba"
+    },
+    {
+      "path": "src/api/artist_fans.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fef478519e366aadb5fe3ed859e50b5b8d04e17",
+      "size": 664,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8fef478519e366aadb5fe3ed859e50b5b8d04e17"
+    },
+    {
+      "path": "src/api/artist_follow_count.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef1d22411e81c7ba1ec32f570f73f7bd0be1fed6",
+      "size": 607,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ef1d22411e81c7ba1ec32f570f73f7bd0be1fed6"
+    },
+    {
+      "path": "src/api/artist_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "992544a25c90d8599460e043657e78490666ab40",
+      "size": 1186,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/992544a25c90d8599460e043657e78490666ab40"
+    },
+    {
+      "path": "src/api/artist_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6326ce177fb9ce78214dc16fb4a5a001c5f0f69d",
+      "size": 694,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6326ce177fb9ce78214dc16fb4a5a001c5f0f69d"
+    },
+    {
+      "path": "src/api/artist_new_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dab7954b973839e42665d51fe6a2f7333c1791c",
+      "size": 736,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6dab7954b973839e42665d51fe6a2f7333c1791c"
+    },
+    {
+      "path": "src/api/artist_new_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15c94058629f0323d1b64369ec20a3cdad4701cf",
+      "size": 744,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/15c94058629f0323d1b64369ec20a3cdad4701cf"
+    },
+    {
+      "path": "src/api/artist_songs.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46b618b5256e543b0fd9e9faa85709c4f206cade",
+      "size": 846,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/46b618b5256e543b0fd9e9faa85709c4f206cade"
+    },
+    {
+      "path": "src/api/artist_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e951233bc221c099d2f5a06ce814f730b0e7556d",
+      "size": 768,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e951233bc221c099d2f5a06ce814f730b0e7556d"
+    },
+    {
+      "path": "src/api/artist_sublist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e696aa073a9a383e9649ced7e7982b37fe394f55",
+      "size": 731,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e696aa073a9a383e9649ced7e7982b37fe394f55"
+    },
+    {
+      "path": "src/api/artist_top_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02974a0da3b03794f5982b81a4e591d0bb40a69e",
+      "size": 587,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/02974a0da3b03794f5982b81a4e591d0bb40a69e"
+    },
+    {
+      "path": "src/api/artist_video.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca6e4207d1109dadd90eb6045d77a647e4ad790b",
+      "size": 917,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ca6e4207d1109dadd90eb6045d77a647e4ad790b"
+    },
+    {
+      "path": "src/api/artists.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77f8a7e917c257aff138a89defb2c56be06054fc",
+      "size": 532,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/77f8a7e917c257aff138a89defb2c56be06054fc"
+    },
+    {
+      "path": "src/api/audio_match.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92252b71564f36d596c7a33e6182d5605a08d290",
+      "size": 1232,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/92252b71564f36d596c7a33e6182d5605a08d290"
+    },
+    {
+      "path": "src/api/avatar_upload.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50ae7098bca04571ec10363085494ae9f87ad3b4",
+      "size": 2983,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/50ae7098bca04571ec10363085494ae9f87ad3b4"
+    },
+    {
+      "path": "src/api/banner.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "208e496490376181b0889cef77d750c72e4fbb2b",
+      "size": 795,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/208e496490376181b0889cef77d750c72e4fbb2b"
+    },
+    {
+      "path": "src/api/batch.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfcf21db31e0b1a90f3e627c49e6b9bcc2b6ef9e",
+      "size": 770,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dfcf21db31e0b1a90f3e627c49e6b9bcc2b6ef9e"
+    },
+    {
+      "path": "src/api/broadcast_category_region_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2caa403528297fbac41699738987b155a112c9d",
+      "size": 634,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d2caa403528297fbac41699738987b155a112c9d"
+    },
+    {
+      "path": "src/api/broadcast_channel_collect_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50bc4441f18850a27ef89c52f672ebc2bab6d85b",
+      "size": 799,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/50bc4441f18850a27ef89c52f672ebc2bab6d85b"
+    },
+    {
+      "path": "src/api/broadcast_channel_currentinfo.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2eb7b58658f1485c5a5af7e3a30a1cbfe53fe72d",
+      "size": 677,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2eb7b58658f1485c5a5af7e3a30a1cbfe53fe72d"
+    },
+    {
+      "path": "src/api/broadcast_channel_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7de0928a7e844d064106584c34f6ade0dcecd350",
+      "size": 865,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7de0928a7e844d064106584c34f6ade0dcecd350"
+    },
+    {
+      "path": "src/api/broadcast_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfb7a640b171d84020b29db2a911394ab0457b59",
+      "size": 860,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bfb7a640b171d84020b29db2a911394ab0457b59"
+    },
+    {
+      "path": "src/api/calendar.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a23d1477272cabd200365fe848da7e0683ba4006",
+      "size": 749,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a23d1477272cabd200365fe848da7e0683ba4006"
+    },
+    {
+      "path": "src/api/captcha_sent.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0254dd89887dad76b8e2db71af430aebfdbcf5d",
+      "size": 692,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c0254dd89887dad76b8e2db71af430aebfdbcf5d"
+    },
+    {
+      "path": "src/api/captcha_verify.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "997929abc4ff1448feaab4013a096fb9bd8c4bf0",
+      "size": 708,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/997929abc4ff1448feaab4013a096fb9bd8c4bf0"
+    },
+    {
+      "path": "src/api/cellphone_existence_check.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ed9eaf7ff037829a449ceddba4bfda75d3c54d4",
+      "size": 744,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6ed9eaf7ff037829a449ceddba4bfda75d3c54d4"
+    },
+    {
+      "path": "src/api/check_music.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dce0baaafced9d4580065adaeb355e80dee42b71",
+      "size": 803,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dce0baaafced9d4580065adaeb355e80dee42b71"
+    },
+    {
+      "path": "src/api/cloud.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f27fd4cab84aadab8a82f1ccf705bf7f4e90510a",
+      "size": 2373,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f27fd4cab84aadab8a82f1ccf705bf7f4e90510a"
+    },
+    {
+      "path": "src/api/cloud_import.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fac200cca49857eada2d336b6d088bb9c35ac96",
+      "size": 1805,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1fac200cca49857eada2d336b6d088bb9c35ac96"
+    },
+    {
+      "path": "src/api/cloud_lyric_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92a47b13d3761f1c9b954b5855a55dc13687ff58",
+      "size": 681,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/92a47b13d3761f1c9b954b5855a55dc13687ff58"
+    },
+    {
+      "path": "src/api/cloud_match.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ba8640fb0d547f5daae478f89e6b54da19dfbf2",
+      "size": 692,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9ba8640fb0d547f5daae478f89e6b54da19dfbf2"
+    },
+    {
+      "path": "src/api/cloud_upload_complete.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4be5ad1429e0bec4f6d0eb6b00f09c71c01a3a7",
+      "size": 1768,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d4be5ad1429e0bec4f6d0eb6b00f09c71c01a3a7"
+    },
+    {
+      "path": "src/api/cloud_upload_token.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed7602e2373f8cec046d6d5b498d31694deeb856",
+      "size": 2080,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ed7602e2373f8cec046d6d5b498d31694deeb856"
+    },
+    {
+      "path": "src/api/cloudsearch.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c425b5030015e5543a03ecb806f72ea5e9363bc",
+      "size": 833,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7c425b5030015e5543a03ecb806f72ea5e9363bc"
+    },
+    {
+      "path": "src/api/comment.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1b3b1403b572d6b3b98970f71fb283f34971e27",
+      "size": 1564,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d1b3b1403b572d6b3b98970f71fb283f34971e27"
+    },
+    {
+      "path": "src/api/comment_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85c7be29f653577a542ce39a2708f372284f00f6",
+      "size": 861,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/85c7be29f653577a542ce39a2708f372284f00f6"
+    },
+    {
+      "path": "src/api/comment_delete.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e3912169a3e02f2e11afde94991a51ac564ec696",
+      "size": 648,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e3912169a3e02f2e11afde94991a51ac564ec696"
+    },
+    {
+      "path": "src/api/comment_dj.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b0a9c97ae4c915d34a60c6fdbb97492466bf355",
+      "size": 767,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9b0a9c97ae4c915d34a60c6fdbb97492466bf355"
+    },
+    {
+      "path": "src/api/comment_event.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c71a15a6eecd24edcb4665a2ec7ed3de43f786c9",
+      "size": 742,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c71a15a6eecd24edcb4665a2ec7ed3de43f786c9"
+    },
+    {
+      "path": "src/api/comment_floor.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51465762c6df67cae2d9f1655bf28d63af8f4dd3",
+      "size": 1066,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/51465762c6df67cae2d9f1655bf28d63af8f4dd3"
+    },
+    {
+      "path": "src/api/comment_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "211d1fc2e83ac115654289c0fa4659956e77a15e",
+      "size": 1106,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/211d1fc2e83ac115654289c0fa4659956e77a15e"
+    },
+    {
+      "path": "src/api/comment_hug_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dc1d690f7353bba0e75dda39453c895eee1fcfd",
+      "size": 1282,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3dc1d690f7353bba0e75dda39453c895eee1fcfd"
+    },
+    {
+      "path": "src/api/comment_info_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b25d008a732f2abd06c2e0990c39736027632b0",
+      "size": 1306,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7b25d008a732f2abd06c2e0990c39736027632b0"
+    },
+    {
+      "path": "src/api/comment_like.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebf0806014556a30544b94931198199e7de928bc",
+      "size": 1006,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ebf0806014556a30544b94931198199e7de928bc"
+    },
+    {
+      "path": "src/api/comment_music.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efc6512e82da003c37380fb83e608ceb2cabae9c",
+      "size": 861,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/efc6512e82da003c37380fb83e608ceb2cabae9c"
+    },
+    {
+      "path": "src/api/comment_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "616339e950bf8d73c95ffc9f8922cc9a7f70fc62",
+      "size": 846,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/616339e950bf8d73c95ffc9f8922cc9a7f70fc62"
+    },
+    {
+      "path": "src/api/comment_new.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0f11b97b2584612c3c45d853ed3b0b374313e9b",
+      "size": 1689,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e0f11b97b2584612c3c45d853ed3b0b374313e9b"
+    },
+    {
+      "path": "src/api/comment_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5287df3cd41d164388dc3a05d6fa442fbc1495f6",
+      "size": 870,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5287df3cd41d164388dc3a05d6fa442fbc1495f6"
+    },
+    {
+      "path": "src/api/comment_reply.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffa8db66f6f9cefcb9373ba6e8168597bd68d9fb",
+      "size": 763,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ffa8db66f6f9cefcb9373ba6e8168597bd68d9fb"
+    },
+    {
+      "path": "src/api/comment_video.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "519a6dbcdbfc584b73653713efe93a27a07fb5b5",
+      "size": 862,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/519a6dbcdbfc584b73653713efe93a27a07fb5b5"
+    },
+    {
+      "path": "src/api/countries_code_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5366a39f5c53403c2599a1b3ed561c37a969ec7a",
+      "size": 553,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5366a39f5c53403c2599a1b3ed561c37a969ec7a"
+    },
+    {
+      "path": "src/api/creator_authinfo_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "690e5b2ce814d5843b3d7d643b665d9985f6d37a",
+      "size": 577,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/690e5b2ce814d5843b3d7d643b665d9985f6d37a"
+    },
+    {
+      "path": "src/api/daily_signin.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2b7deb9c1f79284f9c86b73e5d7cc2eff1dfd10",
+      "size": 602,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f2b7deb9c1f79284f9c86b73e5d7cc2eff1dfd10"
+    },
+    {
+      "path": "src/api/digital_album_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d295a6fea4e5d003c9a653ba093d16c3347ca1e",
+      "size": 611,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2d295a6fea4e5d003c9a653ba093d16c3347ca1e"
+    },
+    {
+      "path": "src/api/digital_album_ordering.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "677e72313f01319e3ee957b2acefb0c4434ad3db",
+      "size": 937,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/677e72313f01319e3ee957b2acefb0c4434ad3db"
+    },
+    {
+      "path": "src/api/digital_album_purchased.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf9d3fef9e1d9d8f3b8886e4c1d957c2a3acdb06",
+      "size": 758,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cf9d3fef9e1d9d8f3b8886e4c1d957c2a3acdb06"
+    },
+    {
+      "path": "src/api/digital_album_sales.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e09fd194e3e4739ef3f982435cfffa4fcf455df6",
+      "size": 626,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e09fd194e3e4739ef3f982435cfffa4fcf455df6"
+    },
+    {
+      "path": "src/api/dj_banner.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d00038bd7b9aa8fb9d842831547477eeba2d0c7e",
+      "size": 511,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d00038bd7b9aa8fb9d842831547477eeba2d0c7e"
+    },
+    {
+      "path": "src/api/dj_category_excludehot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08c0167bf71406dda79d18f2f529cece29cf328c",
+      "size": 575,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/08c0167bf71406dda79d18f2f529cece29cf328c"
+    },
+    {
+      "path": "src/api/dj_category_recommend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f99fcf43fd28214b38008378e7fe2473131cde6a",
+      "size": 570,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f99fcf43fd28214b38008378e7fe2473131cde6a"
+    },
+    {
+      "path": "src/api/dj_catelist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f65cc2ca669b9a07b9b1596b4974d1ef5678a01",
+      "size": 529,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0f65cc2ca669b9a07b9b1596b4974d1ef5678a01"
+    },
+    {
+      "path": "src/api/dj_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f9d96116ac938ac3943217acbfd1fb6fbab39e5",
+      "size": 557,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0f9d96116ac938ac3943217acbfd1fb6fbab39e5"
+    },
+    {
+      "path": "src/api/dj_difm_all_style_channel.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "222a699e4ee0b363692ab8f2132863406610a195",
+      "size": 644,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/222a699e4ee0b363692ab8f2132863406610a195"
+    },
+    {
+      "path": "src/api/dj_difm_channel_subscribe.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce054680f43514b6f0bb39644917ceaaa6f6c7cc",
+      "size": 640,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ce054680f43514b6f0bb39644917ceaaa6f6c7cc"
+    },
+    {
+      "path": "src/api/dj_difm_channel_unsubscribe.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e328ef27872294b75babec9c651d4cdee0dd1721",
+      "size": 660,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e328ef27872294b75babec9c651d4cdee0dd1721"
+    },
+    {
+      "path": "src/api/dj_difm_playing_tracks_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6fc1b9938acf00661f43ad59e52daa4a98bc662a",
+      "size": 818,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6fc1b9938acf00661f43ad59e52daa4a98bc662a"
+    },
+    {
+      "path": "src/api/dj_difm_subscribe_channels_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72f4539f48be087a5baec9713157ccd274a8856d",
+      "size": 676,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/72f4539f48be087a5baec9713157ccd274a8856d"
+    },
+    {
+      "path": "src/api/dj_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35d4765dfbc1eb20c653f96e0fbfe3fe969dcb20",
+      "size": 662,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/35d4765dfbc1eb20c653f96e0fbfe3fe969dcb20"
+    },
+    {
+      "path": "src/api/dj_paygift.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f73dd39223162971586c26809c67454b0daab49f",
+      "size": 711,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f73dd39223162971586c26809c67454b0daab49f"
+    },
+    {
+      "path": "src/api/dj_personalize_recommend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee5812b4b6d280a04e5426e637b7cff3c05df811",
+      "size": 657,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ee5812b4b6d280a04e5426e637b7cff3c05df811"
+    },
+    {
+      "path": "src/api/dj_program.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1746f59aa220e848e1bf04f3d1f3d38d80f06a27",
+      "size": 798,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1746f59aa220e848e1bf04f3d1f3d38d80f06a27"
+    },
+    {
+      "path": "src/api/dj_program_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cd9b6a6cc21340e52aad1cc093090b5899bdea5",
+      "size": 595,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2cd9b6a6cc21340e52aad1cc093090b5899bdea5"
+    },
+    {
+      "path": "src/api/dj_program_toplist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f861595045f555308cd77b0b73868ceed5a506f",
+      "size": 710,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0f861595045f555308cd77b0b73868ceed5a506f"
+    },
+    {
+      "path": "src/api/dj_program_toplist_hours.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cee961a5cf65f886c736e76635ebe550a49f26a",
+      "size": 670,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4cee961a5cf65f886c736e76635ebe550a49f26a"
+    },
+    {
+      "path": "src/api/dj_radio_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20580fac4adbd26a4c582a6e4f7e1fc50f11834e",
+      "size": 697,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/20580fac4adbd26a4c582a6e4f7e1fc50f11834e"
+    },
+    {
+      "path": "src/api/dj_radio_top.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47e8509f60f5f5a67728afdf37810f5fcb97f64d",
+      "size": 867,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/47e8509f60f5f5a67728afdf37810f5fcb97f64d"
+    },
+    {
+      "path": "src/api/dj_recommend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30bc5bcac06b6e1d6fe706b6f450a317fdd02ca7",
+      "size": 520,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/30bc5bcac06b6e1d6fe706b6f450a317fdd02ca7"
+    },
+    {
+      "path": "src/api/dj_recommend_type.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8196b0f05f99aa3d5319513d0d42d7c107686df5",
+      "size": 601,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8196b0f05f99aa3d5319513d0d42d7c107686df5"
+    },
+    {
+      "path": "src/api/dj_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a50b4d5b8d97409ce29b69bf654f7749b06b2497",
+      "size": 685,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a50b4d5b8d97409ce29b69bf654f7749b06b2497"
+    },
+    {
+      "path": "src/api/dj_sublist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3687a07a6e1e5a8cd7338ea9f035aa4dd7fd1e23",
+      "size": 719,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3687a07a6e1e5a8cd7338ea9f035aa4dd7fd1e23"
+    },
+    {
+      "path": "src/api/dj_subscriber.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25193af34a6d81e9eb78c1249ae2e9056ef45d4b",
+      "size": 717,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/25193af34a6d81e9eb78c1249ae2e9056ef45d4b"
+    },
+    {
+      "path": "src/api/dj_today_perfered.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3647405c4972ebbfca5e1ac9d34e72586ed80d6",
+      "size": 637,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b3647405c4972ebbfca5e1ac9d34e72586ed80d6"
+    },
+    {
+      "path": "src/api/dj_toplist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb180a92bb32146bc34e78469e80c9cb496c1a39",
+      "size": 867,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cb180a92bb32146bc34e78469e80c9cb496c1a39"
+    },
+    {
+      "path": "src/api/dj_toplist_hours.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d249684fc8ef5f65c8f1183bab6674031a4db9cc",
+      "size": 639,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d249684fc8ef5f65c8f1183bab6674031a4db9cc"
+    },
+    {
+      "path": "src/api/dj_toplist_newcomer.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d59c9ab07e234d56f00b1416a400c96be16e5cd",
+      "size": 714,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6d59c9ab07e234d56f00b1416a400c96be16e5cd"
+    },
+    {
+      "path": "src/api/dj_toplist_pay.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf9ca6abc67594635560677d215614a3fa49eb29",
+      "size": 614,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bf9ca6abc67594635560677d215614a3fa49eb29"
+    },
+    {
+      "path": "src/api/dj_toplist_popular.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "480254df02c48971d7b66e2a4f37493561f6c70d",
+      "size": 643,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/480254df02c48971d7b66e2a4f37493561f6c70d"
+    },
+    {
+      "path": "src/api/eapi_decrypt.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b5af398bf2144855a45adfcc9cf19a10688b626",
+      "size": 1631,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6b5af398bf2144855a45adfcc9cf19a10688b626"
+    },
+    {
+      "path": "src/api/event.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2181627cb9a32f31447186a33a5ab4c54bfd8e9a",
+      "size": 663,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2181627cb9a32f31447186a33a5ab4c54bfd8e9a"
+    },
+    {
+      "path": "src/api/event_del.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ef46f534d808d1f2d66bc800f7013ec66e4161f",
+      "size": 556,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4ef46f534d808d1f2d66bc800f7013ec66e4161f"
+    },
+    {
+      "path": "src/api/event_forward.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "994207057c54abb8f9798113e22303dac0907963",
+      "size": 680,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/994207057c54abb8f9798113e22303dac0907963"
+    },
+    {
+      "path": "src/api/fanscenter_basicinfo_age_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "308dc58eae31fa41e3370ab9d487eb0824878851",
+      "size": 587,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/308dc58eae31fa41e3370ab9d487eb0824878851"
+    },
+    {
+      "path": "src/api/fanscenter_basicinfo_gender_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e30f290875ca58c8af9c0f446a5afa87e8c2f77",
+      "size": 599,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3e30f290875ca58c8af9c0f446a5afa87e8c2f77"
+    },
+    {
+      "path": "src/api/fanscenter_basicinfo_province_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df4c886f8a58dc88afe7fafc74fe08577e51464a",
+      "size": 607,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/df4c886f8a58dc88afe7fafc74fe08577e51464a"
+    },
+    {
+      "path": "src/api/fanscenter_overview_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "761b876b8c6395f8bb46bf85c8aae66330d43ceb",
+      "size": 555,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/761b876b8c6395f8bb46bf85c8aae66330d43ceb"
+    },
+    {
+      "path": "src/api/fanscenter_trend_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "254bc73de00dd7dbcb6398307182525aae7dd8da",
+      "size": 710,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/254bc73de00dd7dbcb6398307182525aae7dd8da"
+    },
+    {
+      "path": "src/api/fm_trash.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "badd828cc2b5c37d55d0cb2afb1659a9afd3366f",
+      "size": 678,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/badd828cc2b5c37d55d0cb2afb1659a9afd3366f"
+    },
+    {
+      "path": "src/api/follow.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a017e4d2304015050f997365b597d09defb607c2",
+      "size": 665,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a017e4d2304015050f997365b597d09defb607c2"
+    },
+    {
+      "path": "src/api/get_userids.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eee0d28fa4e2e1d3b23e9e20bcd924f163496c3a",
+      "size": 611,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/eee0d28fa4e2e1d3b23e9e20bcd924f163496c3a"
+    },
+    {
+      "path": "src/api/history_recommend_songs.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaadd4ff03842af57aed160a2717f5f4bde6031d",
+      "size": 585,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/aaadd4ff03842af57aed160a2717f5f4bde6031d"
+    },
+    {
+      "path": "src/api/history_recommend_songs_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ca574759dc7c381106ec50af9814a4aca58c9bf",
+      "size": 684,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9ca574759dc7c381106ec50af9814a4aca58c9bf"
+    },
+    {
+      "path": "src/api/homepage_block_page.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2a5080bd7c5d0d123fbee7b2401bf206a06fd92",
+      "size": 670,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f2a5080bd7c5d0d123fbee7b2401bf206a06fd92"
+    },
+    {
+      "path": "src/api/homepage_dragon_ball.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb187e33dcca72036c71d59e2e4e37df5bca29cb",
+      "size": 614,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fb187e33dcca72036c71d59e2e4e37df5bca29cb"
+    },
+    {
+      "path": "src/api/hot_topic.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e812e081968ae424d8486a6f9aff8fd9f102e74c",
+      "size": 621,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e812e081968ae424d8486a6f9aff8fd9f102e74c"
+    },
+    {
+      "path": "src/api/hug_comment.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbdbbfa9801ffabde102c5dffde1138794e117a3",
+      "size": 986,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fbdbbfa9801ffabde102c5dffde1138794e117a3"
+    },
+    {
+      "path": "src/api/inner_version.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69fc3ce62bc14cf7086a05a8039d9fd3b26f59b3",
+      "size": 592,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/69fc3ce62bc14cf7086a05a8039d9fd3b26f59b3"
+    },
+    {
+      "path": "src/api/like.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a88e64960f5a45be1e3256501ee1862f17a22ba",
+      "size": 629,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0a88e64960f5a45be1e3256501ee1862f17a22ba"
+    },
+    {
+      "path": "src/api/likelist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbc3a2d85c897e1d36a6fbc9a0b86ad216630ff6",
+      "size": 570,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dbc3a2d85c897e1d36a6fbc9a0b86ad216630ff6"
+    },
+    {
+      "path": "src/api/listen_data_realtime_report.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4b014bb23531c931c2fe3bedf033aebe4fdcb6f",
+      "size": 707,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a4b014bb23531c931c2fe3bedf033aebe4fdcb6f"
+    },
+    {
+      "path": "src/api/listen_data_report.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b29e044ac8b20b0cdfe93b4a9a90fe01f62a9ba4",
+      "size": 719,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b29e044ac8b20b0cdfe93b4a9a90fe01f62a9ba4"
+    },
+    {
+      "path": "src/api/listen_data_today_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f3c54841436230be3ea11d364a82a359b93eeac",
+      "size": 613,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5f3c54841436230be3ea11d364a82a359b93eeac"
+    },
+    {
+      "path": "src/api/listen_data_total.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1ff84ed14b879f240f082342d1c6ff601b14ce2",
+      "size": 589,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d1ff84ed14b879f240f082342d1c6ff601b14ce2"
+    },
+    {
+      "path": "src/api/listen_data_year_report.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0a3f68500ce5156baf0556018040232c2a190a3",
+      "size": 619,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a0a3f68500ce5156baf0556018040232c2a190a3"
+    },
+    {
+      "path": "src/api/listentogether_accept.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf3ee2a117a953909410c76d785ae2f94c3b6074",
+      "size": 735,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cf3ee2a117a953909410c76d785ae2f94c3b6074"
+    },
+    {
+      "path": "src/api/listentogether_end.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2a66c7d4513bb3877a80d52ec0315387844380f",
+      "size": 617,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c2a66c7d4513bb3877a80d52ec0315387844380f"
+    },
+    {
+      "path": "src/api/listentogether_heatbeat.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1322d4e2bbb728496fe42486cb66fb1f42c2cc0a",
+      "size": 797,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1322d4e2bbb728496fe42486cb66fb1f42c2cc0a"
+    },
+    {
+      "path": "src/api/listentogether_play_command.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c2107cb2ac9db8607d52133269e73334b8bfebe",
+      "size": 1121,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2c2107cb2ac9db8607d52133269e73334b8bfebe"
+    },
+    {
+      "path": "src/api/listentogether_room_check.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa6dbcb78311d735ba87ed798fe6cf558c42f8bf",
+      "size": 642,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/aa6dbcb78311d735ba87ed798fe6cf558c42f8bf"
+    },
+    {
+      "path": "src/api/listentogether_room_create.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff7c22bfbe6a3530bebfcb6e676610bdcd238634",
+      "size": 634,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ff7c22bfbe6a3530bebfcb6e676610bdcd238634"
+    },
+    {
+      "path": "src/api/listentogether_status.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8aecc711c6992e33f1a602c885c2235276e9c41c",
+      "size": 559,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8aecc711c6992e33f1a602c885c2235276e9c41c"
+    },
+    {
+      "path": "src/api/listentogether_sync_list_command.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13f51464bb160e8fa718ac33936f1cf455b5c2a7",
+      "size": 1429,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/13f51464bb160e8fa718ac33936f1cf455b5c2a7"
+    },
+    {
+      "path": "src/api/listentogether_sync_playlist_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bcb193afdcbce637c07df53908bc353873d0c71",
+      "size": 682,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9bcb193afdcbce637c07df53908bc353873d0c71"
+    },
+    {
+      "path": "src/api/login.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e89e2c55af3043a20bb6f24ecdcf8423b5d02a3",
+      "size": 1389,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2e89e2c55af3043a20bb6f24ecdcf8423b5d02a3"
+    },
+    {
+      "path": "src/api/login_cellphone.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1d2ba7efb49a71bb1a94934bf3367c983a071b7",
+      "size": 1497,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b1d2ba7efb49a71bb1a94934bf3367c983a071b7"
+    },
+    {
+      "path": "src/api/login_qr_check.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a3f1649be2f5b3f7481ccc85b5d270dde66e762",
+      "size": 640,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7a3f1649be2f5b3f7481ccc85b5d270dde66e762"
+    },
+    {
+      "path": "src/api/login_qr_create.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a0f2dfb0115aa5af6fa09ecdfb3552ce794244e",
+      "size": 892,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7a0f2dfb0115aa5af6fa09ecdfb3552ce794244e"
+    },
+    {
+      "path": "src/api/login_qr_key.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ccfa0caa1618b1a7c0a0744bab6574a5ee00666",
+      "size": 570,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8ccfa0caa1618b1a7c0a0744bab6574a5ee00666"
+    },
+    {
+      "path": "src/api/login_refresh.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdcdd1cb6e5733f124bac16b9810e6ad230188d1",
+      "size": 526,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fdcdd1cb6e5733f124bac16b9810e6ad230188d1"
+    },
+    {
+      "path": "src/api/login_status.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e958096aa6d13c272ab92bfb1a78cca588661c4e",
+      "size": 519,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e958096aa6d13c272ab92bfb1a78cca588661c4e"
+    },
+    {
+      "path": "src/api/logout.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb31f3297f9ff46759003672e5b378d3fadf7b5a",
+      "size": 449,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bb31f3297f9ff46759003672e5b378d3fadf7b5a"
+    },
+    {
+      "path": "src/api/lyric.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ccde6d687750ccff18e4804e2d87a28b675a2e5",
+      "size": 652,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7ccde6d687750ccff18e4804e2d87a28b675a2e5"
+    },
+    {
+      "path": "src/api/lyric_new.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1810c154c43d7978ed43b87d5c35456fe89cc43f",
+      "size": 760,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1810c154c43d7978ed43b87d5c35456fe89cc43f"
+    },
+    {
+      "path": "src/api/mlog_music_rcmd.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9943da63ed243b1fe98a6a7572432c76c04c520e",
+      "size": 899,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9943da63ed243b1fe98a6a7572432c76c04c520e"
+    },
+    {
+      "path": "src/api/mlog_to_video.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22072782e5c6dd2ce8b852122bb3d0f3d05255e3",
+      "size": 602,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/22072782e5c6dd2ce8b852122bb3d0f3d05255e3"
+    },
+    {
+      "path": "src/api/mlog_url.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df1e0e530f09954be40052447d759ace8721a0a5",
+      "size": 657,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/df1e0e530f09954be40052447d759ace8721a0a5"
+    },
+    {
+      "path": "src/api/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78253eaa8aeb5218dd2a00453bb8675116d99b1d",
+      "size": 12140,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/78253eaa8aeb5218dd2a00453bb8675116d99b1d"
+    },
+    {
+      "path": "src/api/msg_comments.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bcff12a2e252f58342b98f752595fbc8697dec0",
+      "size": 762,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4bcff12a2e252f58342b98f752595fbc8697dec0"
+    },
+    {
+      "path": "src/api/msg_forwards.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f584aac91eaf169073c4b97447eabd65797ddca",
+      "size": 691,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8f584aac91eaf169073c4b97447eabd65797ddca"
+    },
+    {
+      "path": "src/api/msg_notices.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23e5bc62c3f878a2a5d376565bd49d1b9535def4",
+      "size": 621,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/23e5bc62c3f878a2a5d376565bd49d1b9535def4"
+    },
+    {
+      "path": "src/api/msg_private.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "206f3cd076acf32170b20e4df3978da58afa2d7d",
+      "size": 709,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/206f3cd076acf32170b20e4df3978da58afa2d7d"
+    },
+    {
+      "path": "src/api/msg_private_history.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75b343c3ad4e713d5862fd1b3e7ddd3b1ef0a9e3",
+      "size": 781,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/75b343c3ad4e713d5862fd1b3e7ddd3b1ef0a9e3"
+    },
+    {
+      "path": "src/api/msg_recentcontact.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75ff82355db118ba19d25542488b5fe8a2d7fb8d",
+      "size": 536,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/75ff82355db118ba19d25542488b5fe8a2d7fb8d"
+    },
+    {
+      "path": "src/api/music_first_listen_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "909fd74ed6386d5572e6bbb0ac0667546281a168",
+      "size": 626,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/909fd74ed6386d5572e6bbb0ac0667546281a168"
+    },
+    {
+      "path": "src/api/musician_cloudbean.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ed2fb9696e1806ce8cddb2d0f112013fe7a3e9b",
+      "size": 537,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9ed2fb9696e1806ce8cddb2d0f112013fe7a3e9b"
+    },
+    {
+      "path": "src/api/musician_cloudbean_obtain.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "647f29bcb1688faa8f7ea2fdcfee5ba3c95457ad",
+      "size": 695,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/647f29bcb1688faa8f7ea2fdcfee5ba3c95457ad"
+    },
+    {
+      "path": "src/api/musician_data_overview.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce0873166f02212b7f73197507d39d86a0f364d2",
+      "size": 592,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ce0873166f02212b7f73197507d39d86a0f364d2"
+    },
+    {
+      "path": "src/api/musician_play_trend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9e123aeef658b051feffe2a8792466032dc25c3",
+      "size": 719,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f9e123aeef658b051feffe2a8792466032dc25c3"
+    },
+    {
+      "path": "src/api/musician_sign.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf422dc6eebb0e792bb4ee92383482fac1f98007",
+      "size": 528,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cf422dc6eebb0e792bb4ee92383482fac1f98007"
+    },
+    {
+      "path": "src/api/musician_tasks.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df71a3320877ad6ddfb4dfa02b379304567adb7d",
+      "size": 562,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/df71a3320877ad6ddfb4dfa02b379304567adb7d"
+    },
+    {
+      "path": "src/api/musician_tasks_new.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36a9fdc49efe03dcd2fb133476c43b76d0a9071d",
+      "size": 584,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/36a9fdc49efe03dcd2fb133476c43b76d0a9071d"
+    },
+    {
+      "path": "src/api/musician_vip_tasks.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8ec390f510a0e3d1085e119533ddf6d8165a03e",
+      "size": 583,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a8ec390f510a0e3d1085e119533ddf6d8165a03e"
+    },
+    {
+      "path": "src/api/mv_all.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a80b7dd890038e7445f9246a80a7849caa72ecc",
+      "size": 915,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4a80b7dd890038e7445f9246a80a7849caa72ecc"
+    },
+    {
+      "path": "src/api/mv_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9839a6254a7b5a4c852c1e428a0ddb5b912537ed",
+      "size": 550,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9839a6254a7b5a4c852c1e428a0ddb5b912537ed"
+    },
+    {
+      "path": "src/api/mv_detail_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efa5067e38fe440d95ff47b1eb98234676f71b85",
+      "size": 683,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/efa5067e38fe440d95ff47b1eb98234676f71b85"
+    },
+    {
+      "path": "src/api/mv_exclusive_rcmd.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c2c69423937fcf758c453d6e8472a6764973eb5",
+      "size": 645,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8c2c69423937fcf758c453d6e8472a6764973eb5"
+    },
+    {
+      "path": "src/api/mv_first.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ade29dab6c86063308b21221af5c8e58cd6c839e",
+      "size": 654,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ade29dab6c86063308b21221af5c8e58cd6c839e"
+    },
+    {
+      "path": "src/api/mv_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cfba17312daa4ff5cef03c492ee2f9fd2d215af",
+      "size": 751,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2cfba17312daa4ff5cef03c492ee2f9fd2d215af"
+    },
+    {
+      "path": "src/api/mv_sublist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "063570be1b9a8e591810a4df52448842bbdb1064",
+      "size": 720,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/063570be1b9a8e591810a4df52448842bbdb1064"
+    },
+    {
+      "path": "src/api/mv_url.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79df9576418832db97906e70e1c5649c68589da0",
+      "size": 638,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/79df9576418832db97906e70e1c5649c68589da0"
+    },
+    {
+      "path": "src/api/nickname_check.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19636e5f6500a836921848110480a2dc84f19a2b",
+      "size": 606,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/19636e5f6500a836921848110480a2dc84f19a2b"
+    },
+    {
+      "path": "src/api/personal_fm.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "821dd855f5dda6dea70cb7475e2ef49497c0bf26",
+      "size": 503,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/821dd855f5dda6dea70cb7475e2ef49497c0bf26"
+    },
+    {
+      "path": "src/api/personal_fm_mode.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30d26fe05646c57a4d8571b8175db57bb4afb179",
+      "size": 726,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/30d26fe05646c57a4d8571b8175db57bb4afb179"
+    },
+    {
+      "path": "src/api/personalized.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b1528ad9ffd329a51e65379507d3788ac594848",
+      "size": 667,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0b1528ad9ffd329a51e65379507d3788ac594848"
+    },
+    {
+      "path": "src/api/personalized_djprogram.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c9c4fb2c6a84ff9bfe68df5d3c15b5c6608d763",
+      "size": 552,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2c9c4fb2c6a84ff9bfe68df5d3c15b5c6608d763"
+    },
+    {
+      "path": "src/api/personalized_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88081042f11ee4875ad4734db7497a4d5e7beb25",
+      "size": 518,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/88081042f11ee4875ad4734db7497a4d5e7beb25"
+    },
+    {
+      "path": "src/api/personalized_newsong.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ff2ab57e5431b9f0d3d29d0ee5530febab10e94",
+      "size": 743,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7ff2ab57e5431b9f0d3d29d0ee5530febab10e94"
+    },
+    {
+      "path": "src/api/personalized_privatecontent.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09df22fe9c58d52968d9346492bb5005ffdb831e",
+      "size": 572,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/09df22fe9c58d52968d9346492bb5005ffdb831e"
+    },
+    {
+      "path": "src/api/personalized_privatecontent_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71729243e02eb8ab4a8b2a138724ec4d29db996a",
+      "size": 789,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/71729243e02eb8ab4a8b2a138724ec4d29db996a"
+    },
+    {
+      "path": "src/api/pl_count.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2085116e3b449d47b616e97bb47f88fe5571cd23",
+      "size": 453,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2085116e3b449d47b616e97bb47f88fe5571cd23"
+    },
+    {
+      "path": "src/api/playlist_category_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0551450fbf9fa6e69a99942d5beac4c4d47f582d",
+      "size": 729,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0551450fbf9fa6e69a99942d5beac4c4d47f582d"
+    },
+    {
+      "path": "src/api/playlist_catlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e30c114b980aec0586c0bedcb55f2dee461505ee",
+      "size": 541,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e30c114b980aec0586c0bedcb55f2dee461505ee"
+    },
+    {
+      "path": "src/api/playlist_cover_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfc394295035b6015eec8614339930a610141ec9",
+      "size": 668,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bfc394295035b6015eec8614339930a610141ec9"
+    },
+    {
+      "path": "src/api/playlist_create.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "026650e2669911a264a21b862a07c9f73c560ebe",
+      "size": 683,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/026650e2669911a264a21b862a07c9f73c560ebe"
+    },
+    {
+      "path": "src/api/playlist_delete.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19188bf41cd58059c30edaf487af845965b628e9",
+      "size": 593,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/19188bf41cd58059c30edaf487af845965b628e9"
+    },
+    {
+      "path": "src/api/playlist_desc_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93c4a2e4888fb74bebdc00fc4b8ae5dd7575b122",
+      "size": 656,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/93c4a2e4888fb74bebdc00fc4b8ae5dd7575b122"
+    },
+    {
+      "path": "src/api/playlist_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abb310a1c9155181db91e92de42008698a83e0a5",
+      "size": 676,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/abb310a1c9155181db91e92de42008698a83e0a5"
+    },
+    {
+      "path": "src/api/playlist_detail_dynamic.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e73fb936dfa86be605bfacbf204f571a20a2aacb",
+      "size": 716,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e73fb936dfa86be605bfacbf204f571a20a2aacb"
+    },
+    {
+      "path": "src/api/playlist_detail_rcmd_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcd774630d05c3c0df3d3fbdab77c0ebe7819953",
+      "size": 704,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fcd774630d05c3c0df3d3fbdab77c0ebe7819953"
+    },
+    {
+      "path": "src/api/playlist_highquality_tags.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d213cb5189b35e2fac143d0f0940b44e0545172d",
+      "size": 582,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d213cb5189b35e2fac143d0f0940b44e0545172d"
+    },
+    {
+      "path": "src/api/playlist_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c67c8daea27f05443baf4f2e7c5a118b3a98b72c",
+      "size": 528,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c67c8daea27f05443baf4f2e7c5a118b3a98b72c"
+    },
+    {
+      "path": "src/api/playlist_import_name_task_create.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1843cffb154227017dbe57cd562a1879a0ab9336",
+      "size": 2958,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1843cffb154227017dbe57cd562a1879a0ab9336"
+    },
+    {
+      "path": "src/api/playlist_import_task_status.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbe438c4ad5f202075eb86640ef44cdc668c8b45",
+      "size": 706,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cbe438c4ad5f202075eb86640ef44cdc668c8b45"
+    },
+    {
+      "path": "src/api/playlist_mylike.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e9ab629950adb58eb0eff0a15663509f0a16aa6",
+      "size": 658,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0e9ab629950adb58eb0eff0a15663509f0a16aa6"
+    },
+    {
+      "path": "src/api/playlist_name_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76ed6a294597b6ba9eb8cc6a98ed08abcbeb91f1",
+      "size": 650,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/76ed6a294597b6ba9eb8cc6a98ed08abcbeb91f1"
+    },
+    {
+      "path": "src/api/playlist_order_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d717e6f6fcb16ddb019e1814cfd9d416ab78a7c",
+      "size": 612,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2d717e6f6fcb16ddb019e1814cfd9d416ab78a7c"
+    },
+    {
+      "path": "src/api/playlist_privacy.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bd3e5438d4b11b5bc7c9bb5657e541ef34e2bbb",
+      "size": 627,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0bd3e5438d4b11b5bc7c9bb5657e541ef34e2bbb"
+    },
+    {
+      "path": "src/api/playlist_subscribe.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb99ea691f800cfd958c22b333d62c6e40b50873",
+      "size": 732,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/eb99ea691f800cfd958c22b333d62c6e40b50873"
+    },
+    {
+      "path": "src/api/playlist_subscribers.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48b75e8de8cdc494d36e2abab9f473b34f11e8ea",
+      "size": 763,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/48b75e8de8cdc494d36e2abab9f473b34f11e8ea"
+    },
+    {
+      "path": "src/api/playlist_tags_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f81040efdfbd769222fb3ee5e177054e7647ae4e",
+      "size": 656,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f81040efdfbd769222fb3ee5e177054e7647ae4e"
+    },
+    {
+      "path": "src/api/playlist_track_add.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a0bb77c51f87d1a24bf44fde58ed13270921442",
+      "size": 944,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2a0bb77c51f87d1a24bf44fde58ed13270921442"
+    },
+    {
+      "path": "src/api/playlist_track_all.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e147ca7c5f724a89a62561bbbd25d077508028bd",
+      "size": 1870,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e147ca7c5f724a89a62561bbbd25d077508028bd"
+    },
+    {
+      "path": "src/api/playlist_track_delete.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c9f0d8c9e9711fa1d9b91a923bb770b41ececec",
+      "size": 961,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9c9f0d8c9e9711fa1d9b91a923bb770b41ececec"
+    },
+    {
+      "path": "src/api/playlist_tracks.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "057bc39626fec4ee99fd708237b1faaad2f248d2",
+      "size": 983,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/057bc39626fec4ee99fd708237b1faaad2f248d2"
+    },
+    {
+      "path": "src/api/playlist_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e3a933736afbbb1938d75851328f270395ee34f",
+      "size": 972,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6e3a933736afbbb1938d75851328f270395ee34f"
+    },
+    {
+      "path": "src/api/playlist_update_playcount.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f275454bf61e8e71765f41445f0fcfd1b28f870e",
+      "size": 618,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f275454bf61e8e71765f41445f0fcfd1b28f870e"
+    },
+    {
+      "path": "src/api/playlist_video_recent.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95612b2de235958e1d6faf1e98f5e5f7de9eee08",
+      "size": 578,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/95612b2de235958e1d6faf1e98f5e5f7de9eee08"
+    },
+    {
+      "path": "src/api/playmode_intelligence_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c540126853fcafb88d3e5a3c2ea902a4f1fff50b",
+      "size": 878,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c540126853fcafb88d3e5a3c2ea902a4f1fff50b"
+    },
+    {
+      "path": "src/api/playmode_song_vector.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df9a29b8ea24874c7878d7a39dcb41d33af6c608",
+      "size": 610,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/df9a29b8ea24874c7878d7a39dcb41d33af6c608"
+    },
+    {
+      "path": "src/api/program_recommend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c3ba590daa89a9cdf156eb5bdde4e88006a9ad9",
+      "size": 749,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6c3ba590daa89a9cdf156eb5bdde4e88006a9ad9"
+    },
+    {
+      "path": "src/api/rebind.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e85e198768ee43a78fccf372d9cef0b74f54a216",
+      "size": 742,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e85e198768ee43a78fccf372d9cef0b74f54a216"
+    },
+    {
+      "path": "src/api/recent_listen_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3f80cc94041e3c7aa20b6896c070f8e031a8911",
+      "size": 555,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c3f80cc94041e3c7aa20b6896c070f8e031a8911"
+    },
+    {
+      "path": "src/api/recommend_resource.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bef248ddd45bad9369cab468bbb19fdea5a86cd7",
+      "size": 567,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bef248ddd45bad9369cab468bbb19fdea5a86cd7"
+    },
+    {
+      "path": "src/api/recommend_songs.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "956cce2b1ef37ba0fe6be9182102e039f4c86181",
+      "size": 567,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/956cce2b1ef37ba0fe6be9182102e039f4c86181"
+    },
+    {
+      "path": "src/api/recommend_songs_dislike.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4d4e3d5318586f8f84848f95fad46c4576017a4",
+      "size": 689,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d4d4e3d5318586f8f84848f95fad46c4576017a4"
+    },
+    {
+      "path": "src/api/record_recent_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27e2bed24bdf8d05d206acf57a8aff04b5f116af",
+      "size": 646,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/27e2bed24bdf8d05d206acf57a8aff04b5f116af"
+    },
+    {
+      "path": "src/api/record_recent_dj.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "398cf0942c3e5ff67c6964e16274b2ea91170a48",
+      "size": 639,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/398cf0942c3e5ff67c6964e16274b2ea91170a48"
+    },
+    {
+      "path": "src/api/record_recent_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "926f616bc489703d240ab6d0a0068407b61285fa",
+      "size": 658,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/926f616bc489703d240ab6d0a0068407b61285fa"
+    },
+    {
+      "path": "src/api/record_recent_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89c1d77d688e1c2beabde08ce494632c97b2edd6",
+      "size": 642,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/89c1d77d688e1c2beabde08ce494632c97b2edd6"
+    },
+    {
+      "path": "src/api/record_recent_video.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffd06c496702160e8335655e9d69094b56cb1a94",
+      "size": 649,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ffd06c496702160e8335655e9d69094b56cb1a94"
+    },
+    {
+      "path": "src/api/record_recent_voice.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "084fe4dfb66c3c9809367f0772d3c7f41214ba58",
+      "size": 646,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/084fe4dfb66c3c9809367f0772d3c7f41214ba58"
+    },
+    {
+      "path": "src/api/register_anonimous.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ddcb1e0b45417696385e37af8597afd026444dd",
+      "size": 1381,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5ddcb1e0b45417696385e37af8597afd026444dd"
+    },
+    {
+      "path": "src/api/register_cellphone.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b18528c2598b648e19cdb4b860737dc858377b8",
+      "size": 1082,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8b18528c2598b648e19cdb4b860737dc858377b8"
+    },
+    {
+      "path": "src/api/related_allvideo.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "490431f86303e32a07a370d57393c18784e8699f",
+      "size": 762,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/490431f86303e32a07a370d57393c18784e8699f"
+    },
+    {
+      "path": "src/api/related_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d1754784bab0b2518786eb3a2ff3851c948e205",
+      "size": 2331,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9d1754784bab0b2518786eb3a2ff3851c948e205"
+    },
+    {
+      "path": "src/api/resource_like.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3ee022cc92775c7aec5eb8b8c0ce0cf606dce9a",
+      "size": 1300,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a3ee022cc92775c7aec5eb8b8c0ce0cf606dce9a"
+    },
+    {
+      "path": "src/api/scrobble.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ba1ede5cb500d247cca5dd3dda0109430d28bed",
+      "size": 1122,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2ba1ede5cb500d247cca5dd3dda0109430d28bed"
+    },
+    {
+      "path": "src/api/search.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "769f784b87cbaa16235eb2a0be7309d42e4a602c",
+      "size": 1402,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/769f784b87cbaa16235eb2a0be7309d42e4a602c"
+    },
+    {
+      "path": "src/api/search_default.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92baeda0c59f2cd3ccdf67664bfe39bf6827c4cf",
+      "size": 553,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/92baeda0c59f2cd3ccdf67664bfe39bf6827c4cf"
+    },
+    {
+      "path": "src/api/search_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3695ebb913bcadd3f5216404223b9a878e217812",
+      "size": 543,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3695ebb913bcadd3f5216404223b9a878e217812"
+    },
+    {
+      "path": "src/api/search_hot_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0d819a5c2ac0647776b002e23288b299e34b389",
+      "size": 532,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c0d819a5c2ac0647776b002e23288b299e34b389"
+    },
+    {
+      "path": "src/api/search_match.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53539b8112111cd97808f0c703f8123e3456c218",
+      "size": 926,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/53539b8112111cd97808f0c703f8123e3456c218"
+    },
+    {
+      "path": "src/api/search_multimatch.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffde292a92e56512699b0c1a84cce841d0548126",
+      "size": 682,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ffde292a92e56512699b0c1a84cce841d0548126"
+    },
+    {
+      "path": "src/api/search_suggest.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d751b4b9089613f2bdaab286a145ce4c0be1b68d",
+      "size": 739,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d751b4b9089613f2bdaab286a145ce4c0be1b68d"
+    },
+    {
+      "path": "src/api/search_suggest_pc.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48798e00e8a9e32d09fb3a97a7c38fe783c04ab7",
+      "size": 614,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/48798e00e8a9e32d09fb3a97a7c38fe783c04ab7"
+    },
+    {
+      "path": "src/api/send_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99d8aebd63e82637026f017dfb3e0d5a830cf679",
+      "size": 708,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/99d8aebd63e82637026f017dfb3e0d5a830cf679"
+    },
+    {
+      "path": "src/api/send_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68076285190382ca4a5414efbc8a34615e32bd5a",
+      "size": 726,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/68076285190382ca4a5414efbc8a34615e32bd5a"
+    },
+    {
+      "path": "src/api/send_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8628331c706fb0be7895ee82bf7fc289071a263e",
+      "size": 704,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8628331c706fb0be7895ee82bf7fc289071a263e"
+    },
+    {
+      "path": "src/api/send_text.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b31b02bae5fdc92d76b3b3265dacb554ab660f83",
+      "size": 649,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b31b02bae5fdc92d76b3b3265dacb554ab660f83"
+    },
+    {
+      "path": "src/api/setting.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7408131f65977fb897a6b2090336a056bff1dc6",
+      "size": 485,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f7408131f65977fb897a6b2090336a056bff1dc6"
+    },
+    {
+      "path": "src/api/share_resource.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27c7630aeb29921db8a1931f7ce026a8476b9de9",
+      "size": 694,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/27c7630aeb29921db8a1931f7ce026a8476b9de9"
+    },
+    {
+      "path": "src/api/sheet_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72bb54560f029d93a0cf33bd59c20b59d60ebe79",
+      "size": 614,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/72bb54560f029d93a0cf33bd59c20b59d60ebe79"
+    },
+    {
+      "path": "src/api/sheet_preview.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4507c405f9492862264d6eba6490f305f1928015",
+      "size": 581,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4507c405f9492862264d6eba6490f305f1928015"
+    },
+    {
+      "path": "src/api/sign_happy_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c17cb7dc23f619cdbc8b414681083d3425c2133a",
+      "size": 536,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c17cb7dc23f619cdbc8b414681083d3425c2133a"
+    },
+    {
+      "path": "src/api/signin_progress.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e70dc1b56fb05fa107496d2df3569794073823e",
+      "size": 622,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1e70dc1b56fb05fa107496d2df3569794073823e"
+    },
+    {
+      "path": "src/api/simi_artist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "694f197b86d2c3ffa76604240d5ab9e1c234c746",
+      "size": 574,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/694f197b86d2c3ffa76604240d5ab9e1c234c746"
+    },
+    {
+      "path": "src/api/simi_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d150ee34c9e0ad906734fd00dcca4060d636fd04",
+      "size": 550,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d150ee34c9e0ad906734fd00dcca4060d636fd04"
+    },
+    {
+      "path": "src/api/simi_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80fc3167a3b1e2e83e2166a920fe131abbba38b3",
+      "size": 738,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/80fc3167a3b1e2e83e2166a920fe131abbba38b3"
+    },
+    {
+      "path": "src/api/simi_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af773281d4da82fd14f31c2cff1c8b652b96cd85",
+      "size": 725,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/af773281d4da82fd14f31c2cff1c8b652b96cd85"
+    },
+    {
+      "path": "src/api/simi_user.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04f754f01b3966ac1f725dddb7c4f7276b9ec850",
+      "size": 665,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/04f754f01b3966ac1f725dddb7c4f7276b9ec850"
+    },
+    {
+      "path": "src/api/song_chorus.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "753c4ca074d7334aa91905b3583aed866c99bc9e",
+      "size": 603,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/753c4ca074d7334aa91905b3583aed866c99bc9e"
+    },
+    {
+      "path": "src/api/song_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e250114a3bbc7646dcd76754154d60016a052a0",
+      "size": 857,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1e250114a3bbc7646dcd76754154d60016a052a0"
+    },
+    {
+      "path": "src/api/song_downlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c70a5370171b1743273bd05e01bb4569c2b48db",
+      "size": 690,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6c70a5370171b1743273bd05e01bb4569c2b48db"
+    },
+    {
+      "path": "src/api/song_download_url.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f8783b3a689605bddb93bd5c5a9eb7c383f8219",
+      "size": 688,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9f8783b3a689605bddb93bd5c5a9eb7c383f8219"
+    },
+    {
+      "path": "src/api/song_download_url_v1.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c6056a3ce9e1fa77be9a1b48d2c02e47ba99a3a",
+      "size": 715,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8c6056a3ce9e1fa77be9a1b48d2c02e47ba99a3a"
+    },
+    {
+      "path": "src/api/song_dynamic_cover.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc80cc3ff0efbc064ab2b3446eacbb1fd0ab26a2",
+      "size": 612,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cc80cc3ff0efbc064ab2b3446eacbb1fd0ab26a2"
+    },
+    {
+      "path": "src/api/song_like.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "388ad69176a602b4449d4a48df28129a928fca23",
+      "size": 688,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/388ad69176a602b4449d4a48df28129a928fca23"
+    },
+    {
+      "path": "src/api/song_like_check.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6909feb555509aa0a329cae8a532123bc2cd7aac",
+      "size": 598,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6909feb555509aa0a329cae8a532123bc2cd7aac"
+    },
+    {
+      "path": "src/api/song_lyrics_mark.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e321f7655c77a5c6c7f034b27ce6ed9b8541a8b",
+      "size": 640,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2e321f7655c77a5c6c7f034b27ce6ed9b8541a8b"
+    },
+    {
+      "path": "src/api/song_lyrics_mark_add.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6ae4b69f5b812b65863a08b016600951a83c743",
+      "size": 763,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c6ae4b69f5b812b65863a08b016600951a83c743"
+    },
+    {
+      "path": "src/api/song_lyrics_mark_del.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bcc12f82a4b6f158e615d14ea38be4757e372b0",
+      "size": 652,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4bcc12f82a4b6f158e615d14ea38be4757e372b0"
+    },
+    {
+      "path": "src/api/song_lyrics_mark_user_page.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4787de5ce1732756067948ab9e82fe703e92ac12",
+      "size": 780,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4787de5ce1732756067948ab9e82fe703e92ac12"
+    },
+    {
+      "path": "src/api/song_monthdownlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99fb894182d7ddf04bc6d9e0238dd64561c005bf",
+      "size": 722,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/99fb894182d7ddf04bc6d9e0238dd64561c005bf"
+    },
+    {
+      "path": "src/api/song_music_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "feab776b70b0428ffe61c39dbf3bcae6f8645bca",
+      "size": 608,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/feab776b70b0428ffe61c39dbf3bcae6f8645bca"
+    },
+    {
+      "path": "src/api/song_order_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9764a81f8cb2c157f14ea9e1de66a40629be216",
+      "size": 687,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d9764a81f8cb2c157f14ea9e1de66a40629be216"
+    },
+    {
+      "path": "src/api/song_purchased.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f35fcc9edfd08a5dc7c304044f06de9c74fb7ec",
+      "size": 698,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0f35fcc9edfd08a5dc7c304044f06de9c74fb7ec"
+    },
+    {
+      "path": "src/api/song_red_count.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42d404fd1f257e3c61cea3a0e07e31387c61e9a1",
+      "size": 592,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/42d404fd1f257e3c61cea3a0e07e31387c61e9a1"
+    },
+    {
+      "path": "src/api/song_singledownlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f357add7601c06fd691af18cda8845685cc3ca7b",
+      "size": 696,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f357add7601c06fd691af18cda8845685cc3ca7b"
+    },
+    {
+      "path": "src/api/song_url.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69537eca284c61ac721fa9fa4631ce575adee778",
+      "size": 941,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/69537eca284c61ac721fa9fa4631ce575adee778"
+    },
+    {
+      "path": "src/api/song_url_match.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7755f1b10bc0df011dd32d0b79cc31f1723f769d",
+      "size": 886,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7755f1b10bc0df011dd32d0b79cc31f1723f769d"
+    },
+    {
+      "path": "src/api/song_url_ncmget.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d571badeabaf0efeb4c0dfc27c2784e7621a6f1c",
+      "size": 551,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d571badeabaf0efeb4c0dfc27c2784e7621a6f1c"
+    },
+    {
+      "path": "src/api/song_url_v1.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58636f893079f47bff87f1232fc0379cd53de67d",
+      "size": 839,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/58636f893079f47bff87f1232fc0379cd53de67d"
+    },
+    {
+      "path": "src/api/song_url_v1_302.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bb7ce10622ff0d39d9a246d1751d592f6c777a2",
+      "size": 2544,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0bb7ce10622ff0d39d9a246d1751d592f6c777a2"
+    },
+    {
+      "path": "src/api/song_wiki_summary.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a74230830f4d4a3b3e602ed57d2fee21cf91e218",
+      "size": 625,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a74230830f4d4a3b3e602ed57d2fee21cf91e218"
+    },
+    {
+      "path": "src/api/starpick_comments_summary.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d78602440752540aaaaa8a243e01f7e808f9e61e",
+      "size": 824,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d78602440752540aaaaa8a243e01f7e808f9e61e"
+    },
+    {
+      "path": "src/api/style_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e843eb0513e532532030510b35ba3f1cf38b232a",
+      "size": 806,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e843eb0513e532532030510b35ba3f1cf38b232a"
+    },
+    {
+      "path": "src/api/style_artist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b4d20261b4fd1d059aa60d15a6c4ca7a2b289e0",
+      "size": 758,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2b4d20261b4fd1d059aa60d15a6c4ca7a2b289e0"
+    },
+    {
+      "path": "src/api/style_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98b3733faee152d9524fef393c36d759924505a1",
+      "size": 575,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/98b3733faee152d9524fef393c36d759924505a1"
+    },
+    {
+      "path": "src/api/style_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa77af2f0ada9cbf4730a831e93a4ef4344b9b8d",
+      "size": 506,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fa77af2f0ada9cbf4730a831e93a4ef4344b9b8d"
+    },
+    {
+      "path": "src/api/style_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3fc5983e93418be0daee9d98d964df44b8e9e5b",
+      "size": 766,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d3fc5983e93418be0daee9d98d964df44b8e9e5b"
+    },
+    {
+      "path": "src/api/style_preference.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e9e501f758b0a98013135cdb09cc623e7ad87f1",
+      "size": 533,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0e9e501f758b0a98013135cdb09cc623e7ad87f1"
+    },
+    {
+      "path": "src/api/style_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de12c2d8ba221c29decfb1c0db93727c6529aafb",
+      "size": 802,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/de12c2d8ba221c29decfb1c0db93727c6529aafb"
+    },
+    {
+      "path": "src/api/summary_annual.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "339a0379b28b651cfdc077fe1134c2c4250b8295",
+      "size": 747,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/339a0379b28b651cfdc077fe1134c2c4250b8295"
+    },
+    {
+      "path": "src/api/threshold_detail_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3976c624ab3e0bd4e441d5a9aa6183c84c44139",
+      "size": 593,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f3976c624ab3e0bd4e441d5a9aa6183c84c44139"
+    },
+    {
+      "path": "src/api/top_album.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "311ca3189efbffb2802481ecaaecf0c53a7cc4f4",
+      "size": 1021,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/311ca3189efbffb2802481ecaaecf0c53a7cc4f4"
+    },
+    {
+      "path": "src/api/top_artists.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5b06c8ca403de34aa9763836f0082af7c507ad5",
+      "size": 657,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f5b06c8ca403de34aa9763836f0082af7c507ad5"
+    },
+    {
+      "path": "src/api/top_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e724f8dede30648e5011d08ba4e8b43100f21f2b",
+      "size": 600,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e724f8dede30648e5011d08ba4e8b43100f21f2b"
+    },
+    {
+      "path": "src/api/top_mv.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e5af36613a188eaa4c476a603d9d215c9228699",
+      "size": 688,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8e5af36613a188eaa4c476a603d9d215c9228699"
+    },
+    {
+      "path": "src/api/top_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ae0d56536d3b51a2a9d3b634295bd9c21f65646",
+      "size": 828,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6ae0d56536d3b51a2a9d3b634295bd9c21f65646"
+    },
+    {
+      "path": "src/api/top_playlist_highquality.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cdfa0f56f4e0d0adc16828eb213fae4d1d40b7d",
+      "size": 806,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9cdfa0f56f4e0d0adc16828eb213fae4d1d40b7d"
+    },
+    {
+      "path": "src/api/top_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20680bd5a5c85872012af53d73a1fb6ba6fe956e",
+      "size": 622,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/20680bd5a5c85872012af53d73a1fb6ba6fe956e"
+    },
+    {
+      "path": "src/api/topic_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "497e611838ff64f3939ee9cf0acf1b4042e57527",
+      "size": 523,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/497e611838ff64f3939ee9cf0acf1b4042e57527"
+    },
+    {
+      "path": "src/api/topic_detail_event_hot.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a19954281d5e8f7e981f8a008814835926989ef4",
+      "size": 623,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a19954281d5e8f7e981f8a008814835926989ef4"
+    },
+    {
+      "path": "src/api/topic_sublist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb8d0353016aaaffebbe35e540f74c1e0a744e85",
+      "size": 715,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bb8d0353016aaaffebbe35e540f74c1e0a744e85"
+    },
+    {
+      "path": "src/api/toplist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eee79919ab8fa7700cf8cf652d0bb5274aec83a3",
+      "size": 459,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/eee79919ab8fa7700cf8cf652d0bb5274aec83a3"
+    },
+    {
+      "path": "src/api/toplist_artist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3c97c68399941df3a0faaa2396e5439b04df9fc",
+      "size": 796,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c3c97c68399941df3a0faaa2396e5439b04df9fc"
+    },
+    {
+      "path": "src/api/toplist_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc761f2ef6470296a176640e8c4b0738e13e6663",
+      "size": 526,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cc761f2ef6470296a176640e8c4b0738e13e6663"
+    },
+    {
+      "path": "src/api/toplist_detail_v2.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "499ac46393670c9c6391e0bf8ca69fb7d6f1557f",
+      "size": 560,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/499ac46393670c9c6391e0bf8ca69fb7d6f1557f"
+    },
+    {
+      "path": "src/api/ugc_album_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f0f8153f254863b4bb1f7d29cded80d3324da6f",
+      "size": 598,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3f0f8153f254863b4bb1f7d29cded80d3324da6f"
+    },
+    {
+      "path": "src/api/ugc_artist_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe769c2a43c30ffd021b81535b7812232dd48f9b",
+      "size": 603,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fe769c2a43c30ffd021b81535b7812232dd48f9b"
+    },
+    {
+      "path": "src/api/ugc_artist_search.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a61b07b0a1f5509af376cf879ebd7c99933547e1",
+      "size": 645,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a61b07b0a1f5509af376cf879ebd7c99933547e1"
+    },
+    {
+      "path": "src/api/ugc_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18ed646e2826ade699d1711f2845057875a6b164",
+      "size": 848,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/18ed646e2826ade699d1711f2845057875a6b164"
+    },
+    {
+      "path": "src/api/ugc_mv_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbc0fef0aef4830a21215a24ea7a4c849594309e",
+      "size": 575,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/cbc0fef0aef4830a21215a24ea7a4c849594309e"
+    },
+    {
+      "path": "src/api/ugc_song_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9ba7fb8c01f31dc59f8a52fe4eda38ea7b2f95b",
+      "size": 593,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e9ba7fb8c01f31dc59f8a52fe4eda38ea7b2f95b"
+    },
+    {
+      "path": "src/api/ugc_user_devote.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bd2ce88b8b62297362513827848df82fd5eacb5",
+      "size": 587,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6bd2ce88b8b62297362513827848df82fd5eacb5"
+    },
+    {
+      "path": "src/api/user_account.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6459eed1e5551ed890df3fc7fcb342cbb3a926b",
+      "size": 529,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b6459eed1e5551ed890df3fc7fcb342cbb3a926b"
+    },
+    {
+      "path": "src/api/user_audio.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1d02d19230e77b8447c1b54153fc672c332f0f2",
+      "size": 592,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d1d02d19230e77b8447c1b54153fc672c332f0f2"
+    },
+    {
+      "path": "src/api/user_binding.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c3678e5d175c6934184246607576f48d3292f3f",
+      "size": 568,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3c3678e5d175c6934184246607576f48d3292f3f"
+    },
+    {
+      "path": "src/api/user_bindingcellphone.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28a8d22fb94db258b04db4ebfdcaa8b5986fcee2",
+      "size": 1195,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/28a8d22fb94db258b04db4ebfdcaa8b5986fcee2"
+    },
+    {
+      "path": "src/api/user_cloud.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4b0f84080002063ac16de42e3eced179936a877",
+      "size": 678,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d4b0f84080002063ac16de42e3eced179936a877"
+    },
+    {
+      "path": "src/api/user_cloud_del.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "faa8cf5056046a32bfdfc8ba8ff2e0e2cb5ac455",
+      "size": 554,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/faa8cf5056046a32bfdfc8ba8ff2e0e2cb5ac455"
+    },
+    {
+      "path": "src/api/user_cloud_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8b556b5c4f1a881cb70c5eb95574a95f01e1706",
+      "size": 813,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d8b556b5c4f1a881cb70c5eb95574a95f01e1706"
+    },
+    {
+      "path": "src/api/user_comment_history.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e267f0483688db51645f1af403cec6d0fd86c38",
+      "size": 807,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/3e267f0483688db51645f1af403cec6d0fd86c38"
+    },
+    {
+      "path": "src/api/user_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0c104dc30cbc9083b8cf61849718e117828b3c8",
+      "size": 550,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a0c104dc30cbc9083b8cf61849718e117828b3c8"
+    },
+    {
+      "path": "src/api/user_detail_new.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38e5d72dba1b5afc3c3277bf2aa4967ef3f7cb1a",
+      "size": 677,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/38e5d72dba1b5afc3c3277bf2aa4967ef3f7cb1a"
+    },
+    {
+      "path": "src/api/user_dj.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8b8d25ace345c4c3bb270346b6cc25498f4bc64",
+      "size": 655,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f8b8d25ace345c4c3bb270346b6cc25498f4bc64"
+    },
+    {
+      "path": "src/api/user_event.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29ccc0788199252cef89b33c8dddddbf32aa060",
+      "size": 773,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c29ccc0788199252cef89b33c8dddddbf32aa060"
+    },
+    {
+      "path": "src/api/user_follow_mixed.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2efbadd4d8278d733090733e61b6de2cf103e7fe",
+      "size": 995,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2efbadd4d8278d733090733e61b6de2cf103e7fe"
+    },
+    {
+      "path": "src/api/user_followeds.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "309289135e5046742182b5eab65613e6833e988e",
+      "size": 850,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/309289135e5046742182b5eab65613e6833e988e"
+    },
+    {
+      "path": "src/api/user_follows.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62d5486911d4a4853f86c99705e0c8042af1a905",
+      "size": 759,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/62d5486911d4a4853f86c99705e0c8042af1a905"
+    },
+    {
+      "path": "src/api/user_level.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac40072e49db518c28ed378fdadb30eb8598d7a2",
+      "size": 467,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ac40072e49db518c28ed378fdadb30eb8598d7a2"
+    },
+    {
+      "path": "src/api/user_medal.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa22e3bfadfa3acba7c40c33de93e47798ceec9f",
+      "size": 572,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/aa22e3bfadfa3acba7c40c33de93e47798ceec9f"
+    },
+    {
+      "path": "src/api/user_mutualfollow_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8db143bc0381fce0930d29cf9b92b353292b9e3d",
+      "size": 640,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/8db143bc0381fce0930d29cf9b92b353292b9e3d"
+    },
+    {
+      "path": "src/api/user_playlist.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21f0b6261b601c89b39a5f2bd2b50f7ba35dcc68",
+      "size": 761,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/21f0b6261b601c89b39a5f2bd2b50f7ba35dcc68"
+    },
+    {
+      "path": "src/api/user_playlist_collect.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccee2fe961d468ee58dbae4b82b4aa11e69ccebc",
+      "size": 864,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ccee2fe961d468ee58dbae4b82b4aa11e69ccebc"
+    },
+    {
+      "path": "src/api/user_playlist_create.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6039f30c0dfedb844c02f73bc6d0f8cb98eb116c",
+      "size": 860,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6039f30c0dfedb844c02f73bc6d0f8cb98eb116c"
+    },
+    {
+      "path": "src/api/user_record.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7d1f76dbe516146cfa3537dccff568ddaff5462",
+      "size": 639,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f7d1f76dbe516146cfa3537dccff568ddaff5462"
+    },
+    {
+      "path": "src/api/user_replacephone.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b399cdec3f7f1517a13933567d47e6198f29241",
+      "size": 797,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/6b399cdec3f7f1517a13933567d47e6198f29241"
+    },
+    {
+      "path": "src/api/user_social_status.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71ef0fda60269bba51190f5578fd6db33ce13dde",
+      "size": 605,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/71ef0fda60269bba51190f5578fd6db33ce13dde"
+    },
+    {
+      "path": "src/api/user_social_status_edit.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca3b74a533e56200089a0bf4c7692c57d2dd5fbb",
+      "size": 905,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ca3b74a533e56200089a0bf4c7692c57d2dd5fbb"
+    },
+    {
+      "path": "src/api/user_social_status_rcmd.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4796bfa80f586da0a3eae48d89ef57e2b349e84",
+      "size": 608,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a4796bfa80f586da0a3eae48d89ef57e2b349e84"
+    },
+    {
+      "path": "src/api/user_social_status_support.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "397d3ac652e4cb50e7fa8509365ec9a85cd6b68f",
+      "size": 620,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/397d3ac652e4cb50e7fa8509365ec9a85cd6b68f"
+    },
+    {
+      "path": "src/api/user_subcount.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "adbf99f234bc9b561066f6fcc3e10095f4c57f6b",
+      "size": 474,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/adbf99f234bc9b561066f6fcc3e10095f4c57f6b"
+    },
+    {
+      "path": "src/api/user_update.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "916c152cb6999add78de827b3d233f3122e83610",
+      "size": 854,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/916c152cb6999add78de827b3d233f3122e83610"
+    },
+    {
+      "path": "src/api/verify_get_qr.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a18f10080796278d686eae471cc0cbd6314981da",
+      "size": 2211,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a18f10080796278d686eae471cc0cbd6314981da"
+    },
+    {
+      "path": "src/api/verify_qrcodestatus.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dad5fa94870d7e8aa2f08c45480fd639af057676",
+      "size": 629,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dad5fa94870d7e8aa2f08c45480fd639af057676"
+    },
+    {
+      "path": "src/api/video_category_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ed4f5630082e15587b9dd2fe62bdeb83b38cfc5",
+      "size": 752,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7ed4f5630082e15587b9dd2fe62bdeb83b38cfc5"
+    },
+    {
+      "path": "src/api/video_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "256c52d12a706b56249b33602bd0ded94869b1bd",
+      "size": 577,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/256c52d12a706b56249b33602bd0ded94869b1bd"
+    },
+    {
+      "path": "src/api/video_detail_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72679ab1f99ee84ac63879c3e9aaab6e71db8939",
+      "size": 697,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/72679ab1f99ee84ac63879c3e9aaab6e71db8939"
+    },
+    {
+      "path": "src/api/video_group.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8d6ac36f339eff2e5e9b29db1b84421f363dedc",
+      "size": 758,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a8d6ac36f339eff2e5e9b29db1b84421f363dedc"
+    },
+    {
+      "path": "src/api/video_group_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9c80c519c524443351b913c248d2e49c42bb4f2",
+      "size": 545,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b9c80c519c524443351b913c248d2e49c42bb4f2"
+    },
+    {
+      "path": "src/api/video_sub.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ec29573ecd39d7055a185f32cad56dec028886b",
+      "size": 702,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0ec29573ecd39d7055a185f32cad56dec028886b"
+    },
+    {
+      "path": "src/api/video_timeline_all.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d735d5e7dfb2608d0f6303af42e9b674341e45d",
+      "size": 739,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4d735d5e7dfb2608d0f6303af42e9b674341e45d"
+    },
+    {
+      "path": "src/api/video_timeline_recommend.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05ba39d70ca38a434f606450866df262af8c65c2",
+      "size": 773,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/05ba39d70ca38a434f606450866df262af8c65c2"
+    },
+    {
+      "path": "src/api/video_url.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b452ec62f9e95cd8bf5728686287c50ecba38eb",
+      "size": 681,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0b452ec62f9e95cd8bf5728686287c50ecba38eb"
+    },
+    {
+      "path": "src/api/vip_growthpoint.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9456ec50db0cc82a0c8003b8a8299eade3783d3e",
+      "size": 554,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9456ec50db0cc82a0c8003b8a8299eade3783d3e"
+    },
+    {
+      "path": "src/api/vip_growthpoint_details.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74a1f7be582f8d8b6c3410e85ca7e865b03ca687",
+      "size": 766,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/74a1f7be582f8d8b6c3410e85ca7e865b03ca687"
+    },
+    {
+      "path": "src/api/vip_growthpoint_get.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7afc94f1a8739e78cddc535e736e54f2f5ddccce",
+      "size": 633,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7afc94f1a8739e78cddc535e736e54f2f5ddccce"
+    },
+    {
+      "path": "src/api/vip_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "944d0bce25aff9b1d5da4496627892180de12d21",
+      "size": 588,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/944d0bce25aff9b1d5da4496627892180de12d21"
+    },
+    {
+      "path": "src/api/vip_info_v2.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eaa90eb5711cef5d7194feeeb7be8fdce3fafe57",
+      "size": 604,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/eaa90eb5711cef5d7194feeeb7be8fdce3fafe57"
+    },
+    {
+      "path": "src/api/vip_sign.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83d0d9f3c1b5dbbc6edfca516d4123ad905fe0b3",
+      "size": 524,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/83d0d9f3c1b5dbbc6edfca516d4123ad905fe0b3"
+    },
+    {
+      "path": "src/api/vip_sign_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c49b0f10b6d66e5ae50400273c28ef14c380ad3b",
+      "size": 558,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c49b0f10b6d66e5ae50400273c28ef14c380ad3b"
+    },
+    {
+      "path": "src/api/vip_tasks.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81fea9da25ac6930f4029b9e6181bd2ba5676222",
+      "size": 529,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/81fea9da25ac6930f4029b9e6181bd2ba5676222"
+    },
+    {
+      "path": "src/api/vip_timemachine.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "610c6f425c50752cc2aafd25372076da03df6798",
+      "size": 887,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/610c6f425c50752cc2aafd25372076da03df6798"
+    },
+    {
+      "path": "src/api/voice_delete.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdbb7e0e55c7f69fe58edae9e40f930cfefc4cef",
+      "size": 571,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/fdbb7e0e55c7f69fe58edae9e40f930cfefc4cef"
+    },
+    {
+      "path": "src/api/voice_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23d2ba9f518875896178c082687cf1edee55b856",
+      "size": 577,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/23d2ba9f518875896178c082687cf1edee55b856"
+    },
+    {
+      "path": "src/api/voice_lyric.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "690895975a6692ed9cce9fdf1ba1fac97f1ee4cf",
+      "size": 568,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/690895975a6692ed9cce9fdf1ba1fac97f1ee4cf"
+    },
+    {
+      "path": "src/api/voice_upload.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "087dd20642bd2e25f9480615f7746342e51dd4f1",
+      "size": 8232,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/087dd20642bd2e25f9480615f7746342e51dd4f1"
+    },
+    {
+      "path": "src/api/voicelist_detail.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76ed67d282f70217d56be7136a7c3d5409ff4ede",
+      "size": 605,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/76ed67d282f70217d56be7136a7c3d5409ff4ede"
+    },
+    {
+      "path": "src/api/voicelist_list.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29ede2b77443e4fe938397e166a6c281d21319bb",
+      "size": 710,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/29ede2b77443e4fe938397e166a6c281d21319bb"
+    },
+    {
+      "path": "src/api/voicelist_list_search.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b4cc375ce794128d2128c598090fcc2b2b6beeb",
+      "size": 964,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0b4cc375ce794128d2128c598090fcc2b2b6beeb"
+    },
+    {
+      "path": "src/api/voicelist_my_created.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bba4dcbded21e30ac0123ceb16363ca55422476",
+      "size": 665,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/2bba4dcbded21e30ac0123ceb16363ca55422476"
+    },
+    {
+      "path": "src/api/voicelist_search.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb792efee6f8f19164a8e38aace7df2b703a3e00",
+      "size": 762,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/bb792efee6f8f19164a8e38aace7df2b703a3e00"
+    },
+    {
+      "path": "src/api/voicelist_trans.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e942e62f7a8f3ac4388ac91259168a6771d90387",
+      "size": 836,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/e942e62f7a8f3ac4388ac91259168a6771d90387"
+    },
+    {
+      "path": "src/api/weblog.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2c94b1d906f99157106abe11caaf83511ba28c4",
+      "size": 697,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d2c94b1d906f99157106abe11caaf83511ba28c4"
+    },
+    {
+      "path": "src/api/yunbei.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f28b0186621c183cbc092e63134b0862d7745241",
+      "size": 492,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f28b0186621c183cbc092e63134b0862d7745241"
+    },
+    {
+      "path": "src/api/yunbei_expense.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a308f301b8c84403e274c6a7aa08a8e2c74f413",
+      "size": 695,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/5a308f301b8c84403e274c6a7aa08a8e2c74f413"
+    },
+    {
+      "path": "src/api/yunbei_info.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6bcdc56ce2572cffc77a46fb1f6982af74385e5",
+      "size": 515,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d6bcdc56ce2572cffc77a46fb1f6982af74385e5"
+    },
+    {
+      "path": "src/api/yunbei_rcmd_song.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba438fbe14d9838984385b3849469afa1ed8d792",
+      "size": 796,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/ba438fbe14d9838984385b3849469afa1ed8d792"
+    },
+    {
+      "path": "src/api/yunbei_rcmd_song_history.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5e59c6c541a6612ac2b4926401b0e93f6dbda33",
+      "size": 800,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b5e59c6c541a6612ac2b4926401b0e93f6dbda33"
+    },
+    {
+      "path": "src/api/yunbei_receipt.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8302f640b3c604ae1d77c1415a5f7f5290bfd0a",
+      "size": 695,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f8302f640b3c604ae1d77c1415a5f7f5290bfd0a"
+    },
+    {
+      "path": "src/api/yunbei_sign.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f3df52a0a569806bf7af51358125b02ee9acab8",
+      "size": 516,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/9f3df52a0a569806bf7af51358125b02ee9acab8"
+    },
+    {
+      "path": "src/api/yunbei_task_finish.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f62bb78e98c2acd7a2300fe23a962aeb9ac95893",
+      "size": 684,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f62bb78e98c2acd7a2300fe23a962aeb9ac95893"
+    },
+    {
+      "path": "src/api/yunbei_tasks.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1615aa0a663e2f405678fbb22b6b79d331379542",
+      "size": 540,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1615aa0a663e2f405678fbb22b6b79d331379542"
+    },
+    {
+      "path": "src/api/yunbei_tasks_todo.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c2fdc1103a3a87019805c437df62c3452ed9d1c",
+      "size": 563,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7c2fdc1103a3a87019805c437df62c3452ed9d1c"
+    },
+    {
+      "path": "src/api/yunbei_today.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1436af101eafc7bc47ca5fd56485ba887f4ed16b",
+      "size": 539,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/1436af101eafc7bc47ca5fd56485ba887f4ed16b"
+    },
+    {
+      "path": "src/bin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b5315b5e9c91d4d9f2c470e1cedfa61be1c6efa5",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/b5315b5e9c91d4d9f2c470e1cedfa61be1c6efa5"
+    },
+    {
+      "path": "src/bin/server.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c26e72051fa137e582c21de63bf27a4ed4230ce",
+      "size": 537,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7c26e72051fa137e582c21de63bf27a4ed4230ce"
+    },
+    {
+      "path": "src/crypto.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c086ad96a2641542b98eb4005647bf8a2e66bf65",
+      "size": 7268,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/c086ad96a2641542b98eb4005647bf8a2e66bf65"
+    },
+    {
+      "path": "src/error.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbd26a5680174d46404306a6cda6774a9fd17c29",
+      "size": 1613,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/dbd26a5680174d46404306a6cda6774a9fd17c29"
+    },
+    {
+      "path": "src/lib.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7f4ab802d8a3b6c93c386fc015a56eac2863c6a",
+      "size": 611,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d7f4ab802d8a3b6c93c386fc015a56eac2863c6a"
+    },
+    {
+      "path": "src/request.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45bc13009af2c414fa2fa3f7ec9433972b13702b",
+      "size": 17387,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/45bc13009af2c414fa2fa3f7ec9433972b13702b"
+    },
+    {
+      "path": "src/server",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4be4e1e39aeb2eef0b82c240df5bfd54d71d6b51",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/4be4e1e39aeb2eef0b82c240df5bfd54d71d6b51"
+    },
+    {
+      "path": "src/server/middleware.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8815aaa5c6c3dd2d5ff0b7da0df059ae454b823",
+      "size": 4535,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a8815aaa5c6c3dd2d5ff0b7da0df059ae454b823"
+    },
+    {
+      "path": "src/server/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f646ee8272291e7feebe56aea729326602530624",
+      "size": 11963,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/f646ee8272291e7feebe56aea729326602530624"
+    },
+    {
+      "path": "src/server/upload.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02b52aa6f47ccdaebe8bffccfe13c7c9ff24bff2",
+      "size": 4473,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/02b52aa6f47ccdaebe8bffccfe13c7c9ff24bff2"
+    },
+    {
+      "path": "src/util",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a435ab7477e3056a6c489c83e33d585b3c1fdc14",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/a435ab7477e3056a6c489c83e33d585b3c1fdc14"
+    },
+    {
+      "path": "src/util/config.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e85ab5630a6e510b3dc3293f95a13149604a345",
+      "size": 2954,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/0e85ab5630a6e510b3dc3293f95a13149604a345"
+    },
+    {
+      "path": "src/util/cookie.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7feac40bf27001bd66e9c2ac8ede21c3984ae586",
+      "size": 1654,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/7feac40bf27001bd66e9c2ac8ede21c3984ae586"
+    },
+    {
+      "path": "src/util/device.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06509844a31b725bb83ac5a524a1d5d73bd5d8c2",
+      "size": 885,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/06509844a31b725bb83ac5a524a1d5d73bd5d8c2"
+    },
+    {
+      "path": "src/util/ip.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02995f0c07fc6eed607f50568914cb105fde577c",
+      "size": 998,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/02995f0c07fc6eed607f50568914cb105fde577c"
+    },
+    {
+      "path": "src/util/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3362a8b73606852ecb5313cbbdb9d9d7cfaac7d",
+      "size": 154,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/b3362a8b73606852ecb5313cbbdb9d9d7cfaac7d"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "811447f13549c2fe605ff4ee4f5d4b65e68298a6",
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/trees/811447f13549c2fe605ff4ee4f5d4b65e68298a6"
+    },
+    {
+      "path": "tests/error.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1c78b8beaeda29b60084cec072b9a985113bd1e",
+      "size": 1445,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/d1c78b8beaeda29b60084cec072b9a985113bd1e"
+    },
+    {
+      "path": "tests/integration.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a16e88bffbb587234267fe3f269b307dac172ed3",
+      "size": 2723,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/a16e88bffbb587234267fe3f269b307dac172ed3"
+    },
+    {
+      "path": "tests/query.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4050c8d9104252440ec779f3a905154a7fed792a",
+      "size": 2082,
+      "url": "https://api.github.com/repos/SPlayer-Dev/ncm-api-rs/git/blobs/4050c8d9104252440ec779f3a905154a7fed792a"
+    }
+  ],
+  "truncated": false
+}

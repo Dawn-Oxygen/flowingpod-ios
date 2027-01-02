@@ -1,11 +1,11 @@
-import 'package:flowingpod/features/moments/moments_page.dart';
-import 'package:flowingpod/features/profile/cloud_music_page.dart';
-import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
-import 'package:flowingpod/features/profile/user_assets_pages.dart';
-import 'package:flowingpod/features/profile/user_social_pages.dart';
-import 'package:flowingpod/features/settings/settings_page.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/widgets/netease_account_card.dart';
+﻿import 'package:wmusic/features/moments/moments_page.dart';
+import 'package:wmusic/features/profile/cloud_music_page.dart';
+import 'package:wmusic/features/profile/subscribed_albums_page.dart';
+import 'package:wmusic/features/profile/user_assets_pages.dart';
+import 'package:wmusic/features/profile/user_social_pages.dart';
+import 'package:wmusic/features/settings/settings_page.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/widgets/netease_account_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

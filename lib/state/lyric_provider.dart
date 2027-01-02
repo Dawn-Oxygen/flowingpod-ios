@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/song_lyric.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Persisted lyric sync offset in milliseconds (-5000..5000, Lumen-style).

@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/models/song_lyric.dart';
+﻿import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/core/models/song_lyric.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

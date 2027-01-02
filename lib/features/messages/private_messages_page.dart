@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/models/netease_message.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/features/messages/chat_page.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/private_message_controller.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
+﻿import 'package:wmusic/core/models/netease_message.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/features/messages/chat_page.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/private_message_controller.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

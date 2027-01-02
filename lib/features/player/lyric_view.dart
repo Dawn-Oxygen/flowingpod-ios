@@ -1,11 +1,11 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/features/player/lyric_poster_page.dart';
-import 'package:flowingpod/state/lyric_provider.dart';
-import 'package:flowingpod/state/player_controller.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/song_lyric.dart';
+import 'package:wmusic/features/player/lyric_poster_page.dart';
+import 'package:wmusic/state/lyric_provider.dart';
+import 'package:wmusic/state/player_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/rendering.dart' show ScrollDirection;

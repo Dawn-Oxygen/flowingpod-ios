@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/data/services/player_service.dart';
+﻿import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/data/services/player_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MediaTrack _track(int songId) =>

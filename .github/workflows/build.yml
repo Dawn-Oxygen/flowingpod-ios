@@ -131,7 +131,7 @@ jobs:
 
       # 仓库里没有 ios/ 平台目录，用 flutter create 补生成骨架（不覆盖 lib/test）
       - name: Generate iOS platform scaffold
-        run: flutter create --platforms=ios --org thirhythm --project-name flowingpod .
+        run: flutter create --platforms=ios --org thirhythm --project-name wmusic .
 
       # UIScene 模板下需把后台 URLSession 唤醒事件转发给 background_downloader，
       # 否则 App 挂起/被系统唤醒时下载会话无法重连

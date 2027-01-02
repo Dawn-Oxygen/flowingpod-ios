@@ -1,4 +1,4 @@
-import 'package:flowingpod/data/services/storage_bridge.dart';
+﻿import 'package:wmusic/data/services/storage_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ensures the app may write downloads to shared storage.
@@ -16,7 +16,7 @@ Future<bool> ensureStoragePermission(BuildContext context) async {
       title: const Text('需要存储权限'),
       content: const Text(
         '下载音乐需要访问设备存储，以便将歌曲保存到 Music 文件夹。'
-        'FlowingPod 仅使用该权限写入你下载的音乐文件。',
+        'Wmusic 仅使用该权限写入你下载的音乐文件。',
       ),
       actions: [
         TextButton(

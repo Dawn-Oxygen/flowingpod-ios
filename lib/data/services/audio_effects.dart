@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_curve.dart';
+﻿import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_curve.dart';
 
 /// Sound effects offered by the playback engine.
 ///

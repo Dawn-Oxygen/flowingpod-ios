@@ -1,6 +1,6 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
-import 'package:flowingpod/core/utils/image_url.dart';
+import 'package:wmusic/core/utils/image_url.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 

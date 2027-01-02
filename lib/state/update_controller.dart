@@ -1,7 +1,7 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/app_update.dart';
-import 'package:flowingpod/core/models/update_check_frequency.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/app_update.dart';
+import 'package:wmusic/core/models/update_check_frequency.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How often the app looks for a newer release, adjustable in 关于.

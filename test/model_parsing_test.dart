@@ -1,6 +1,6 @@
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/models/play_mode.dart';
+﻿import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/play_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

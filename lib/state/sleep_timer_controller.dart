@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 当前倍速；`1.0` 为正常速度。

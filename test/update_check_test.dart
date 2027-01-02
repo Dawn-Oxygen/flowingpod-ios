@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/app_update.dart';
-import 'package:flowingpod/core/utils/version_utils.dart';
+﻿import 'package:wmusic/core/models/app_update.dart';
+import 'package:wmusic/core/utils/version_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

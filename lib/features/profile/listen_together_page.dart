@@ -1,15 +1,15 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/models/listen_together.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/features/player/player_navigation.dart';
-import 'package:flowingpod/state/listen_together_controller.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
-import 'package:flowingpod/widgets/track_tile.dart';
+import 'package:wmusic/core/models/listen_together.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/features/player/player_navigation.dart';
+import 'package:wmusic/state/listen_together_controller.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
+import 'package:wmusic/widgets/track_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

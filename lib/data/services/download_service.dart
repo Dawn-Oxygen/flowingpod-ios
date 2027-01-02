@@ -1,17 +1,17 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/utils/local_media.dart';
-import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/repositories/local_downloads_repository.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/services/background_download.dart';
-import 'package:flowingpod/data/services/download_bridge.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/utils/local_media.dart';
+import 'package:wmusic/core/utils/storage_paths.dart';
+import 'package:wmusic/data/repositories/local_downloads_repository.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/data/services/background_download.dart';
+import 'package:wmusic/data/services/download_bridge.dart';
 
 /// Raised when a track cannot be downloaded; [message] is user facing.
 class DownloadException implements Exception {

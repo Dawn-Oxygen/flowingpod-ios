@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/models/netease_playlist.dart';
-import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/core/utils/responsive.dart';
-import 'package:flowingpod/features/library/playlist_detail_page.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
+﻿import 'package:wmusic/core/models/netease_playlist.dart';
+import 'package:wmusic/core/models/playlist_ref.dart';
+import 'package:wmusic/core/utils/responsive.dart';
+import 'package:wmusic/features/library/playlist_detail_page.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

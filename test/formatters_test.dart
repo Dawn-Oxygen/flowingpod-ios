@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/core/utils/text_utils.dart';
+﻿import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/core/utils/text_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

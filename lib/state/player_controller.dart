@@ -1,12 +1,12 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/play_mode.dart';
-import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/data/services/player_service.dart';
-import 'package:flowingpod/state/local_history_controller.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/settings_controller.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/play_mode.dart';
+import 'package:wmusic/core/models/player_state.dart';
+import 'package:wmusic/data/services/player_service.dart';
+import 'package:wmusic/state/local_history_controller.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Mirror of the audio service state, consumed by the UI.

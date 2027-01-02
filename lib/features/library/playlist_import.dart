@@ -1,7 +1,7 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/netease_library_controllers.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/netease_library_controllers.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

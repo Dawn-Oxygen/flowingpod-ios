@@ -1,17 +1,17 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/utils/local_media.dart';
-import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/services/download_service.dart';
-import 'package:flowingpod/features/player/player_navigation.dart';
-import 'package:flowingpod/state/local_history_controller.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/settings_controller.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/track_action_menu.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/utils/local_media.dart';
+import 'package:wmusic/core/utils/storage_paths.dart';
+import 'package:wmusic/data/services/download_service.dart';
+import 'package:wmusic/features/player/player_navigation.dart';
+import 'package:wmusic/state/local_history_controller.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/settings_controller.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/track_action_menu.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,6 +1,6 @@
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/widgets/user_avatar.dart';
+﻿import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

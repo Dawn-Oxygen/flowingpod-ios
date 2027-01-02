@@ -1,8 +1,8 @@
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/play_mode.dart';
-import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/widgets/playlist_sheet.dart';
+﻿import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/play_mode.dart';
+import 'package:wmusic/core/models/player_state.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/widgets/playlist_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

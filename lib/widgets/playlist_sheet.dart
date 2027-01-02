@@ -1,11 +1,11 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/state/heart_mode_controller.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/play_mode_button.dart';
-import 'package:flowingpod/widgets/track_vip_badge.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/state/heart_mode_controller.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/play_mode_button.dart';
+import 'package:wmusic/widgets/track_vip_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

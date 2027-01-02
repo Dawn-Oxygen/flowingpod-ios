@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// Native storage helpers: shared-storage access and a folder picker.
 abstract final class StorageBridge {
   static const MethodChannel _channel = MethodChannel(
-    'thirhythm.flowingpod/storage',
+    'thirhythm.wmusic/storage',
   );
 
   /// Whether downloads may be written to shared storage.

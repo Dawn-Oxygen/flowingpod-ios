@@ -1,26 +1,26 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/netease_client.dart';
-import 'package:flowingpod/core/api/netease_endpoints.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/models/listen_together.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/netease_cloud.dart';
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/models/netease_event.dart';
-import 'package:flowingpod/core/models/netease_message.dart';
-import 'package:flowingpod/core/models/netease_mv.dart';
-import 'package:flowingpod/core/models/netease_notice.dart';
-import 'package:flowingpod/core/models/netease_playlist.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/models/netease_radio.dart';
-import 'package:flowingpod/core/models/netease_user.dart';
-import 'package:flowingpod/core/models/paged_result.dart';
-import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/core/utils/secure_url.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/netease_client.dart';
+import 'package:wmusic/core/api/netease_endpoints.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/models/listen_together.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/netease_cloud.dart';
+import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/core/models/netease_event.dart';
+import 'package:wmusic/core/models/netease_message.dart';
+import 'package:wmusic/core/models/netease_mv.dart';
+import 'package:wmusic/core/models/netease_notice.dart';
+import 'package:wmusic/core/models/netease_playlist.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/netease_radio.dart';
+import 'package:wmusic/core/models/netease_user.dart';
+import 'package:wmusic/core/models/paged_result.dart';
+import 'package:wmusic/core/models/song_lyric.dart';
+import 'package:wmusic/core/utils/secure_url.dart';
 
 enum NeteaseQrStatus { waiting, scanned, expired, success, failed }
 
@@ -51,11 +51,6 @@ class NeteaseRepository {
   final NeteaseClient _client;
 
   static const int pageSize = 30;
-
-  /// The playlist endpoint returns full track objects; requesting the same
-  /// number of tracks the caller keeps avoids shipping the whole playlist and
-  /// then discarding it.
-  static const int _maxPlaylistTracks = 1000;
 
   /// Highest level a song was observed to support, so opening the quality
   /// sheet again does not probe the API from scratch.
@@ -408,30 +403,64 @@ class NeteaseRepository {
     NeteaseQuality quality = NeteaseQuality.exhigh,
     bool includeAccount = true,
   }) async {
-    final response = _client.expectOk(
-      await _client.requestEapi(
+    NeteaseSongUrl? parseFrom(List<dynamic> data) {
+      if (data.isEmpty) return null;
+      final first = data.first;
+      final url = JsonUtils.string(first['url']);
+      if (url.isEmpty) return null;
+      return NeteaseSongUrl(
+        url: SecureUrl.ensureHttps(url)!,
+        level: NeteaseQuality.fromApiValue(
+          JsonUtils.string(first['level'], fallback: quality.apiValue),
+        ),
+      );
+    }
+
+    // Primary: eapi /api/song/enhance/player/url/v1
+    try {
+      final response = _client.expectOk(
+        await _client.requestEapi(
+          NeteaseEndpoints.songUrlV1,
+          includeAccount: includeAccount,
+          data: {
+            'ids': jsonEncode(['$songId']),
+            'level': quality.apiValue,
+            'encodeType': 'flac',
+          },
+        ),
         NeteaseEndpoints.songUrlV1,
+      );
+      final result = parseFrom(JsonUtils.list(response['data']));
+      if (result != null) return result;
+    } on ApiException catch (error) {
+      // Risk-control (-2) or any other eapi rejection: fall back to weapi.
+      if (error.code != -2 && error.code != -110) {
+        rethrow;
+      }
+    }
+
+    // Fallback: weapi /song/enhance/player/url (stable for signed-in accounts)
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.songUrlLegacy,
         includeAccount: includeAccount,
         data: {
-          'ids': jsonEncode(['$songId']),
-          'level': quality.apiValue,
-          'encodeType': 'flac',
+          'ids': '["$songId"]',
+          'br': _bitrateFor(quality),
         },
       ),
-      NeteaseEndpoints.songUrlV1,
+      NeteaseEndpoints.songUrlLegacy,
     );
-    final data = JsonUtils.list(response['data']);
-    if (data.isEmpty) return null;
-    final first = data.first;
-    final url = JsonUtils.string(first['url']);
-    if (url.isEmpty) return null;
-    return NeteaseSongUrl(
-      url: SecureUrl.ensureHttps(url)!,
-      level: NeteaseQuality.fromApiValue(
-        JsonUtils.string(first['level'], fallback: quality.apiValue),
-      ),
-    );
+    return parseFrom(JsonUtils.list(response['data']));
   }
+
+  /// `br` (bitrate in bps) the legacy weapi route expects for a [quality].
+  int _bitrateFor(NeteaseQuality quality) => switch (quality) {
+    NeteaseQuality.standard => 128000,
+    NeteaseQuality.exhigh => 320000,
+    NeteaseQuality.lossless || NeteaseQuality.hires => 999000,
+    _ => 320000,
+  };
 
   /// Levels a song can be played at, from 标准 up to the highest one the
   /// backend reports.
@@ -1972,34 +2001,42 @@ class NeteaseRepository {
     final detail = _client.expectOk(
       await _client.request(
         NeteaseEndpoints.playlistDetail,
-        data: {'id': playlistId, 'n': _maxPlaylistTracks, 's': 8},
+        data: {'id': playlistId, 'n': 1000, 's': 8},
       ),
       NeteaseEndpoints.playlistDetail,
     );
     final playlist = JsonUtils.map(detail['playlist']);
+    // `trackIds` lists every song in the playlist (including liked playlists
+    // well beyond 1000); previously we truncated to 1000, dropping everything
+    // past that point. Fetch the full id list, then resolve details in chunks.
     final trackIds = [
       for (final item in JsonUtils.list(playlist['trackIds']))
         JsonUtils.integer(item['id']),
-    ].where((id) => id > 0).take(_maxPlaylistTracks).toList();
+    ].where((id) => id > 0).toList();
     if (trackIds.isEmpty) return const [];
 
-    final songs = _client.expectOk(
-      await _client.request(
+    // /song/detail accepts ~1000 ids per call; chunk to stay safely under it.
+    const chunkSize = 800;
+    final byId = <int, dynamic>{};
+    for (var offset = 0; offset < trackIds.length; offset += chunkSize) {
+      final end = (offset + chunkSize).clamp(0, trackIds.length);
+      final chunk = trackIds.sublist(offset, end);
+      final songs = _client.expectOk(
+        await _client.request(
+          NeteaseEndpoints.songDetail,
+          data: {
+            'c': jsonEncode([
+              for (final id in chunk) {'id': id},
+            ]),
+          },
+        ),
         NeteaseEndpoints.songDetail,
-        data: {
-          'c': jsonEncode([
-            for (final id in trackIds) {'id': id},
-          ]),
-        },
-      ),
-      NeteaseEndpoints.songDetail,
-    );
-    final rawSongs = JsonUtils.list(songs['songs']);
-    final byId = {
-      for (final song in rawSongs)
-        if (JsonUtils.integer(song['id']) > 0)
-          JsonUtils.integer(song['id']): song,
-    };
+      );
+      for (final song in JsonUtils.list(songs['songs'])) {
+        final id = JsonUtils.integer(song['id']);
+        if (id > 0) byId[id] = song;
+      }
+    }
     return [
       for (final id in trackIds)
         if (byId[id] case final song?) _toTrack(song),

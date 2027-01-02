@@ -1,5 +1,5 @@
-import 'package:flowingpod/features/player/player_page.dart';
-import 'package:flowingpod/state/settings_controller.dart';
+﻿import 'package:wmusic/features/player/player_page.dart';
+import 'package:wmusic/state/settings_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

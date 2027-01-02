@@ -1,6 +1,6 @@
-import 'package:flowingpod/core/models/netease_radio.dart';
-import 'package:flowingpod/features/podcast/radio_detail_page.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
+﻿import 'package:wmusic/core/models/netease_radio.dart';
+import 'package:wmusic/features/podcast/radio_detail_page.dart';
+import 'package:wmusic/widgets/cover_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// List row for a DJ radio; opens its detail page.

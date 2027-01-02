@@ -1,11 +1,11 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/models/audio_effect_settings.dart';
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_curve.dart';
-import 'package:flowingpod/core/models/equalizer_preset.dart';
-import 'package:flowingpod/data/services/audio_effects.dart';
-import 'package:flowingpod/state/providers.dart';
+import 'package:wmusic/core/models/audio_effect_settings.dart';
+import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_curve.dart';
+import 'package:wmusic/core/models/equalizer_preset.dart';
+import 'package:wmusic/data/services/audio_effects.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Stored sound-effect preferences plus what the engine currently offers.

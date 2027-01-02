@@ -1,5 +1,5 @@
-import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/data/repositories/settings_repository.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Playback cache usage and its configured limit.

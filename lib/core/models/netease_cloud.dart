@@ -1,4 +1,4 @@
-import 'package:flowingpod/core/models/json_utils.dart';
+﻿import 'package:wmusic/core/models/json_utils.dart';
 
 /// 云盘上传检查结果（`/api/cloud/upload/check`）。
 class CloudUploadCheck {

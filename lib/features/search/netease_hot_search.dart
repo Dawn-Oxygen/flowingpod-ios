@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,9 +1,9 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/netease_library_controllers.dart';
-import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/playlist_ref.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/netease_library_controllers.dart';
+import 'package:wmusic/widgets/playlist_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

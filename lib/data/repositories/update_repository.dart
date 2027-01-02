@@ -1,9 +1,9 @@
-import 'package:dio/dio.dart';
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/gitcode_endpoints.dart';
-import 'package:flowingpod/core/models/app_update.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/utils/version_utils.dart';
+﻿import 'package:dio/dio.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/gitcode_endpoints.dart';
+import 'package:wmusic/core/models/app_update.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/utils/version_utils.dart';
 
 /// Reads the release feed of the project's GitCode repository.
 class UpdateRepository {
@@ -15,7 +15,7 @@ class UpdateRepository {
               connectTimeout: const Duration(seconds: 15),
               receiveTimeout: const Duration(seconds: 20),
               responseType: ResponseType.json,
-              headers: {'User-Agent': 'FlowingPod UpdateChecker'},
+              headers: {'User-Agent': 'Wmusic UpdateChecker'},
             ),
           );
 

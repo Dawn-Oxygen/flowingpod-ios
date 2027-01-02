@@ -29,9 +29,17 @@ abstract final class NeteaseEndpoints {
   // --- Songs --------------------------------------------------------------
   /// Player URL endpoint selected by a named `level` instead of a bitrate.
   ///
-  /// Only reachable through `eapi` (`/api/...` on `interface.music.163.com`);
-  /// the weapi route no longer returns playable URLs.
+  /// Primary route through `eapi` (`/api/...` on `interface.music.163.com`);
+  /// the weapi route no longer returns playable URLs for anonymous guests.
   static const String songUrlV1 = '/api/song/enhance/player/url/v1';
+
+  /// weapi player URL fallback.
+  ///
+  /// The eapi route triggers NetEase risk-control (`code: -2`,
+  /// "检测到你的环境有风险") for signed-in accounts whose device fingerprint
+  /// does not fully match the official client, so when the eapi route is
+  /// rejected we fall back to this stable web route (same data shape).
+  static const String songUrlLegacy = '/song/enhance/player/url';
   static const String songDetail = '/v3/song/detail';
   static const String like = '/radio/like';
 

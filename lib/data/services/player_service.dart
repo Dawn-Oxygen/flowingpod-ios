@@ -1,24 +1,24 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_curve.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/models/play_mode.dart';
-import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/core/utils/image_url.dart';
-import 'package:flowingpod/core/utils/local_media.dart';
-import 'package:flowingpod/core/utils/secure_url.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/data/services/audio_cache.dart';
-import 'package:flowingpod/data/services/audio_effects.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_curve.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/play_mode.dart';
+import 'package:wmusic/core/models/player_state.dart';
+import 'package:wmusic/core/utils/image_url.dart';
+import 'package:wmusic/core/utils/local_media.dart';
+import 'package:wmusic/core/utils/secure_url.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/data/repositories/settings_repository.dart';
+import 'package:wmusic/data/services/audio_cache.dart';
+import 'package:wmusic/data/services/audio_effects.dart';
 import 'package:flutter/services.dart';
 // just_audio also exports a `PlayerState`, which collides with our model.
 import 'package:just_audio/just_audio.dart' hide PlayerState;
@@ -97,13 +97,13 @@ class FlowingAudioService extends BaseAudioHandler
 
   /// Native loudness leveling effect, created on the player's audio session.
   static const MethodChannel _volumeLevelingChannel = MethodChannel(
-    'thirhythm.flowingpod/volume_leveling',
+    'thirhythm.wmusic/volume_leveling',
   );
 
   /// Native ten-band equalizer, sharing the effect behind
   /// [_volumeLevelingChannel].
   static const MethodChannel _equalizerChannel = MethodChannel(
-    'thirhythm.flowingpod/equalizer',
+    'thirhythm.wmusic/equalizer',
   );
 
   static const Map<String, String> _neteaseStreamHeaders = {

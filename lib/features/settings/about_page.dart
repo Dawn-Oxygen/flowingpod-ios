@@ -1,6 +1,6 @@
-import 'package:flowingpod/core/models/update_check_frequency.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/update_controller.dart';
+﻿import 'package:wmusic/core/models/update_check_frequency.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/update_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,7 +26,7 @@ class AboutPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           ListTile(
-            title: const Text('FlowingPod'),
+            title: const Text('Wmusic'),
             subtitle: Text('版本 $version'),
           ),
           const Divider(height: 1),

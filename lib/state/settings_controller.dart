@@ -1,6 +1,6 @@
-import 'package:flowingpod/core/models/app_theme_mode.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/app_theme_mode.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Whether tapping a track opens the full screen player automatically.

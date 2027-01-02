@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/netease_user.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/state/providers.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/netease_user.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Sign-in status of the NetEase Cloud Music account.

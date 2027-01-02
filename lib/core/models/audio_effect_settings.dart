@@ -1,9 +1,9 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_curve.dart';
-import 'package:flowingpod/core/models/equalizer_preset.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
+import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_curve.dart';
+import 'package:wmusic/core/models/equalizer_preset.dart';
+import 'package:wmusic/core/models/json_utils.dart';
 
 /// Persisted sound-effect preferences (equalizer + loudness enhancer).
 class AudioEffectSettings {

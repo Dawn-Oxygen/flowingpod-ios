@@ -1,13 +1,13 @@
-import 'package:flowingpod/core/models/app_theme_mode.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/data/services/storage_bridge.dart';
-import 'package:flowingpod/features/login/accounts_page.dart';
-import 'package:flowingpod/features/settings/about_page.dart';
-import 'package:flowingpod/state/cache_controller.dart';
-import 'package:flowingpod/state/settings_controller.dart';
+﻿import 'package:wmusic/core/models/app_theme_mode.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/core/utils/storage_paths.dart';
+import 'package:wmusic/data/repositories/settings_repository.dart';
+import 'package:wmusic/data/services/storage_bridge.dart';
+import 'package:wmusic/features/login/accounts_page.dart';
+import 'package:wmusic/features/settings/about_page.dart';
+import 'package:wmusic/state/cache_controller.dart';
+import 'package:wmusic/state/settings_controller.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
@@ -70,13 +70,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     (e.subtitle?.toLowerCase().contains(query) ?? false),
               )
               .toList();
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('设置'),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
+          preferredSize: const Size.fromHeight(60),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: TextField(
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(
@@ -84,9 +85,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
                 filled: true,
+                fillColor: scheme.surfaceContainerHighest,
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -97,21 +103,79 @@ class _SettingsPageState extends State<SettingsPage> {
       body: visible.isEmpty
           ? const Center(child: Text('没有匹配的设置项'))
           : ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                for (final entry in visible)
-                  ListTile(
-                    leading: Icon(entry.icon),
-                    title: Text(entry.title),
-                    subtitle:
-                        entry.subtitle == null ? null : Text(entry.subtitle!),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute<void>(builder: (_) => entry.page)),
+                for (var i = 0; i < visible.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: i == visible.length - 1 ? 0 : 12),
+                    child: _SettingsCard(
+                      entry: visible[i],
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => visible[i].page),
+                      ),
+                    ),
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// MD3 grouped setting row: a rounded tonal card holding one entry.
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({required this.entry, required this.onTap});
+
+  final _SettingsEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(entry.icon, color: scheme.onSecondaryContainer),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (entry.subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.subtitle!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -343,7 +407,7 @@ class _DownloadSettingsPage extends ConsumerWidget {
               if (defaultTargetPlatform == TargetPlatform.iOS) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('iOS 下载文件保存在「文件」App 的 FlowingPod/Music 目录，无需设置'),
+                    content: Text('iOS 下载文件保存在「文件」App 的 Wmusic/Music 目录，无需设置'),
                   ),
                 );
                 return;

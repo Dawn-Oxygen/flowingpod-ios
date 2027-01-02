@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Locally stored play history.

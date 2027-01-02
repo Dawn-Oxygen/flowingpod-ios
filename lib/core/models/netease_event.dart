@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/models/media_track.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/models/media_track.dart';
 
 /// 动态配图：图片登记接口（`/api/upload/event/img/v1`）返回的图片信息。
 class NeteaseEventPicture {

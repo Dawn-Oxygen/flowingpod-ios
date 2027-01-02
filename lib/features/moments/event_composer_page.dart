@@ -1,10 +1,10 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/netease_event.dart';
-import 'package:flowingpod/data/services/cloud_upload_service.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/netease_event.dart';
+import 'package:wmusic/data/services/cloud_upload_service.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

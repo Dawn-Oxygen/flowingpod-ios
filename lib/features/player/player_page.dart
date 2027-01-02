@@ -1,25 +1,25 @@
-import 'dart:io' show Platform;
+﻿import 'dart:io' show Platform;
 import 'dart:math' as math;
 
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/data/services/download_service.dart';
-import 'package:flowingpod/features/player/lyric_view.dart';
-import 'package:flowingpod/features/discovery/comments_page.dart';
-import 'package:flowingpod/features/settings/effects_page.dart';
-import 'package:flowingpod/state/sleep_timer_controller.dart';
-import 'package:flowingpod/state/netease_library_controllers.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/settings_controller.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
-import 'package:flowingpod/widgets/favorite_sheet.dart';
-import 'package:flowingpod/widgets/marquee_text.dart';
-import 'package:flowingpod/widgets/netease_quality_sheet.dart';
-import 'package:flowingpod/widgets/play_mode_button.dart';
-import 'package:flowingpod/widgets/playlist_sheet.dart';
-import 'package:flowingpod/widgets/storage_permission_dialog.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/data/services/download_service.dart';
+import 'package:wmusic/features/player/lyric_view.dart';
+import 'package:wmusic/features/discovery/comments_page.dart';
+import 'package:wmusic/features/settings/effects_page.dart';
+import 'package:wmusic/state/sleep_timer_controller.dart';
+import 'package:wmusic/state/netease_library_controllers.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/settings_controller.dart';
+import 'package:wmusic/widgets/cover_image.dart';
+import 'package:wmusic/widgets/favorite_sheet.dart';
+import 'package:wmusic/widgets/marquee_text.dart';
+import 'package:wmusic/widgets/netease_quality_sheet.dart';
+import 'package:wmusic/widgets/play_mode_button.dart';
+import 'package:wmusic/widgets/playlist_sheet.dart';
+import 'package:wmusic/widgets/storage_permission_dialog.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
@@ -259,16 +259,16 @@ class _CoverArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(28),
       boxShadow: [
         BoxShadow(
-          color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.25),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
+          color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.3),
+          blurRadius: 32,
+          offset: const Offset(0, 12),
         ),
       ],
     ),
-    child: CoverImage(url: track.cover, size: size, radius: 16),
+    child: CoverImage(url: track.cover, size: size, radius: 28),
   );
 }
 
@@ -464,16 +464,20 @@ class _Controls extends StatelessWidget {
           icon: const Icon(Icons.skip_previous_rounded),
         ),
         SizedBox(
-          width: 72,
-          height: 72,
+          width: 84,
+          height: 84,
           child: IconButton.filled(
             tooltip: playing ? '暂停' : '播放',
-            iconSize: 40,
+            iconSize: 44,
+            style: IconButton.styleFrom(
+              shape: const CircleBorder(),
+              minimumSize: const Size(84, 84),
+            ),
             onPressed: onToggle,
             icon: buffering && !playing
                 ? const SizedBox(
-                    width: 28,
-                    height: 28,
+                    width: 30,
+                    height: 30,
                     child: CircularProgressIndicator(strokeWidth: 3),
                   )
                 : Icon(
@@ -526,18 +530,26 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
 
     return Column(
       children: [
-        Slider(
-          value: total > 0 ? current : 0,
-          max: total > 0 ? total : 1,
-          onChanged: total > 0
-              ? (value) => setState(() => _dragSeconds = value)
-              : null,
-          onChangeEnd: (value) async {
-            await ref
-                .read(playerStateProvider.notifier)
-                .seek(Duration(seconds: value.round()));
-            if (mounted) setState(() => _dragSeconds = null);
-          },
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            trackShape: const RoundedRectSliderTrackShape(),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+          ),
+          child: Slider(
+            value: total > 0 ? current : 0,
+            max: total > 0 ? total : 1,
+            onChanged: total > 0
+                ? (value) => setState(() => _dragSeconds = value)
+                : null,
+            onChangeEnd: (value) async {
+              await ref
+                  .read(playerStateProvider.notifier)
+                  .seek(Duration(seconds: value.round()));
+              if (mounted) setState(() => _dragSeconds = null);
+            },
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),

@@ -1,10 +1,10 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:flowingpod/core/models/app_theme_mode.dart';
-import 'package:flowingpod/core/models/audio_effect_settings.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/models/netease_quality.dart';
-import 'package:flowingpod/core/models/update_check_frequency.dart';
+import 'package:wmusic/core/models/app_theme_mode.dart';
+import 'package:wmusic/core/models/audio_effect_settings.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/update_check_frequency.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// App preferences stored on this device.

@@ -1,13 +1,13 @@
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/models/player_state.dart';
-import 'package:flowingpod/data/repositories/local_search_history_repository.dart';
-import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/features/search/netease_hot_search.dart';
-import 'package:flowingpod/features/search/search_page.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/core/models/player_state.dart';
+import 'package:wmusic/data/repositories/local_search_history_repository.dart';
+import 'package:wmusic/data/repositories/settings_repository.dart';
+import 'package:wmusic/features/search/netease_hot_search.dart';
+import 'package:wmusic/features/search/search_page.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
 // Material also exports a `SearchController`, hence the prefix.
-import 'package:flowingpod/state/search_controller.dart' as search_state;
+import 'package:wmusic/state/search_controller.dart' as search_state;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

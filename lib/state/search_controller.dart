@@ -1,7 +1,7 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/state/settings_controller.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/settings_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SearchState {

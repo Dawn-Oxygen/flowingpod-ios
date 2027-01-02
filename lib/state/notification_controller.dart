@@ -1,7 +1,7 @@
-import 'package:flowingpod/core/models/netease_notice.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/private_message_controller.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/netease_notice.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/private_message_controller.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Notifications (comment / reply / like) for the signed-in account.

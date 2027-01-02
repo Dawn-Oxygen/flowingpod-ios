@@ -1,4 +1,4 @@
-import 'package:flowingpod/core/models/json_utils.dart';
+﻿import 'package:wmusic/core/models/json_utils.dart';
 
 /// A NetEase MV entry returned by search, artist lists or MV detail.
 class NeteaseMv {

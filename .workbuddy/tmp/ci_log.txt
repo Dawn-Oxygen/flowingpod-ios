@@ -1,0 +1,1412 @@
+2027-01-02T01:40:22.2472186Z Current runner version: '2.338.2'
+2027-01-02T01:40:22.2498840Z ##[group]Runner Image Provisioner
+2027-01-02T01:40:22.2499802Z Hosted Compute Agent
+2027-01-02T01:40:22.2500366Z Version: 20261216.650
+2027-01-02T01:40:22.2501056Z Commit: 986ba954cf47196e0e30b8eb79190c7831863610
+2027-01-02T01:40:22.2501836Z Build Date: 2026-12-16T19:58:31Z
+2027-01-02T01:40:22.2502410Z Worker ID: {8fdd3cbe-daed-4047-9358-c1e67f75ebfb}
+2027-01-02T01:40:22.2503182Z Region: eastus
+2027-01-02T01:40:22.2503606Z Cloud: Azure
+2027-01-02T01:40:22.2503985Z ##[endgroup]
+2027-01-02T01:40:22.2505055Z ##[group]Operating System
+2027-01-02T01:40:22.2505524Z Ubuntu
+2027-01-02T01:40:22.2505905Z 26.04.1
+2027-01-02T01:40:22.2506295Z LTS
+2027-01-02T01:40:22.2506654Z ##[endgroup]
+2027-01-02T01:40:22.2507081Z ##[group]Runner Image
+2027-01-02T01:40:22.2507500Z Image: ubuntu-26.04
+2027-01-02T01:40:22.2507899Z Version: 20261220.41.1
+2027-01-02T01:40:22.2508837Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261220.41/images/ubuntu/Ubuntu2604-Readme.md
+2027-01-02T01:40:22.2509913Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261220.41
+2027-01-02T01:40:22.2510574Z ##[endgroup]
+2027-01-02T01:40:22.2511697Z ##[group]GITHUB_TOKEN Permissions
+2027-01-02T01:40:22.2513826Z Contents: read
+2027-01-02T01:40:22.2514232Z Metadata: read
+2027-01-02T01:40:22.2514665Z ##[endgroup]
+2027-01-02T01:40:22.2516278Z Secret source: Actions
+2027-01-02T01:40:22.2516961Z Cache mode: write
+2027-01-02T01:40:22.2517671Z Prepare workflow directory
+2027-01-02T01:40:22.2758888Z Prepare all required actions
+2027-01-02T01:40:22.2796051Z Getting action download info
+2027-01-02T01:40:22.5376733Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2027-01-02T01:40:22.6127778Z Download action repository 'subosito/flutter-action@v2' (SHA:65e5822761c45b7f5db6a348c78e39e77e3ff2dc)
+2027-01-02T01:40:22.8139088Z Getting action download info
+2027-01-02T01:40:22.9715636Z Download action repository 'actions/cache@v5' (SHA:caa296126883cff596d87d8935842f9db880ef25)
+2027-01-02T01:40:23.1489147Z Complete job name: Analyze & Test
+2027-01-02T01:40:23.2249585Z ##[group]Run actions/checkout@v4
+2027-01-02T01:40:23.2251412Z with:
+2027-01-02T01:40:23.2252236Z   repository: Dawn-Oxygen/flowingpod-ios
+2027-01-02T01:40:23.2260036Z   token: ***
+2027-01-02T01:40:23.2260829Z   ssh-strict: true
+2027-01-02T01:40:23.2261590Z   ssh-user: git
+2027-01-02T01:40:23.2262372Z   persist-credentials: true
+2027-01-02T01:40:23.2263477Z   clean: true
+2027-01-02T01:40:23.2264313Z   sparse-checkout-cone-mode: true
+2027-01-02T01:40:23.2265306Z   fetch-depth: 1
+2027-01-02T01:40:23.2266053Z   fetch-tags: false
+2027-01-02T01:40:23.2266824Z   show-progress: true
+2027-01-02T01:40:23.2267671Z   lfs: false
+2027-01-02T01:40:23.2268449Z   submodules: false
+2027-01-02T01:40:23.2269228Z   set-safe-directory: true
+2027-01-02T01:40:23.2270124Z   allow-unsafe-pr-checkout: false
+2027-01-02T01:40:23.2271324Z ##[endgroup]
+2027-01-02T01:40:23.3206446Z Syncing repository: Dawn-Oxygen/flowingpod-ios
+2027-01-02T01:40:23.3210099Z ##[group]Getting Git version info
+2027-01-02T01:40:23.3211999Z Working directory is '/home/runner/work/flowingpod-ios/flowingpod-ios'
+2027-01-02T01:40:23.3215830Z [command]/usr/bin/git version
+2027-01-02T01:40:23.3217099Z git version 2.56.1
+2027-01-02T01:40:23.3220748Z ##[endgroup]
+2027-01-02T01:40:23.3227607Z Temporarily overriding HOME='/home/runner/work/_temp/60ba69f3-b1a7-485b-9e67-c90cfbd016ad' before making global git config changes
+2027-01-02T01:40:23.3230372Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-02T01:40:23.3232970Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/flowingpod-ios/flowingpod-ios
+2027-01-02T01:40:23.3277461Z Deleting the contents of '/home/runner/work/flowingpod-ios/flowingpod-ios'
+2027-01-02T01:40:23.3287648Z ##[group]Initializing the repository
+2027-01-02T01:40:23.3289684Z [command]/usr/bin/git init /home/runner/work/flowingpod-ios/flowingpod-ios
+2027-01-02T01:40:23.3360320Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-02T01:40:23.3363069Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-02T01:40:23.3365259Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-02T01:40:23.3366953Z hint: call:
+2027-01-02T01:40:23.3368219Z hint:
+2027-01-02T01:40:23.3369450Z hint: 	git config --global init.defaultBranch <name>
+2027-01-02T01:40:23.3370943Z hint:
+2027-01-02T01:40:23.3372258Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-02T01:40:23.3374490Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-02T01:40:23.3376230Z hint:
+2027-01-02T01:40:23.3377268Z hint: 	git branch -m <name>
+2027-01-02T01:40:23.3378233Z hint:
+2027-01-02T01:40:23.3379382Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-02T01:40:23.3382102Z Initialized empty Git repository in /home/runner/work/flowingpod-ios/flowingpod-ios/.git/
+2027-01-02T01:40:23.3389051Z [command]/usr/bin/git remote add origin https://github.com/Dawn-Oxygen/flowingpod-ios
+2027-01-02T01:40:23.3430299Z ##[endgroup]
+2027-01-02T01:40:23.3431674Z ##[group]Disabling automatic garbage collection
+2027-01-02T01:40:23.3432944Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-02T01:40:23.3486395Z ##[endgroup]
+2027-01-02T01:40:23.3488609Z ##[group]Setting up auth
+2027-01-02T01:40:23.3490856Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T01:40:23.3524744Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T01:40:23.3874121Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T01:40:23.3904797Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T01:40:23.4104076Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T01:40:23.4129870Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T01:40:23.4311647Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-02T01:40:23.4344284Z ##[endgroup]
+2027-01-02T01:40:23.4345785Z ##[group]Fetching the repository
+2027-01-02T01:40:23.4351613Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +311503eeb42e976df8b3559b96955a27b6f96c94:refs/remotes/origin/main
+2027-01-02T01:40:23.7854430Z From https://github.com/Dawn-Oxygen/flowingpod-ios
+2027-01-02T01:40:23.7855777Z  * [new ref]         311503eeb42e976df8b3559b96955a27b6f96c94 -> origin/main
+2027-01-02T01:40:23.7857917Z ##[endgroup]
+2027-01-02T01:40:23.7858738Z ##[group]Determining the checkout info
+2027-01-02T01:40:23.7860909Z ##[endgroup]
+2027-01-02T01:40:23.7866499Z [command]/usr/bin/git sparse-checkout disable
+2027-01-02T01:40:23.7951583Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-02T01:40:23.7975263Z ##[group]Checking out the ref
+2027-01-02T01:40:23.7978853Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2027-01-02T01:40:23.8121637Z Switched to a new branch 'main'
+2027-01-02T01:40:23.8124637Z branch 'main' set up to track 'origin/main'.
+2027-01-02T01:40:23.8128527Z ##[endgroup]
+2027-01-02T01:40:23.8164947Z [command]/usr/bin/git log -1 --format=%H
+2027-01-02T01:40:23.8183001Z 311503eeb42e976df8b3559b96955a27b6f96c94
+2027-01-02T01:40:23.8487455Z ##[group]Run subosito/flutter-action@v2
+2027-01-02T01:40:23.8487817Z with:
+2027-01-02T01:40:23.8488074Z   channel: stable
+2027-01-02T01:40:23.8488475Z   cache: true
+2027-01-02T01:40:23.8488734Z   pub-cache: true
+2027-01-02T01:40:23.8489013Z   architecture: X64
+2027-01-02T01:40:23.8489300Z   pub-cache-path: default
+2027-01-02T01:40:23.8489573Z   dry-run: false
+2027-01-02T01:40:23.8489876Z   git-source: https://github.com/flutter/flutter.git
+2027-01-02T01:40:23.8490222Z ##[endgroup]
+2027-01-02T01:40:23.8543230Z ##[start-action display=Make yq tool available on Windows runners;id=__subosito_flutter-action.__run]
+2027-01-02T01:40:23.8560456Z ##[end-action id=__subosito_flutter-action.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+2027-01-02T01:40:23.8563220Z ##[start-action display=Make setup script executable;id=__subosito_flutter-action.__run_2]
+2027-01-02T01:40:23.8599877Z ##[group]Run chmod +x "$GITHUB_ACTION_PATH/setup.sh"
+2027-01-02T01:40:23.8600484Z [36;1mchmod +x "$GITHUB_ACTION_PATH/setup.sh"[0m
+2027-01-02T01:40:23.8652417Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T01:40:23.8653172Z ##[endgroup]
+2027-01-02T01:40:23.8756961Z ##[end-action id=__subosito_flutter-action.__run_2;outcome=success;conclusion=success;duration_ms=19]
+2027-01-02T01:40:23.8759435Z ##[start-action display=Set action inputs;id=__subosito_flutter-action.flutter-action]
+2027-01-02T01:40:23.8795793Z ##[group]Run $GITHUB_ACTION_PATH/setup.sh -p \
+2027-01-02T01:40:23.8796203Z [36;1m$GITHUB_ACTION_PATH/setup.sh -p \[0m
+2027-01-02T01:40:23.8796501Z [36;1m  -n '' \[0m
+2027-01-02T01:40:23.8796805Z [36;1m  -f '' \[0m
+2027-01-02T01:40:23.8797058Z [36;1m  -a 'X64' \[0m
+2027-01-02T01:40:23.8797346Z [36;1m  -k '' \[0m
+2027-01-02T01:40:23.8797593Z [36;1m  -c '' \[0m
+2027-01-02T01:40:23.8797824Z [36;1m  -l '' \[0m
+2027-01-02T01:40:23.8798096Z [36;1m  -d 'default' \[0m
+2027-01-02T01:40:23.8798425Z [36;1m  -g 'https://github.com/flutter/flutter.git' \[0m
+2027-01-02T01:40:23.8798765Z [36;1m  stable[0m
+2027-01-02T01:40:23.8822051Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T01:40:23.8822487Z ##[endgroup]
+2027-01-02T01:40:23.9921164Z ##[end-action id=__subosito_flutter-action.flutter-action;outcome=success;conclusion=success;duration_ms=116]
+2027-01-02T01:40:23.9927083Z ##[start-action display=Cache Flutter;id=__subosito_flutter-action.cache-flutter]
+2027-01-02T01:40:23.9983392Z ##[group]Run actions/cache@v5
+2027-01-02T01:40:23.9984148Z with:
+2027-01-02T01:40:23.9984511Z   path: /opt/hostedtoolcache/flutter/stable-3.50.4-x64
+2027-01-02T01:40:23.9985020Z   key: flutter-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+2027-01-02T01:40:23.9985466Z   enableCrossOsArchive: false
+2027-01-02T01:40:23.9985784Z   fail-on-cache-miss: false
+2027-01-02T01:40:23.9986140Z   lookup-only: false
+2027-01-02T01:40:23.9986435Z   save-always: false
+2027-01-02T01:40:23.9986699Z ##[endgroup]
+2027-01-02T01:40:24.1671060Z Cache hit for: flutter-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+2027-01-02T01:40:25.2157764Z Received 167772160 of 1679816371 (10.0%), 159.2 MBs/sec
+2027-01-02T01:40:26.2258960Z Received 394264576 of 1679816371 (23.5%), 187.3 MBs/sec
+2027-01-02T01:40:27.2185171Z Received 541065216 of 1679816371 (32.2%), 171.5 MBs/sec
+2027-01-02T01:40:28.2188246Z Received 700448768 of 1679816371 (41.7%), 166.7 MBs/sec
+2027-01-02T01:40:29.2194529Z Received 830472192 of 1679816371 (49.4%), 158.1 MBs/sec
+2027-01-02T01:40:30.2200215Z Received 1010827264 of 1679816371 (60.2%), 160.4 MBs/sec
+2027-01-02T01:40:31.2244765Z Received 1124073472 of 1679816371 (66.9%), 152.9 MBs/sec
+2027-01-02T01:40:32.2280916Z Received 1279262720 of 1679816371 (76.2%), 152.3 MBs/sec
+2027-01-02T01:40:33.2211857Z Received 1426063360 of 1679816371 (84.9%), 150.9 MBs/sec
+2027-01-02T01:40:34.2209206Z Received 1610612736 of 1679816371 (95.9%), 153.4 MBs/sec
+2027-01-02T01:40:34.7144433Z Received 1679816371 of 1679816371 (100.0%), 152.6 MBs/sec
+2027-01-02T01:40:34.7145447Z Cache Size: ~1602 MB (1679816371 B)
+2027-01-02T01:40:34.7196802Z [command]/usr/bin/tar -xf /home/runner/work/_temp/7aa09ebc-50f6-426f-93ba-75166582e920/cache.tzst -P -C /home/runner/work/flowingpod-ios/flowingpod-ios --use-compress-program unzstd
+2027-01-02T01:40:45.0965322Z Cache restored successfully
+2027-01-02T01:40:45.1638333Z Cache restored from key: flutter-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+2027-01-02T01:40:45.1762010Z ##[end-action id=__subosito_flutter-action.cache-flutter;outcome=success;conclusion=success;duration_ms=21183]
+2027-01-02T01:40:45.1765432Z ##[start-action display=Cache pub dependencies;id=__subosito_flutter-action.cache-pub]
+2027-01-02T01:40:45.3257430Z ##[group]Run actions/cache@v5
+2027-01-02T01:40:45.3257813Z with:
+2027-01-02T01:40:45.3258047Z   path: /home/runner/.pub-cache
+2027-01-02T01:40:45.3258635Z   key: flutter-pub-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3-282ae37a2c4ba3bf27e1dad4f7ce414c6ed142737ac5ff7656e990aa090fec16
+2027-01-02T01:40:45.3259359Z   enableCrossOsArchive: false
+2027-01-02T01:40:45.3259675Z   fail-on-cache-miss: false
+2027-01-02T01:40:45.3259940Z   lookup-only: false
+2027-01-02T01:40:45.3260185Z   save-always: false
+2027-01-02T01:40:45.3260426Z ##[endgroup]
+2027-01-02T01:40:45.4893265Z Cache hit for: flutter-pub-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3-282ae37a2c4ba3bf27e1dad4f7ce414c6ed142737ac5ff7656e990aa090fec16
+2027-01-02T01:40:45.9826584Z Received 78957898 of 78957898 (100.0%), 168.5 MBs/sec
+2027-01-02T01:40:45.9827275Z Cache Size: ~75 MB (78957898 B)
+2027-01-02T01:40:45.9855625Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a690066f-6311-4fb5-9df1-efd4b4fdecb6/cache.tzst -P -C /home/runner/work/flowingpod-ios/flowingpod-ios --use-compress-program unzstd
+2027-01-02T01:40:46.7626574Z Cache restored successfully
+2027-01-02T01:40:46.7705316Z Cache restored from key: flutter-pub-linux-stable-3.50.4-x64-fd84ba6db81a704a5cc59ea539c3ecc244c930b3-282ae37a2c4ba3bf27e1dad4f7ce414c6ed142737ac5ff7656e990aa090fec16
+2027-01-02T01:40:46.7801818Z ##[end-action id=__subosito_flutter-action.cache-pub;outcome=success;conclusion=success;duration_ms=1603]
+2027-01-02T01:40:46.7804827Z ##[start-action display=Run setup script;id=__subosito_flutter-action.__run_3]
+2027-01-02T01:40:46.7967077Z ##[group]Run $GITHUB_ACTION_PATH/setup.sh \
+2027-01-02T01:40:46.7967483Z [36;1m$GITHUB_ACTION_PATH/setup.sh \[0m
+2027-01-02T01:40:46.7967800Z [36;1m  -n '3.50.4' \[0m
+2027-01-02T01:40:46.7968058Z [36;1m  -a 'x64' \[0m
+2027-01-02T01:40:46.7968369Z [36;1m  -c '/opt/hostedtoolcache/flutter/stable-3.50.4-x64' \[0m
+2027-01-02T01:40:46.7968730Z [36;1m  -d '/home/runner/.pub-cache' \[0m
+2027-01-02T01:40:46.7969028Z [36;1m  stable[0m
+2027-01-02T01:40:46.7991906Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T01:40:46.7992232Z ##[endgroup]
+2027-01-02T01:40:47.0118645Z ##[end-action id=__subosito_flutter-action.__run_3;outcome=success;conclusion=success;duration_ms=231]
+2027-01-02T01:40:47.0261484Z ##[group]Run flutter pub get
+2027-01-02T01:40:47.0261807Z [36;1mflutter pub get[0m
+2027-01-02T01:40:47.0287198Z shell: /usr/bin/bash -e {0}
+2027-01-02T01:40:47.0287590Z env:
+2027-01-02T01:40:47.0287925Z   FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.50.4-x64/flutter
+2027-01-02T01:40:47.0288354Z   PUB_CACHE: /home/runner/.pub-cache
+2027-01-02T01:40:47.0288620Z ##[endgroup]
+2027-01-02T01:40:47.4902356Z Resolving dependencies...
+2027-01-02T01:40:47.9977858Z Downloading packages...
+2027-01-02T01:40:48.8531398Z + android_file_picker 2.4.1
+2027-01-02T01:40:48.8531975Z + ansicolor 2.0.3
+2027-01-02T01:40:48.8532360Z * archive 4.8.3 (was 4.7.1)
+2027-01-02T01:40:48.8532652Z * args 2.7.0 (was 2.7.0)
+2027-01-02T01:40:48.8533189Z * async 2.13.1 (was 2.13.1)
+2027-01-02T01:40:48.8533554Z * audio_service 0.18.19 (was 0.18.19)
+2027-01-02T01:40:48.8534039Z * audio_service_platform_interface 0.1.3 (was 0.1.3)
+2027-01-02T01:40:48.8534498Z * audio_service_web 0.1.4 (was 0.1.4)
+2027-01-02T01:40:48.8535010Z * audio_session 0.2.4 (was 0.2.4)
+2027-01-02T01:40:48.8535410Z + background_downloader 9.8.1
+2027-01-02T01:40:48.8535754Z * boolean_selector 2.1.2 (was 2.1.2)
+2027-01-02T01:40:48.8536138Z * cached_network_image 4.1.2 (was 4.1.2)
+2027-01-02T01:40:48.8536730Z * cached_network_image_platform_interface 5.0.5 (was 5.0.5)
+2027-01-02T01:40:48.8537081Z * cached_network_image_web 2.0.6 (was 2.0.6)
+2027-01-02T01:40:48.8537513Z * characters 1.4.1 (was 1.4.1)
+2027-01-02T01:40:48.8537840Z * checked_yaml 2.0.4 (was 2.0.4)
+2027-01-02T01:40:48.8538165Z * cli_util 0.4.2 (was 0.4.2) (0.6.2 available)
+2027-01-02T01:40:48.8538439Z * clock 1.1.3 (was 1.1.3)
+2027-01-02T01:40:48.8538716Z * code_assets 2.2.0 (was 2.2.0)
+2027-01-02T01:40:48.8539004Z * collection 1.19.1 (was 1.19.1)
+2027-01-02T01:40:48.8539262Z + connectivity_plus 7.3.2
+2027-01-02T01:40:48.8539563Z + connectivity_plus_platform_interface 2.1.0
+2027-01-02T01:40:48.8539842Z * convert 3.1.2 (was 3.1.2)
+2027-01-02T01:40:48.8540155Z + cross_file 0.3.5+5 (0.4.1 available)
+2027-01-02T01:40:48.8540428Z * crypto 3.0.8 (was 3.0.8)
+2027-01-02T01:40:48.8540651Z + csslib 1.0.2
+2027-01-02T01:40:48.8540941Z * cupertino_ui 1.1.8 (was 1.1.8)
+2027-01-02T01:40:48.8541190Z + dbus 0.8.1
+2027-01-02T01:40:48.8541439Z * dio 5.12.0 (was 5.11.1)
+2027-01-02T01:40:48.8541716Z * dio_web_adapter 2.2.3 (was 2.2.2)
+2027-01-02T01:40:48.8541984Z * dynamic_color 2.1.0 (was 2.1.0)
+2027-01-02T01:40:48.8542292Z * fading_edge_scrollview 4.1.1 (was 4.1.1)
+2027-01-02T01:40:48.8542554Z * fake_async 1.3.3 (was 1.3.3)
+2027-01-02T01:40:48.8543055Z * ffi 2.2.0 (was 2.2.0)
+2027-01-02T01:40:48.8543442Z * ffi_leak_tracker 0.1.2 (was 0.1.2)
+2027-01-02T01:40:48.8543758Z * file 7.0.1 (was 7.0.1)
+2027-01-02T01:40:48.8544053Z + file_picker 13.6.3
+2027-01-02T01:40:48.8544343Z + file_picker_darwin 2.7.1
+2027-01-02T01:40:48.8544682Z + file_picker_linux 2.1.0
+2027-01-02T01:40:48.8544955Z + file_picker_platform_interface 4.5.0
+2027-01-02T01:40:48.8545282Z + file_picker_web 4.4.0
+2027-01-02T01:40:48.8545590Z * fixnum 1.1.1 (was 1.1.1)
+2027-01-02T01:40:48.8545902Z * flutter_cache_manager 3.6.0 (was 3.6.0)
+2027-01-02T01:40:48.8546256Z * flutter_launcher_icons 0.14.4 (was 0.14.4)
+2027-01-02T01:40:48.8546579Z * flutter_lints 6.0.0 (was 6.0.0)
+2027-01-02T01:40:48.8546902Z + flutter_native_splash 2.4.8
+2027-01-02T01:40:48.8547223Z * flutter_riverpod 3.5.0 (was 3.5.0)
+2027-01-02T01:40:48.8547553Z * flutter_secure_storage 11.2.0 (was 11.2.0)
+2027-01-02T01:40:48.8547904Z * flutter_secure_storage_darwin 0.4.3 (was 0.4.3)
+2027-01-02T01:40:48.8548343Z * flutter_secure_storage_linux 3.0.3 (was 3.0.3)
+2027-01-02T01:40:48.8548752Z * flutter_secure_storage_platform_interface 2.1.1 (was 2.1.1)
+2027-01-02T01:40:48.8549228Z * flutter_secure_storage_web 2.1.1 (was 2.1.1)
+2027-01-02T01:40:48.8549609Z * flutter_secure_storage_windows 4.2.2 (was 4.2.2)
+2027-01-02T01:40:48.8549953Z * hooks 2.2.0 (was 2.2.0)
+2027-01-02T01:40:48.8550968Z + html 0.15.8
+2027-01-02T01:40:48.8551252Z * http 1.7.0 (was 1.7.0)
+2027-01-02T01:40:48.8551899Z * http_parser 4.1.3 (was 4.1.3)
+2027-01-02T01:40:48.8552232Z * image 4.15.1 (was 4.13.1)
+2027-01-02T01:40:48.8552528Z * intl 0.20.3 (was 0.20.3)
+2027-01-02T01:40:48.8553094Z * jni 1.3.0 (was 1.3.0)
+2027-01-02T01:40:48.8553449Z * jni_flutter 1.1.1 (was 1.1.1)
+2027-01-02T01:40:48.8553882Z * jni_util 1.0.0 (was 1.0.0) (1.0.1 available)
+2027-01-02T01:40:48.8554260Z * js 0.7.2 (was 0.7.2)
+2027-01-02T01:40:48.8554587Z * json_annotation 4.12.0 (was 4.12.0)
+2027-01-02T01:40:48.8555003Z * just_audio 0.10.6 (was 0.10.6)
+2027-01-02T01:40:48.8555458Z * just_audio_platform_interface 4.6.0 (was 4.6.0)
+2027-01-02T01:40:48.8555937Z * just_audio_web 0.4.16 (was 0.4.16)
+2027-01-02T01:40:48.8556292Z * leak_tracker 11.0.2 (was 11.0.2)
+2027-01-02T01:40:48.8556749Z * leak_tracker_flutter_testing 3.0.10 (was 3.0.10)
+2027-01-02T01:40:48.8557181Z * leak_tracker_testing 3.0.2 (was 3.0.2)
+2027-01-02T01:40:48.8557539Z * lints 6.1.0 (was 6.1.0)
+2027-01-02T01:40:48.8557904Z * listen 1.0.1 (was 1.0.1)
+2027-01-02T01:40:48.8558221Z * logging 1.3.0 (was 1.3.0)
+2027-01-02T01:40:48.8558577Z * marquee 2.3.0 (was 2.3.0)
+2027-01-02T01:40:48.8558957Z * matcher 0.12.20 (was 0.12.20)
+2027-01-02T01:40:48.8559506Z * material_color_utilities 0.13.0 (was 0.13.0) (0.13.1 available)
+2027-01-02T01:40:48.8560177Z * material_ui 1.14.0 (was 1.14.0)
+2027-01-02T01:40:48.8560492Z * meta 1.19.0 (was 1.19.0)
+2027-01-02T01:40:48.8560845Z * mime 2.1.0 (was 2.1.0)
+2027-01-02T01:40:48.8561162Z + nm 0.6.0
+2027-01-02T01:40:48.8561512Z * objective_c 9.6.4 (was 9.6.4)
+2027-01-02T01:40:48.8561881Z * octo_image 2.3.0 (was 2.3.0)
+2027-01-02T01:40:48.8562275Z * package_config 3.0.0 (was 3.0.0)
+2027-01-02T01:40:48.8562641Z * package_info_plus 10.2.2 (was 10.2.2)
+2027-01-02T01:40:48.8563284Z * package_info_plus_platform_interface 4.1.0 (was 4.1.0)
+2027-01-02T01:40:48.8563679Z * path 1.9.1 (was 1.9.1)
+2027-01-02T01:40:48.8564027Z * path_provider 2.1.7 (was 2.1.7)
+2027-01-02T01:40:48.8564426Z * path_provider_android 2.3.2 (was 2.3.2)
+2027-01-02T01:40:48.8564806Z * path_provider_foundation 2.6.1 (was 2.6.1)
+2027-01-02T01:40:48.8565222Z * path_provider_linux 2.2.3 (was 2.2.3)
+2027-01-02T01:40:48.8565644Z * path_provider_platform_interface 2.1.3 (was 2.1.3)
+2027-01-02T01:40:48.8566145Z * path_provider_windows 2.3.1 (was 2.3.1)
+2027-01-02T01:40:48.8566500Z + petitparser 7.4.0
+2027-01-02T01:40:48.8566809Z * platform 3.2.0 (was 3.2.0)
+2027-01-02T01:40:48.8567209Z * plugin_platform_interface 2.1.8 (was 2.1.8)
+2027-01-02T01:40:48.8567574Z * pointycastle 4.0.0 (was 4.0.0)
+2027-01-02T01:40:48.8567917Z * posix 6.5.4 (was 6.5.4)
+2027-01-02T01:40:48.8568243Z * pub_semver 2.2.1 (was 2.2.1)
+2027-01-02T01:40:48.8568489Z * qr 3.0.3 (was 3.0.3) (4.0.1 available)
+2027-01-02T01:40:48.8570185Z * qr_flutter 4.1.0 (was 4.1.0)
+2027-01-02T01:40:48.8570433Z * record_use 1.1.1 (was 1.1.1)
+2027-01-02T01:40:48.8570721Z * riverpod 3.5.0 (was 3.5.0)
+2027-01-02T01:40:48.8570991Z * rxdart 0.28.0 (was 0.28.0)
+2027-01-02T01:40:48.8571248Z * shared_preferences 2.5.6 (was 2.5.6)
+2027-01-02T01:40:48.8571580Z * shared_preferences_android 2.5.5 (was 2.5.5)
+2027-01-02T01:40:48.8571888Z * shared_preferences_foundation 2.6.2 (was 2.6.2)
+2027-01-02T01:40:48.8572219Z * shared_preferences_linux 2.4.1 (was 2.4.1)
+2027-01-02T01:40:48.8572559Z * shared_preferences_platform_interface 2.4.2 (was 2.4.2)
+2027-01-02T01:40:48.8573158Z * shared_preferences_web 2.4.3 (was 2.4.3)
+2027-01-02T01:40:48.8573484Z * shared_preferences_windows 2.4.1 (was 2.4.1)
+2027-01-02T01:40:48.8573778Z * source_span 1.10.2 (was 1.10.2)
+2027-01-02T01:40:48.8574042Z * sqflite 2.4.8 (was 2.4.8)
+2027-01-02T01:40:48.8574318Z * sqflite_android 2.4.8 (was 2.4.8)
+2027-01-02T01:40:48.8574604Z * sqflite_common 2.5.19 (was 2.5.19)
+2027-01-02T01:40:48.8574882Z * sqflite_darwin 2.4.6 (was 2.4.6)
+2027-01-02T01:40:48.8575195Z * sqflite_platform_interface 2.4.4+1 (was 2.4.4+1)
+2027-01-02T01:40:48.8575476Z * stack_trace 1.12.2 (was 1.12.2)
+2027-01-02T01:40:48.8575760Z * state_notifier 1.0.0 (was 1.0.0)
+2027-01-02T01:40:48.8576024Z * stream_channel 2.1.4 (was 2.1.4)
+2027-01-02T01:40:48.8576475Z * string_scanner 1.4.1 (was 1.4.1)
+2027-01-02T01:40:48.8576783Z * synchronized 3.6.1+3 (was 3.6.1+3)
+2027-01-02T01:40:48.8577049Z * term_glyph 1.2.2 (was 1.2.2)
+2027-01-02T01:40:48.8577359Z * test_api 0.7.14 (was 0.7.14) (0.7.16 available)
+2027-01-02T01:40:48.8577662Z * typed_data 1.4.0 (was 1.4.0)
+2027-01-02T01:40:48.8577894Z + universal_io 2.3.1
+2027-01-02T01:40:48.8578185Z * url_launcher 6.3.3 (was 6.3.3)
+2027-01-02T01:40:48.8578448Z * url_launcher_android 6.3.36 (was 6.3.35)
+2027-01-02T01:40:48.8578757Z * url_launcher_ios 6.4.2 (was 6.4.2)
+2027-01-02T01:40:48.8579040Z * url_launcher_linux 3.2.3 (was 3.2.3)
+2027-01-02T01:40:48.8579312Z * url_launcher_macos 3.2.6 (was 3.2.6)
+2027-01-02T01:40:48.8579636Z * url_launcher_platform_interface 2.3.2 (was 2.3.2)
+2027-01-02T01:40:48.8579916Z * url_launcher_web 2.4.3 (was 2.4.3)
+2027-01-02T01:40:48.8580225Z * url_launcher_windows 3.1.7 (was 3.1.7)
+2027-01-02T01:40:48.8580518Z * uuid 4.7.0 (was 4.7.0)
+2027-01-02T01:40:48.8580772Z * vector_math 2.4.4 (was 2.4.4)
+2027-01-02T01:40:48.8581048Z + video_player 2.14.1
+2027-01-02T01:40:48.8581295Z + video_player_android 2.13.1
+2027-01-02T01:40:48.8581578Z + video_player_avfoundation 2.12.6
+2027-01-02T01:40:48.8581863Z + video_player_platform_interface 6.9.0
+2027-01-02T01:40:48.8582224Z + video_player_web 2.4.0
+2027-01-02T01:40:48.8582503Z * vm_service 15.4.0 (was 15.4.0)
+2027-01-02T01:40:48.8582951Z * web 1.1.2 (was 1.1.2)
+2027-01-02T01:40:48.8583222Z * webview_flutter 4.14.1 (was 4.14.1)
+2027-01-02T01:40:48.8583529Z * webview_flutter_android 4.14.1 (was 4.14.1)
+2027-01-02T01:40:48.8583845Z * webview_flutter_platform_interface 2.15.1 (was 2.15.1)
+2027-01-02T01:40:48.8584174Z * webview_flutter_wkwebview 3.27.2 (was 3.27.2)
+2027-01-02T01:40:48.8584498Z * win32 6.4.0 (was 6.4.0)
+2027-01-02T01:40:48.8584739Z + windows_file_picker 2.2.0
+2027-01-02T01:40:48.8585030Z * xdg_directories 1.1.0 (was 1.1.0)
+2027-01-02T01:40:48.8585279Z + xml 7.4.0
+2027-01-02T01:40:48.8585480Z * yaml 3.1.4 (was 3.1.4)
+2027-01-02T01:40:48.8585812Z Changed 151 dependencies!
+2027-01-02T01:40:48.8586132Z 6 packages have newer versions incompatible with dependency constraints.
+2027-01-02T01:40:48.8586528Z Try `flutter pub outdated` for more information.
+2027-01-02T01:40:49.1028682Z ##[group]Run flutter analyze
+2027-01-02T01:40:49.1029020Z [36;1mflutter analyze[0m
+2027-01-02T01:40:49.1052298Z shell: /usr/bin/bash -e {0}
+2027-01-02T01:40:49.1052599Z env:
+2027-01-02T01:40:49.1053080Z   FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.50.4-x64/flutter
+2027-01-02T01:40:49.1053479Z   PUB_CACHE: /home/runner/.pub-cache
+2027-01-02T01:40:49.1053753Z ##[endgroup]
+2027-01-02T01:41:01.9487992Z Analyzing flowingpod-ios...                                     
+2027-01-02T01:41:01.9500443Z No issues found! (ran in 12.3s)
+2027-01-02T01:41:01.9613119Z ##[group]Run flutter test
+2027-01-02T01:41:01.9613545Z [36;1mflutter test[0m
+2027-01-02T01:41:01.9646589Z shell: /usr/bin/bash -e {0}
+2027-01-02T01:41:01.9647076Z env:
+2027-01-02T01:41:01.9647613Z   FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.50.4-x64/flutter
+2027-01-02T01:41:01.9648148Z   PUB_CACHE: /home/runner/.pub-cache
+2027-01-02T01:41:01.9648668Z ##[endgroup]
+2027-01-02T01:41:03.7025834Z 
+2027-01-02T01:41:19.6056196Z ##[group]✅ Passing tests
+2027-01-02T01:41:19.6057318Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/library_page_test.dart: signed out, the library shows local playlists and history
+2027-01-02T01:41:19.9055282Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints event feed calls eapi and parses shared song
+2027-01-02T01:41:19.9090561Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints user events read events array and fallback thread id
+2027-01-02T01:41:19.9129492Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints forward event parses nested event
+2027-01-02T01:41:19.9159576Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints like/unlike, delete, forward and share endpoints
+2027-01-02T01:41:19.9208695Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints MV search, artist MVs, detail and URL use expected APIs
+2027-01-02T01:41:19.9238305Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments MV and cloud endpoints cloud deletion sends songIds list
+2027-01-02T01:41:19.9245840Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/library_page_test.dart: creates a local playlist from the library
+2027-01-02T01:41:19.9297662Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Batch operations downloadTracksInBatch limits concurrency and counts failures
+2027-01-02T01:41:19.9865405Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Batch operations importAudioFiles copies, sanitizes, deduplicates and skips
+2027-01-02T01:41:20.0008163Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Background download client downloads through injected client and streams progress
+2027-01-02T01:41:20.0094548Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Background download client reports failure through DownloadException and stream
+2027-01-02T01:41:20.0485750Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Lyric font scale provider clamps and persists scale
+2027-01-02T01:41:20.2586711Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/library_page_test.dart: long pressing a track enters batch mode and deletes it
+2027-01-02T01:41:20.5695063Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Lyric font scale LyricView scales lyrics by saved font scale
+2027-01-02T01:41:20.5841574Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/library_page_test.dart: favouriting stores the track in 我喜欢的音乐 and opens the picker
+2027-01-02T01:41:20.6468205Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments page logged-out view prompts login
+2027-01-02T01:41:20.9395135Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments page renders feed and toggles like
+2027-01-02T01:41:21.4017075Z ##[endgroup]
+2027-01-02T01:41:21.4018571Z ##[group]❌ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments page forwards, deletes own event and shows snackbars (failed)
+2027-01-02T01:41:21.4019820Z ══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4020543Z The following assertion was thrown building RawGestureDetector(state:
+2027-01-02T01:41:21.4021635Z RawGestureDetectorState#fe1e2(gestures: [tap, long press, tap and horizontal drag],
+2027-01-02T01:41:21.4022320Z excludeFromSemantics: true, behavior: translucent)):
+2027-01-02T01:41:21.4022994Z A TextEditingController was used after being disposed.
+2027-01-02T01:41:21.4023701Z Once you have called dispose() on a TextEditingController, it can no longer be used.
+2027-01-02T01:41:21.4024063Z 
+2027-01-02T01:41:21.4024251Z The relevant error-causing widget was:
+2027-01-02T01:41:21.4024669Z   Semantics
+2027-01-02T01:41:21.4025357Z   Semantics:file:///home/runner/.pub-cache/hosted/pub.dev/material_ui-1.14.0/lib/src/text_field.dart:1844:22
+2027-01-02T01:41:21.4025788Z 
+2027-01-02T01:41:21.4025973Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.4026841Z #0      BindingBase._initListenable.<anonymous closure> (package:flutter/src/foundation/binding.dart:309:11)
+2027-01-02T01:41:21.4027640Z #1      ChangeNotifier.debugAssertNotDisposed.<anonymous closure> (package:listen/src/listen.dart:188:27)
+2027-01-02T01:41:21.4028444Z #2      ChangeNotifier.debugAssertNotDisposed (package:listen/src/listen.dart:199:6)
+2027-01-02T01:41:21.4029024Z #3      ChangeNotifier.addListener (package:listen/src/listen.dart:273:27)
+2027-01-02T01:41:21.4029597Z #4      _MergingListenable.addListener (package:listen/src/listen.dart:497:14)
+2027-01-02T01:41:21.4030279Z #5      _AnimatedState.didUpdateWidget (package:flutter/src/widgets/transitions.dart:119:25)
+2027-01-02T01:41:21.4030948Z #6      StatefulElement.update (package:flutter/src/widgets/framework.dart:6009:55)
+2027-01-02T01:41:21.4031615Z #7      Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4032275Z #8      SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7146:14)
+2027-01-02T01:41:21.4033148Z #9      Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4033811Z #10     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.4034459Z #11     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.4035138Z #12     Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.4035733Z #13     StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.4036388Z #14     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4037002Z #15     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.4037962Z #16     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.4038686Z #17     Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.4039223Z #18     StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.4039895Z #19     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4040521Z #20     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7146:14)
+2027-01-02T01:41:21.4041276Z #21     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4041913Z #22     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.4042573Z #23     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.4043466Z #24     Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.4044069Z #25     StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.4044722Z #26     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4045376Z #27     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7146:14)
+2027-01-02T01:41:21.4046409Z #28     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4047042Z #29     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7146:14)
+2027-01-02T01:41:21.4047691Z #30     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4048455Z #31     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7146:14)
+2027-01-02T01:41:21.4049073Z #32     Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4049742Z #33     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.4050362Z #34     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.4051017Z #35     Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.4051555Z #36     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2768:15)
+2027-01-02T01:41:21.4052135Z #37     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2825:11)
+2027-01-02T01:41:21.4052749Z #38     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3129:18)
+2027-01-02T01:41:21.4084389Z #39     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2540:19)
+2027-01-02T01:41:21.4085305Z #40     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+2027-01-02T01:41:21.4085974Z #41     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:21.4086687Z #42     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+2027-01-02T01:41:21.4087375Z #43     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+2027-01-02T01:41:21.4088049Z #45     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.4088703Z #46     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+2027-01-02T01:41:21.4089351Z #47     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+2027-01-02T01:41:21.4090025Z #49     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.4090601Z #50     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+2027-01-02T01:41:21.4091395Z #51     main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:903:20)
+2027-01-02T01:41:21.4092240Z <asynchronous suspension>
+2027-01-02T01:41:21.4092739Z #52     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.4093540Z <asynchronous suspension>
+2027-01-02T01:41:21.4094020Z #53     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.4094592Z <asynchronous suspension>
+2027-01-02T01:41:21.4094918Z <asynchronous suspension>
+2027-01-02T01:41:21.4095306Z (elided 3 frames from dart:async and package:stack_trace)
+2027-01-02T01:41:21.4095705Z 
+2027-01-02T01:41:21.4096539Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4097570Z ══╡ EXCEPTION CAUGHT BY SCHEDULER LIBRARY ╞═════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4098204Z The following assertion was thrown during a scheduler callback:
+2027-01-02T01:41:21.4098708Z 'package:flutter/src/rendering/object.dart': Failed assertion: line 3693 pos 12: 'attached': is not
+2027-01-02T01:41:21.4099204Z true.
+2027-01-02T01:41:21.4099343Z 
+2027-01-02T01:41:21.4099611Z Either the assertion indicates an error in the framework itself, or we should provide substantially
+2027-01-02T01:41:21.4100199Z more information in this error message to help you determine and fix the underlying cause.
+2027-01-02T01:41:21.4100808Z In either case, please report this assertion by filing a bug on GitHub:
+2027-01-02T01:41:21.4101288Z   https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+2027-01-02T01:41:21.4101579Z 
+2027-01-02T01:41:21.4101745Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.4102164Z #2      RenderObject.getTransformTo (package:flutter/src/rendering/object.dart:3693:12)
+2027-01-02T01:41:21.4102724Z #3      RenderBox.localToGlobal (package:flutter/src/rendering/box.dart:3119:39)
+2027-01-02T01:41:21.4103504Z #4      RenderEditable._snapToPhysicalPixel (package:flutter/src/rendering/editable.dart:2335:33)
+2027-01-02T01:41:21.4104093Z #5      RenderEditable.getLocalRectForCaret (package:flutter/src/rendering/editable.dart:1855:28)
+2027-01-02T01:41:21.4104781Z #6      EditableTextState._scheduleShowCaretOnScreen.<anonymous closure> (package:flutter/src/widgets/editable_text.dart:4649:45)
+2027-01-02T01:41:21.4105422Z #7      SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:21.4106025Z #8      SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1360:11)
+2027-01-02T01:41:21.4106620Z #9      AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+2027-01-02T01:41:21.4107281Z #11     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.4107861Z #12     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+2027-01-02T01:41:21.4108508Z #13     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+2027-01-02T01:41:21.4109043Z #15     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.4109530Z #16     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+2027-01-02T01:41:21.4110242Z #17     main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:903:20)
+2027-01-02T01:41:21.4110771Z <asynchronous suspension>
+2027-01-02T01:41:21.4111257Z #18     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.4111708Z <asynchronous suspension>
+2027-01-02T01:41:21.4112166Z #19     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.4112582Z <asynchronous suspension>
+2027-01-02T01:41:21.4137187Z <asynchronous suspension>
+2027-01-02T01:41:21.4138037Z (elided 5 frames from class _AssertionError, dart:async, and package:stack_trace)
+2027-01-02T01:41:21.4138756Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4139541Z ══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4140109Z The following assertion was thrown building Overlay-[LabeledGlobalKey<OverlayState>#89542](state:
+2027-01-02T01:41:21.4140705Z OverlayState#e5825(entries: [OverlayEntry#7d530(opaque: true; maintainState: false),
+2027-01-02T01:41:21.4141177Z OverlayEntry#ac4e3(opaque: false; maintainState: true)])):
+2027-01-02T01:41:21.4141676Z 'package:flutter/src/widgets/framework.dart': Failed assertion: line 6286 pos 12:
+2027-01-02T01:41:21.4142086Z '_dependents.isEmpty': is not true.
+2027-01-02T01:41:21.4142288Z 
+2027-01-02T01:41:21.4142555Z Either the assertion indicates an error in the framework itself, or we should provide substantially
+2027-01-02T01:41:21.4143434Z more information in this error message to help you determine and fix the underlying cause.
+2027-01-02T01:41:21.4144139Z In either case, please report this assertion by filing a bug on GitHub:
+2027-01-02T01:41:21.4144748Z   https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+2027-01-02T01:41:21.4145076Z 
+2027-01-02T01:41:21.4145298Z The relevant error-causing widget was:
+2027-01-02T01:41:21.4145749Z   DefaultSelectionStyle
+2027-01-02T01:41:21.4146625Z   DefaultSelectionStyle:file:///home/runner/.pub-cache/hosted/pub.dev/material_ui-1.14.0/lib/src/app.dart:992:14
+2027-01-02T01:41:21.4147097Z 
+2027-01-02T01:41:21.4147306Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.4147877Z #2      InheritedElement.debugDeactivated (package:flutter/src/widgets/framework.dart:6286:12)
+2027-01-02T01:41:21.4148655Z #3      _InactiveElements._deactivateRecursively.<anonymous closure> (package:flutter/src/widgets/framework.dart:2150:15)
+2027-01-02T01:41:21.4149563Z #4      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2152:6)
+2027-01-02T01:41:21.4150321Z #5      SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4151163Z #6      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4151886Z #7      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4152627Z #8      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4154396Z #9      MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
+2027-01-02T01:41:21.4155307Z #10     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4156151Z #11     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4156922Z #12     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4157872Z #13     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4158796Z #14     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4159774Z #15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4160798Z #16     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4161559Z #17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4162530Z #18     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4163536Z #19     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4165195Z #20     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4166089Z #21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4167000Z #22     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4168091Z #23     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4169124Z #24     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4170212Z #25     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4171095Z #26     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4172078Z #27     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4173201Z #28     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4173933Z #29     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4174649Z #30     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4175544Z #31     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4176545Z #32     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4177409Z #33     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4178440Z #34     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4179304Z #35     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4180100Z #36     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4180809Z #37     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4181529Z #38     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4182458Z #39     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4183378Z #40     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4184186Z #41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4184945Z #42     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4185809Z #43     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4186617Z #44     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4187260Z #45     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4188010Z #46     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4188686Z #47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4189513Z #48     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4190260Z #49     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4191023Z #50     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4191779Z #51     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4192657Z #52     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4193685Z #53     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4194352Z #54     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4195118Z #55     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4195886Z #56     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4196783Z #57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4197633Z #58     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4198396Z #59     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4199150Z #60     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4199849Z #61     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4200569Z #62     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4201507Z #63     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4202308Z #64     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4203250Z #65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4204065Z #66     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4204777Z #67     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4205557Z #68     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4206244Z #69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4206945Z #70     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4207865Z #71     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4208779Z #72     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4209635Z #73     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4210427Z #74     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4211097Z #75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4211889Z #76     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4212681Z #77     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4213775Z #78     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4214486Z #79     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4215220Z #80     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4216020Z #81     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4216800Z #82     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4217707Z #83     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4218630Z #84     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4219506Z #85     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4220389Z #86     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4221207Z #87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4221934Z #88     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4222664Z #89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4223587Z #90     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4224257Z #91     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4225045Z #92     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4225766Z #93     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4226533Z #94     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4227374Z #95     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4228078Z #96     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4228893Z #97     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4229616Z #98     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4230422Z #99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4231166Z #100    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4231969Z #101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4232696Z #102    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4233647Z #103    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4234464Z #104    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4235203Z #105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4235913Z #106    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4236548Z #107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4237229Z #108    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4237969Z #109    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4238721Z #110    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4239547Z #111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.4240382Z #112    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4241162Z #113    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4241862Z #114    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4242670Z #115    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4243738Z #116    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4244531Z #117    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4245434Z #118    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4246276Z #119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4247050Z #120    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4247812Z #121    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.4248569Z #122    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.4249267Z #123    _InactiveElements.add (package:flutter/src/widgets/framework.dart:2162:9)
+2027-01-02T01:41:21.4249972Z #124    Element.deactivateChild (package:flutter/src/widgets/framework.dart:4654:30)
+2027-01-02T01:41:21.4250692Z #125    Element.updateChildren (package:flutter/src/widgets/framework.dart:4320:11)
+2027-01-02T01:41:21.4251460Z #126    MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7318:17)
+2027-01-02T01:41:21.4252200Z #127    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.4253191Z #128    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.4254005Z #129    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.4254693Z #130    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.4255338Z #131    BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2768:15)
+2027-01-02T01:41:21.4256075Z #132    BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2825:11)
+2027-01-02T01:41:21.4256812Z #133    BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3129:18)
+2027-01-02T01:41:21.4257599Z #134    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2540:19)
+2027-01-02T01:41:21.4258462Z #135    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+2027-01-02T01:41:21.4259236Z #136    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:21.4260047Z #137    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+2027-01-02T01:41:21.4260896Z #138    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+2027-01-02T01:41:21.4261599Z #140    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.4262293Z #141    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+2027-01-02T01:41:21.4263231Z #142    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+2027-01-02T01:41:21.4263847Z <asynchronous suspension>
+2027-01-02T01:41:21.4264429Z #143    TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+2027-01-02T01:41:21.4264987Z <asynchronous suspension>
+2027-01-02T01:41:21.4265666Z #144    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:903:7)
+2027-01-02T01:41:21.4266415Z <asynchronous suspension>
+2027-01-02T01:41:21.4267019Z #145    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.4267669Z <asynchronous suspension>
+2027-01-02T01:41:21.4268173Z #146    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.4268788Z <asynchronous suspension>
+2027-01-02T01:41:21.4269339Z <asynchronous suspension>
+2027-01-02T01:41:21.4269814Z (elided 4 frames from class _AssertionError, dart:async, and package:stack_trace)
+2027-01-02T01:41:21.4270176Z 
+2027-01-02T01:41:21.4270717Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4271572Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:21.4272287Z The following TestFailure was thrown running a test:
+2027-01-02T01:41:21.4273141Z Expected: exactly one matching candidate
+2027-01-02T01:41:21.4273809Z   Actual: _TextWidgetFinder:<Found 0 widgets with text "已转发": []>
+2027-01-02T01:41:21.4274347Z    Which: means none were found but one was expected
+2027-01-02T01:41:21.4274759Z 
+2027-01-02T01:41:21.4274996Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.4275981Z #4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:908:7)
+2027-01-02T01:41:21.4276677Z <asynchronous suspension>
+2027-01-02T01:41:21.4277268Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.4277879Z <asynchronous suspension>
+2027-01-02T01:41:21.4278440Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.4279000Z <asynchronous suspension>
+2027-01-02T01:41:21.4279318Z <asynchronous suspension>
+2027-01-02T01:41:21.4279754Z (elided one frame from package:stack_trace)
+2027-01-02T01:41:21.4280077Z 
+2027-01-02T01:41:21.4280280Z This was caught by the test expectation on the following line:
+2027-01-02T01:41:21.4280963Z   file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart line 908
+2027-01-02T01:41:21.4281542Z The test description was:
+2027-01-02T01:41:21.4282002Z   forwards, deletes own event and shows snackbars
+2027-01-02T01:41:21.4282988Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4283716Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:21.4284266Z The following message was thrown:
+2027-01-02T01:41:21.4284780Z Multiple exceptions (4) were detected during the running of the current test, and at least one was
+2027-01-02T01:41:21.4285347Z unexpected.
+2027-01-02T01:41:21.4285915Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.4286414Z Test failed. See exception logs above.
+2027-01-02T01:41:21.4287148Z The test description was: forwards, deletes own event and shows snackbars
+2027-01-02T01:41:21.4287547Z 
+2027-01-02T01:41:21.4288208Z ##[endgroup]
+2027-01-02T01:41:21.7443546Z ##[group]❌ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Moments page shares track to moments from track action menu (failed)
+2027-01-02T01:41:21.7463711Z 
+2027-01-02T01:41:21.7468750Z Warning: A call to tap() with finder "Found 1 widget with text "分享到动态": [
+2027-01-02T01:41:21.7469563Z   Text("分享到动态", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+2027-01-02T01:41:21.7470209Z ]" derived an Offset (Offset(416.0, 675.5)) that would not hit test on the specified widget.
+2027-01-02T01:41:21.7470964Z Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+2027-01-02T01:41:21.7472130Z Indeed, Offset(416.0, 675.5) is outside the bounds of the root of the render tree, Size(800.0, 600.0).
+2027-01-02T01:41:21.7473126Z The finder corresponds to this RenderBox: RenderParagraph#b6b46 relayoutBoundary=up28
+2027-01-02T01:41:21.7473915Z The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#a9601(_ReusableRenderView#d6ac4), HitTestEntry<HitTestTarget>#51a43(<AutomatedTestWidgetsFlutterBinding>))
+2027-01-02T01:41:21.7474682Z #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+2027-01-02T01:41:21.7475166Z #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+2027-01-02T01:41:21.7475628Z #2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+2027-01-02T01:41:21.7476196Z #3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:937:20)
+2027-01-02T01:41:21.7476690Z <asynchronous suspension>
+2027-01-02T01:41:21.7477345Z #4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.7477765Z <asynchronous suspension>
+2027-01-02T01:41:21.7483237Z #5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.7483835Z <asynchronous suspension>
+2027-01-02T01:41:21.7484559Z #6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+2027-01-02T01:41:21.7485277Z <asynchronous suspension>
+2027-01-02T01:41:21.7485679Z To silence this warning, pass "warnIfMissed: false" to "tap()".
+2027-01-02T01:41:21.7486341Z To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+2027-01-02T01:41:21.7486758Z 
+2027-01-02T01:41:21.7487261Z ══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+2027-01-02T01:41:21.7487953Z The following assertion was thrown building _FocusInheritedScope:
+2027-01-02T01:41:21.7488572Z 'package:flutter/src/widgets/framework.dart': Failed assertion: line 6286 pos 12:
+2027-01-02T01:41:21.7489107Z '_dependents.isEmpty': is not true.
+2027-01-02T01:41:21.7489333Z 
+2027-01-02T01:41:21.7489678Z Either the assertion indicates an error in the framework itself, or we should provide substantially
+2027-01-02T01:41:21.7490435Z more information in this error message to help you determine and fix the underlying cause.
+2027-01-02T01:41:21.7491136Z In either case, please report this assertion by filing a bug on GitHub:
+2027-01-02T01:41:21.7491702Z   https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+2027-01-02T01:41:21.7492017Z 
+2027-01-02T01:41:21.7492235Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.7492915Z #2      InheritedElement.debugDeactivated (package:flutter/src/widgets/framework.dart:6286:12)
+2027-01-02T01:41:21.7493839Z #3      _InactiveElements._deactivateRecursively.<anonymous closure> (package:flutter/src/widgets/framework.dart:2150:15)
+2027-01-02T01:41:21.7494728Z #4      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2152:6)
+2027-01-02T01:41:21.7495482Z #5      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7496291Z #6      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7497072Z #7      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7498102Z #8      _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7498841Z #9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7499596Z #10     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7500378Z #11     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7501187Z #12     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7501980Z #13     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7502728Z #14     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7503830Z #15     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7504684Z #16     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7505539Z #17     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7506367Z #18     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7507126Z #19     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7508152Z #20     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7508903Z #21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7509699Z #22     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7510429Z #23     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7511217Z #24     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7511991Z #25     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7512882Z #26     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7513751Z #27     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7514570Z #28     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7515392Z #29     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7516146Z #30     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7516945Z #31     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7517705Z #32     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7518488Z #33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7519297Z #34     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7520070Z #35     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7520821Z #36     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7521568Z #37     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7522378Z #38     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7523497Z #39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7524579Z #40     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7525368Z #41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7526182Z #42     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7526964Z #43     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7527720Z #44     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7528543Z #45     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7529296Z #46     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7530084Z #47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7530871Z #48     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7531649Z #49     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7532406Z #50     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7533312Z #51     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7534242Z #52     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7535010Z #53     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7535781Z #54     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7536552Z #55     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7537409Z #56     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7538173Z #57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7538979Z #58     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7539808Z #59     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7540706Z #60     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7541476Z #61     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7542284Z #62     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7543214Z #63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7544045Z #64     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7544937Z #65     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7545749Z #66     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7546504Z #67     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7547268Z #68     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7548053Z #69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7548835Z #70     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7549586Z #71     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7550497Z #72     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7551238Z #73     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7552015Z #74     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7552877Z #75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7553688Z #76     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7554549Z #77     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7555405Z #78     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7556187Z #79     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7556952Z #80     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7557744Z #81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7558471Z #82     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7559343Z #83     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7560281Z #84     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7561035Z #85     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7561805Z #86     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7562586Z #87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7563526Z #88     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7564267Z #89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7565042Z #90     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7565845Z #91     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7566601Z #92     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7567375Z #93     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7568121Z #94     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7568975Z #95     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7569980Z #96     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7571227Z #97     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7572285Z #98     _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7573236Z #99     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7574042Z #100    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7574808Z #101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7575595Z #102    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7576328Z #103    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7577152Z #104    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7578068Z #105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7578835Z #106    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7579688Z #107    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7581032Z #108    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7581863Z #109    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7582600Z #110    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7583547Z #111    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7584299Z #112    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7585065Z #113    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7585867Z #114    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7586611Z #115    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7587507Z #116    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7588315Z #117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+2027-01-02T01:41:21.7589232Z #118    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7589980Z #119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7590775Z #120    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7591523Z #121    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7592297Z #122    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7593300Z #123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7594083Z #124    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7594912Z #125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7595677Z #126    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7596502Z #127    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7597253Z #128    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7598019Z #129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7598809Z #130    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7599559Z #131    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7600261Z #132    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7600838Z #133    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7601582Z #134    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7602322Z #135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7603226Z #136    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7604588Z #137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7605353Z #138    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7606170Z #139    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7606963Z #140    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7607754Z #141    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7608495Z #142    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7609253Z #143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7610076Z #144    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7610806Z #145    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7611612Z #146    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7612563Z #147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7613356Z #148    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7614338Z #149    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7614960Z #150    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7615614Z #151    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+2027-01-02T01:41:21.7616218Z #152    _InactiveElements._deactivateRecursively (package:flutter/src/widgets/framework.dart:2148:13)
+2027-01-02T01:41:21.7616842Z #153    _InactiveElements.add (package:flutter/src/widgets/framework.dart:2162:9)
+2027-01-02T01:41:21.7617368Z #154    Element.deactivateChild (package:flutter/src/widgets/framework.dart:4654:30)
+2027-01-02T01:41:21.7617917Z #155    Element.updateChild (package:flutter/src/widgets/framework.dart:4066:9)
+2027-01-02T01:41:21.7618500Z #156    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7619093Z #157    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7619593Z #158    ProxyElement.update (package:flutter/src/widgets/framework.dart:6167:5)
+2027-01-02T01:41:21.7620236Z #159    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+2027-01-02T01:41:21.7620842Z #160    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7621417Z #161    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7622108Z #162    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.7625955Z #163    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7626724Z #164    StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.7627260Z #165    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7627873Z #166    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7628548Z #167    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7629262Z #168    ProxyElement.update (package:flutter/src/widgets/framework.dart:6167:5)
+2027-01-02T01:41:21.7629927Z #169    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+2027-01-02T01:41:21.7630526Z #170    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7631302Z #171    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7631848Z #172    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.7632418Z #173    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7633039Z #174    StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.7633599Z #175    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7634167Z #176    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7634810Z #177    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.7635360Z #178    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7635857Z #179    StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.7636457Z #180    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7637012Z #181    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7637581Z #182    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7638129Z #183    ProxyElement.update (package:flutter/src/widgets/framework.dart:6167:5)
+2027-01-02T01:41:21.7638863Z #184    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7639468Z #185    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7640067Z #186    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.7640689Z #187    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7641240Z #188    StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.7641844Z #189    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7642482Z #190    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7643270Z #191    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7643847Z #192    ProxyElement.update (package:flutter/src/widgets/framework.dart:6167:5)
+2027-01-02T01:41:21.7644496Z #193    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7645166Z #194    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7645686Z #195    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7646181Z #196    ProxyElement.update (package:flutter/src/widgets/framework.dart:6167:5)
+2027-01-02T01:41:21.7646727Z #197    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7647357Z #198    _RawViewElement._updateChild (package:flutter/src/widgets/view.dart:488:16)
+2027-01-02T01:41:21.7647959Z #199    _RawViewElement.update (package:flutter/src/widgets/view.dart:575:5)
+2027-01-02T01:41:21.7648524Z #200    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7649153Z #201    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7649729Z #202    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7650319Z #203    StatelessElement.update (package:flutter/src/widgets/framework.dart:5913:5)
+2027-01-02T01:41:21.7650930Z #204    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7651558Z #205    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5859:16)
+2027-01-02T01:41:21.7652267Z #206    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+2027-01-02T01:41:21.7653301Z #207    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7653919Z #208    StatefulElement.update (package:flutter/src/widgets/framework.dart:6025:5)
+2027-01-02T01:41:21.7654508Z #209    Element.updateChild (package:flutter/src/widgets/framework.dart:4055:15)
+2027-01-02T01:41:21.7655070Z #210    RootElement._rebuild (package:flutter/src/widgets/binding.dart:2105:16)
+2027-01-02T01:41:21.7656049Z #211    RootElement.update (package:flutter/src/widgets/binding.dart:2083:5)
+2027-01-02T01:41:21.7656645Z #212    RootElement.performRebuild (package:flutter/src/widgets/binding.dart:2097:7)
+2027-01-02T01:41:21.7657306Z #213    Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.7657879Z #214    BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2768:15)
+2027-01-02T01:41:21.7658586Z #215    BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2825:11)
+2027-01-02T01:41:21.7659259Z #216    BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3129:18)
+2027-01-02T01:41:21.7659913Z #217    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2540:19)
+2027-01-02T01:41:21.7660738Z #218    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+2027-01-02T01:41:21.7661491Z #219    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:21.7662511Z #220    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+2027-01-02T01:41:21.7663418Z #221    AutomatedTestWidgetsFlutterBinding.scheduleWarmUpFrame (package:flutter_test/src/binding.dart:2466:5)
+2027-01-02T01:41:21.7664167Z #222    _runWidget (package:flutter/src/widgets/binding.dart:1966:7)
+2027-01-02T01:41:21.7664638Z #223    runApp (package:flutter/src/widgets/binding.dart:1899:3)
+2027-01-02T01:41:21.7665180Z #224    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1961:5)
+2027-01-02T01:41:21.7665804Z #226    TestWidgetsFlutterBinding._runTest (package:flutter_test/src/binding.dart:1942:10)
+2027-01-02T01:41:21.7666496Z #227    AutomatedTestWidgetsFlutterBinding.runTest.<anonymous closure> (package:flutter_test/src/binding.dart:2598:24)
+2027-01-02T01:41:21.7667244Z #228    FakeAsync.run.<anonymous closure>.<anonymous closure> (package:fake_async/fake_async.dart:182:47)
+2027-01-02T01:41:21.7667764Z #231    withClock (package:clock/src/default.dart:52:10)
+2027-01-02T01:41:21.7668473Z #232    FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:182:15)
+2027-01-02T01:41:21.7668976Z #235    FakeAsync.run (package:fake_async/fake_async.dart:181:52)
+2027-01-02T01:41:21.7669535Z #236    AutomatedTestWidgetsFlutterBinding.runTest (package:flutter_test/src/binding.dart:2595:15)
+2027-01-02T01:41:21.7670155Z #237    testWidgets.<anonymous closure> (package:flutter_test/src/widget_tester.dart:184:24)
+2027-01-02T01:41:21.7670771Z #238    Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+2027-01-02T01:41:21.7671327Z <asynchronous suspension>
+2027-01-02T01:41:21.7671742Z #239    Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+2027-01-02T01:41:21.7672211Z <asynchronous suspension>
+2027-01-02T01:41:21.7672898Z #240    Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+2027-01-02T01:41:21.7673451Z <asynchronous suspension>
+2027-01-02T01:41:21.7673882Z (elided 7 frames from class _AssertionError and dart:async)
+2027-01-02T01:41:21.7674138Z 
+2027-01-02T01:41:21.7674547Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.7675223Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:21.7675759Z The following StateError was thrown running a test:
+2027-01-02T01:41:21.7676150Z Bad state: No element
+2027-01-02T01:41:21.7676472Z 
+2027-01-02T01:41:21.7676651Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.7677051Z #0      Iterable.single (dart:core/iterable.dart:694:25)
+2027-01-02T01:41:21.7677584Z #1      WidgetController.state (package:flutter_test/src/controller.dart:931:42)
+2027-01-02T01:41:21.7678169Z #2      WidgetTester.showKeyboard.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1126:42)
+2027-01-02T01:41:21.7678868Z #4      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.7679375Z #5      WidgetTester.showKeyboard (package:flutter_test/src/widget_tester.dart:1125:27)
+2027-01-02T01:41:21.7680005Z #6      WidgetTester.enterText.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1161:13)
+2027-01-02T01:41:21.7680601Z #8      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.7681090Z #9      WidgetTester.enterText (package:flutter_test/src/widget_tester.dart:1160:27)
+2027-01-02T01:41:21.7681874Z #10     main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:939:20)
+2027-01-02T01:41:21.7682439Z <asynchronous suspension>
+2027-01-02T01:41:21.7683232Z #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:21.7683795Z <asynchronous suspension>
+2027-01-02T01:41:21.7684427Z #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:21.7684869Z <asynchronous suspension>
+2027-01-02T01:41:21.7685132Z <asynchronous suspension>
+2027-01-02T01:41:21.7685545Z (elided 3 frames from dart:async and package:stack_trace)
+2027-01-02T01:41:21.7685774Z 
+2027-01-02T01:41:21.7685942Z The test description was:
+2027-01-02T01:41:21.7686338Z   shares track to moments from track action menu
+2027-01-02T01:41:21.7686967Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.7687622Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:21.7688128Z The following message was thrown:
+2027-01-02T01:41:21.7688575Z Multiple exceptions (2) were detected during the running of the current test, and at least one was
+2027-01-02T01:41:21.7689213Z unexpected.
+2027-01-02T01:41:21.7689703Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.7690193Z Test failed. See exception logs above.
+2027-01-02T01:41:21.7690646Z The test description was: shares track to moments from track action menu
+2027-01-02T01:41:21.7690989Z 
+2027-01-02T01:41:21.7691488Z ##[endgroup]
+2027-01-02T01:41:21.8178579Z ##[group]✅ Passing tests
+2027-01-02T01:41:21.8185823Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: selectPosterLyricLines starts at the first line when nothing is playing
+2027-01-02T01:41:21.8205342Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: selectPosterLyricLines centres the window around the active line
+2027-01-02T01:41:21.8228614Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: selectPosterLyricLines clamps the window near the end so it stays full
+2027-01-02T01:41:21.8253501Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: selectPosterLyricLines keeps the active line visible at index zero
+2027-01-02T01:41:21.8272041Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: selectPosterLyricLines returns nothing for an empty lyric or non-positive maxLines
+2027-01-02T01:41:21.8307890Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: poster file naming and saving uses the song id, or local for entries without one
+2027-01-02T01:41:21.8357280Z ##[endgroup]
+2027-01-02T01:41:21.8375301Z ##[group]❌ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: MV page and search MvPlayerPage resolves URL and renders injected surface (failed)
+2027-01-02T01:41:21.8394903Z ══╡ EXCEPTION CAUGHT BY SCHEDULER LIBRARY ╞═════════════════════════════════════════════════════════
+2027-01-02T01:41:21.8413964Z The following assertion was thrown during a scheduler callback:
+2027-01-02T01:41:21.8433950Z Tried to build dirty widget in the wrong build scope.
+2027-01-02T01:41:21.8435893Z A widget which was marked as dirty and is still active was scheduled to be built, but the current
+2027-01-02T01:41:21.8436820Z build scope unexpectedly does not contain that widget.
+2027-01-02T01:41:21.8437319Z Sometimes this is detected when an element is removed from the widget tree, but the element somehow
+2027-01-02T01:41:21.8437964Z did not get marked as inactive. In that case, it might be caused by an ancestor element failing to
+2027-01-02T01:41:21.8438725Z implement visitChildren correctly, thus preventing some or all of its descendants from being
+2027-01-02T01:41:21.8439279Z correctly deactivated.
+2027-01-02T01:41:21.8439694Z The root of the build scope was:
+2027-01-02T01:41:21.8440033Z   [root]
+2027-01-02T01:41:21.8440524Z The offending element (which does not appear to be a descendant of the root of the build scope) was:
+2027-01-02T01:41:21.8441051Z   _FocusInheritedScope
+2027-01-02T01:41:21.8441264Z 
+2027-01-02T01:41:21.8441624Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.8464072Z #0      BuildScope._debugAssertElementInScope (package:flutter/src/widgets/framework.dart:2790:5)
+2027-01-02T01:41:21.8467800Z #1      BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2824:18)
+2027-01-02T01:41:21.8468581Z #2      BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3129:18)
+2027-01-02T01:41:21.8484139Z #3      AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2540:19)
+2027-01-02T01:41:21.8485211Z #4      RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+2027-01-02T01:41:21.8486199Z #5      SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:21.8487176Z #6      SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+2027-01-02T01:41:21.8488210Z #7      AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+2027-01-02T01:41:21.8488991Z #9      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:21.8489882Z #10     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+2027-01-02T01:41:21.8491033Z #11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1978:13)
+2027-01-02T01:41:21.8491706Z <asynchronous suspension>
+2027-01-02T01:41:21.8492163Z <asynchronous suspension>
+2027-01-02T01:41:21.8492662Z (elided 2 frames from dart:async and package:stack_trace)
+2027-01-02T01:41:21.8493692Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:21.8494478Z Test failed. See exception logs above.
+2027-01-02T01:41:21.8495111Z The test description was: MvPlayerPage resolves URL and renders injected surface
+2027-01-02T01:41:21.8495533Z 
+2027-01-02T01:41:21.8496036Z ##[endgroup]
+2027-01-02T01:41:21.8496842Z ##[group]✅ Passing tests
+2027-01-02T01:41:21.8497746Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: poster file naming and saving savePosterBytes writes into a Posters folder
+2027-01-02T01:41:21.8833723Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: MV page and search MvPlayerPage reports missing URL and retries
+2027-01-02T01:41:21.9334968Z ##[endgroup]
+2027-01-02T01:41:21.9336969Z ##[group]❌ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: MV page and search video category lists searched MVs (failed)
+2027-01-02T01:41:21.9404677Z ══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+2027-01-02T01:41:21.9406962Z The following assertion was thrown building ListTile(onTap: Closure: () => void, dirty):
+2027-01-02T01:41:21.9407844Z No Material widget found.
+2027-01-02T01:41:21.9408470Z ListTile widgets require a Material widget ancestor within the closest LookupBoundary.
+2027-01-02T01:41:21.9409370Z In Material Design, most widgets are conceptually "printed" on a sheet of material. In Flutter's
+2027-01-02T01:41:21.9415572Z material library, that material is represented by the Material widget. It is the Material widget
+2027-01-02T01:41:21.9417066Z that renders ink splashes, for instance. Because of this, many material library widgets require that
+2027-01-02T01:41:21.9417979Z there be a Material widget in the tree above them.
+2027-01-02T01:41:21.9419105Z To introduce a Material widget, you can either directly include one, or use a widget that contains
+2027-01-02T01:41:21.9420040Z Material itself, such as a Card, Dialog, Drawer, or Scaffold.
+2027-01-02T01:41:21.9420712Z The specific widget that could not find a Material ancestor was:
+2027-01-02T01:41:21.9421345Z   ListTile
+2027-01-02T01:41:21.9421764Z The ancestors of this widget were:
+2027-01-02T01:41:21.9422308Z   ...
+2027-01-02T01:41:21.9423016Z   RepaintBoundary
+2027-01-02T01:41:21.9423539Z   IndexedSemantics
+2027-01-02T01:41:21.9424060Z   _SelectionKeepAlive
+2027-01-02T01:41:21.9424553Z   NotificationListener<KeepAliveNotification>
+2027-01-02T01:41:21.9425059Z   KeepAlive
+2027-01-02T01:41:21.9425462Z   ...
+2027-01-02T01:41:21.9425726Z 
+2027-01-02T01:41:21.9426013Z The relevant error-causing widget was:
+2027-01-02T01:41:21.9426498Z   ListTile
+2027-01-02T01:41:21.9427116Z   ListTile:file:///home/runner/work/flowingpod-ios/flowingpod-ios/lib/features/search/netease_typed_results.dart:226:20
+2027-01-02T01:41:21.9427758Z 
+2027-01-02T01:41:21.9428074Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:21.9428868Z #0      debugCheckHasMaterial.<anonymous closure> (package:material_ui/src/debug.dart:40:7)
+2027-01-02T01:41:21.9430531Z #1      debugCheckHasMaterial (package:material_ui/src/debug.dart:67:4)
+2027-01-02T01:41:21.9431293Z #2      ListTile.build (package:material_ui/src/list_tile.dart:819:12)
+2027-01-02T01:41:21.9432264Z #3      StatelessElement.build (package:flutter/src/widgets/framework.dart:5907:49)
+2027-01-02T01:41:21.9433409Z #4      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5835:15)
+2027-01-02T01:41:21.9434370Z #5      Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+2027-01-02T01:41:21.9435226Z #6      ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5817:5)
+2027-01-02T01:41:21.9436043Z #7      ComponentElement.mount (package:flutter/src/widgets/framework.dart:5811:5)
+2027-01-02T01:41:21.9436650Z ...     Normal element mounting (41 frames)
+2027-01-02T01:41:21.9437238Z #48     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4605:20)
+2027-01-02T01:41:21.9437965Z #49     Element.updateChild (package:flutter/src/widgets/framework.dart:4077:18)
+2027-01-02T01:41:21.9438803Z #50     SliverMultiBoxAdaptorElement.updateChild (package:flutter/src/widgets/sliver.dart:1092:37)
+2027-01-02T01:41:21.9439817Z #51     SliverMultiBoxAdaptorElement.createChild.<anonymous closure> (package:flutter/src/widgets/sliver.dart:1077:20)
+2027-01-02T01:41:21.9441141Z #52     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3119:19)
+2027-01-02T01:41:21.9442106Z #53     SliverMultiBoxAdaptorElement.createChild (package:flutter/src/widgets/sliver.dart:1067:12)
+2027-01-02T01:41:21.9443204Z #54     RenderSliverMultiBoxAdaptor._createOrObtainChild.<anonymous closure> (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:367:23)
+2027-01-02T01:41:21.9464554Z #55     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3048:17)
+2027-01-02T01:41:21.9493720Z #56     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1224:15)
+2027-01-02T01:41:21.9516861Z #57     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3047:14)
+2027-01-02T01:41:21.9538731Z #58     RenderSliverMultiBoxAdaptor._createOrObtainChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:356:5)
+2027-01-02T01:41:21.9553906Z #59     RenderSliverMultiBoxAdaptor.addInitialChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:454:5)
+2027-01-02T01:41:21.9582095Z #60     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:79:12)
+2027-01-02T01:41:21.9617482Z #61     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9653861Z #62     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+2027-01-02T01:41:21.9678403Z #63     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:367:11)
+2027-01-02T01:41:21.9689146Z #64     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9714044Z #65     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:818:13)
+2027-01-02T01:41:21.9743617Z #66     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1829:12)
+2027-01-02T01:41:21.9773994Z #67     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1722:20)
+2027-01-02T01:41:21.9789974Z #68     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9803692Z #69     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9823617Z #70     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9854476Z #71     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9883606Z #72     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9884364Z #73     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9885390Z #74     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9886099Z #75     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9886748Z #76     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9887329Z #77     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9887998Z #78     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9888612Z #79     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9889175Z #80     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9889653Z #81     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9890107Z #82     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9890591Z #83     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:21.9891101Z #84     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1554:11)
+2027-01-02T01:41:21.9891566Z #85     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+2027-01-02T01:41:21.9892159Z #86     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+2027-01-02T01:41:22.0054576Z #87     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2777:7)
+2027-01-02T01:41:22.0055652Z #88     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1175:18)
+2027-01-02T01:41:22.0056373Z #89     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1188:15)
+2027-01-02T01:41:22.0057208Z #90     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2542:27)
+2027-01-02T01:41:22.0058123Z #91     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+2027-01-02T01:41:22.0059003Z #92     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+2027-01-02T01:41:22.0059798Z #93     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+2027-01-02T01:41:22.0060616Z #94     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+2027-01-02T01:41:22.0061369Z #96     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:22.0062055Z #97     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+2027-01-02T01:41:22.0062958Z #98     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+2027-01-02T01:41:22.0063683Z #100    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+2027-01-02T01:41:22.0064330Z #101    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+2027-01-02T01:41:22.0065205Z #102    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:1033:20)
+2027-01-02T01:41:22.0065896Z <asynchronous suspension>
+2027-01-02T01:41:22.0066455Z #103    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:22.0067015Z <asynchronous suspension>
+2027-01-02T01:41:22.0067525Z #104    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:22.0068033Z <asynchronous suspension>
+2027-01-02T01:41:22.0068303Z <asynchronous suspension>
+2027-01-02T01:41:22.0068644Z (elided 3 frames from dart:async and package:stack_trace)
+2027-01-02T01:41:22.0068916Z 
+2027-01-02T01:41:22.0069530Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:22.0070966Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:22.0071589Z The following TestFailure was thrown running a test:
+2027-01-02T01:41:22.0071997Z Expected: exactly one matching candidate
+2027-01-02T01:41:22.0072549Z   Actual: _TextWidgetFinder:<Found 0 widgets with text "搜索结果MV": []>
+2027-01-02T01:41:22.0073114Z    Which: means none were found but one was expected
+2027-01-02T01:41:22.0073318Z 
+2027-01-02T01:41:22.0073459Z When the exception was thrown, this was the stack:
+2027-01-02T01:41:22.0073953Z #4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart:1035:7)
+2027-01-02T01:41:22.0074852Z <asynchronous suspension>
+2027-01-02T01:41:22.0075249Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2027-01-02T01:41:22.0075739Z <asynchronous suspension>
+2027-01-02T01:41:22.0076124Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+2027-01-02T01:41:22.0076511Z <asynchronous suspension>
+2027-01-02T01:41:22.0076759Z <asynchronous suspension>
+2027-01-02T01:41:22.0077017Z (elided one frame from package:stack_trace)
+2027-01-02T01:41:22.0077187Z 
+2027-01-02T01:41:22.0077329Z This was caught by the test expectation on the following line:
+2027-01-02T01:41:22.0077806Z   file:///home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart line 1035
+2027-01-02T01:41:22.0078353Z The test description was:
+2027-01-02T01:41:22.0078591Z   video category lists searched MVs
+2027-01-02T01:41:22.0079115Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:22.0079685Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2027-01-02T01:41:22.0080136Z The following message was thrown:
+2027-01-02T01:41:22.0080530Z Multiple exceptions (2) were detected during the running of the current test, and at least one was
+2027-01-02T01:41:22.0080934Z unexpected.
+2027-01-02T01:41:22.0081315Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2027-01-02T01:41:22.0081732Z Test failed. See exception logs above.
+2027-01-02T01:41:22.0082079Z The test description was: video category lists searched MVs
+2027-01-02T01:41:22.0082302Z 
+2027-01-02T01:41:22.0082711Z ##[endgroup]
+2027-01-02T01:41:22.1385371Z ##[group]✅ Passing tests
+2027-01-02T01:41:22.1395399Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: MV page and search ArtistPage exposes MV tab with artist MVs
+2027-01-02T01:41:22.2703539Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI cloud page confirms and deletes a cloud track
+2027-01-02T01:41:22.3330903Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage renders track metadata and the lyric excerpt
+2027-01-02T01:41:22.3949127Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage shows a placeholder when the song has no lyrics
+2027-01-02T01:41:22.4861004Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: LyricPosterPage loads lyrics through the provider when opened from a menu
+2027-01-02T01:41:22.5298403Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_four_test.dart: Cloud delete and batch download UI playlist batch selection downloads all selected tracks
+2027-01-02T01:41:22.7564879Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: lyric view exposes the poster button and opens the poster
+2027-01-02T01:41:22.8823618Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_two_test.dart: track action menu lists lyric poster generation
+2027-01-02T01:41:23.5638627Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: eapi encryption & message models eapi encrypts signed payload with uppercase hex AES-ECB
+2027-01-02T01:41:23.5662656Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: eapi encryption & message models decryptEapiHex decodes an AES-ECB hex response body
+2027-01-02T01:41:23.5699046Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: eapi encryption & message models parses text, song card and raw fallback private messages
+2027-01-02T01:41:23.5729768Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: eapi encryption & message models parses inbox sessions pairing privateUser and msgs
+2027-01-02T01:41:23.5754070Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: eapi encryption & message models parsePlaylistId handles URLs, share paths and raw ids
+2027-01-02T01:41:23.5782360Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: repository batch-1 calls sendPrivateText and sendPrivateSong use eapi send endpoint
+2027-01-02T01:41:23.5813682Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: repository batch-1 calls fetchUserFolloweds uses eapi while follows use weapi
+2027-01-02T01:41:23.5845194Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: repository batch-1 calls fetchComments sortType routes to v2 eapi feed
+2027-01-02T01:41:24.1412724Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: private messages UI PrivateMessagesPage renders inbox sessions
+2027-01-02T01:41:24.1435595Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/audio_cache_test.dart: stores, finds and clears completed entries
+2027-01-02T01:41:24.1550321Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/audio_cache_test.dart: prunes the least recently used entries above the limit
+2027-01-02T01:41:24.1610109Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/audio_cache_test.dart: keeps downloads still in progress when clearing
+2027-01-02T01:41:24.1677611Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/audio_cache_test.dart: never deletes the entry playback is using
+2027-01-02T01:41:24.1713806Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/audio_cache_test.dart: claims a cache file only once until the download finishes
+2027-01-02T01:41:24.7005259Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: private messages UI ChatPage sends text and rolls back failed optimistic bubble
+2027-01-02T01:41:25.0310329Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI UserProfilePage follows user and opens chat
+2027-01-02T01:41:25.0892672Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI FollowListPage shows followers or follows
+2027-01-02T01:41:25.1765003Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: social graph & album subscribe UI AlbumPage toggles album subscribe button
+2027-01-02T01:41:25.4376319Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search CommentsPage deletes own comment, loads floor and sorts
+2027-01-02T01:41:25.6563778Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_one_social_test.dart: comments management & playlist search PlaylistDetailPage filters tracks via in-playlist search
+2027-01-02T01:41:26.6245022Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/home_page_test.dart: the home page has no app bar and shows search and history
+2027-01-02T01:41:26.7340421Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/lyric_test.dart: SongLyric parses LRC timestamps and sorts lines by time
+2027-01-02T01:41:26.7350832Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/home_page_test.dart: recent tracks page three at a time across pages
+2027-01-02T01:41:26.7366427Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/lyric_test.dart: SongLyric merges translation onto matching LRC lines
+2027-01-02T01:41:26.7404020Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/lyric_test.dart: SongLyric parses YRC word timing and computes progress
+2027-01-02T01:41:26.7422668Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/lyric_test.dart: SongLyric activeIndexAt tracks the current line with offset tolerance
+2027-01-02T01:41:26.7951036Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/home_page_test.dart: an empty history keeps its hint
+2027-01-02T01:41:27.2504945Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/lyric_test.dart: LyricView renders NetEase lyrics
+2027-01-02T01:41:28.1759027Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: MarqueeText keeps short text static
+2027-01-02T01:41:28.2843197Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: MarqueeText scrolls text that does not fit
+2027-01-02T01:41:28.3206865Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: MarqueeText falls back to a plain label without a bounded width
+2027-01-02T01:41:28.3583759Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: MarqueeText stops scrolling when an ancestor TickerMode is disabled
+2027-01-02T01:41:28.4354556Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: MarqueeText pauses while the app is in the background
+2027-01-02T01:41:28.7054764Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: PlayerPage left aligns the song name and the artist
+2027-01-02T01:41:28.7998977Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: PlayerPage scrolls a long song name
+2027-01-02T01:41:28.8674484Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: Mini player scrolls a long song name
+2027-01-02T01:41:28.9165124Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/marquee_text_test.dart: Mini player keeps a short song name static
+2027-01-02T01:41:29.2470702Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/playlist_sheet_test.dart: opens with the current track in the second row
+2027-01-02T01:41:29.3075544Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/playlist_sheet_test.dart: leaves a queue that already fits where it is
+2027-01-02T01:41:29.4088384Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/playlist_sheet_test.dart: keeps the current track visible when it is the first row
+2027-01-02T01:41:29.5960398Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/playlist_sheet_test.dart: paints the selected row inside the list viewport
+2027-01-02T01:41:29.8939224Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: compareVersions orders numeric segments
+2027-01-02T01:41:29.8957241Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: compareVersions treats missing segments as zero
+2027-01-02T01:41:29.8980059Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: compareVersions ignores a leading v and pre-release suffix
+2027-01-02T01:41:29.8997622Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: isNewerVersion only newer versions count
+2027-01-02T01:41:29.9017222Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: AppUpdate.fromRelease skips pre-releases
+2027-01-02T01:41:29.9047577Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: AppUpdate.fromRelease picks the first apk asset as the download link
+2027-01-02T01:41:29.9067867Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/update_check_test.dart: AppUpdate.fromRelease falls back to the release page when no apk is attached
+2027-01-02T01:41:31.1364433Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_scaffold_test.dart: PlayerScaffold docks the mini player below the content
+2027-01-02T01:41:31.1729817Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_scaffold_test.dart: the bar disappears again when the queue is cleared
+2027-01-02T01:41:31.9174032Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Cookie header parsing accepts Cookie prefix, newlines, attributes and quotes
+2027-01-02T01:41:31.9242719Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Cookie header parsing importCookieHeader requires MUSIC_U and persists session
+2027-01-02T01:41:31.9315234Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: NeteaseAccountStore upserts, deduplicates, keeps newest five and removes
+2027-01-02T01:41:31.9430947Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Login repository methods loginWithPassword hashes password and stores session
+2027-01-02T01:41:31.9479401Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Login repository methods loginWithPassword maps code 502 to wrong credentials
+2027-01-02T01:41:31.9503790Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Login repository methods loginWithCookie imports MUSIC_U and rejects incomplete input
+2027-01-02T01:41:31.9537002Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Notification models and repository parses numeric and text notice types
+2027-01-02T01:41:31.9574523Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Notification models and repository fetchNotices and fetchMentions call expected endpoints
+2027-01-02T01:41:31.9613040Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Podcast models and repository radio and program models parse nested fields
+2027-01-02T01:41:31.9669304Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: Podcast models and repository radio endpoints send expected paths and parse responses
+2027-01-02T01:41:32.0145116Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: SavedAccountsController switches account, restores cookies and remembers previous
+2027-01-02T01:41:32.5411263Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist round trips through JSON and reopens its playlist
+2027-01-02T01:41:32.5435848Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist defaults the fields a bare payload leaves out
+2027-01-02T01:41:32.5459592Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: RecentPlaylist keeps the same id from different sources apart
+2027-01-02T01:41:32.5498127Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository stores newest first and survives a reload
+2027-01-02T01:41:32.5521584Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository records playlists from every source
+2027-01-02T01:41:32.5544890Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository re-recording a playlist moves it to the front and refreshes it
+2027-01-02T01:41:32.5684089Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository caps the list so storage cannot grow without bound
+2027-01-02T01:41:32.5728697Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository remove and clear
+2027-01-02T01:41:32.5744060Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository starts empty and tolerates a corrupted payload
+2027-01-02T01:41:32.5762645Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/recent_playlists_test.dart: LocalRecentPlaylistsRepository reads the favourites payload stored by older builds
+2027-01-02T01:41:32.6650570Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage shows notices, mentions and logged-out prompt
+2027-01-02T01:41:32.7233314Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI NotificationsPage prompts when signed out
+2027-01-02T01:41:32.9196694Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI PodcastPage renders tabs and category radios
+2027-01-02T01:41:33.0545235Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI RadioDetailPage plays programs and subscribes
+2027-01-02T01:41:33.1451824Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI AccountsPage lists saved accounts and marks current one
+2027-01-02T01:41:33.5258637Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/play_next_test.dart: planPlayNext inserts an unqueued track directly after current
+2027-01-02T01:41:33.5280646Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/play_next_test.dart: planPlayNext moves an existing later track forward
+2027-01-02T01:41:33.5300081Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/play_next_test.dart: planPlayNext moves an existing earlier track behind current
+2027-01-02T01:41:33.5319072Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/play_next_test.dart: planPlayNext returns null when target is already current
+2027-01-02T01:41:33.5344852Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/play_next_test.dart: planAppendTracks skips duplicates already queued and within batch
+2027-01-02T01:41:33.5891609Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/batch_three_test.dart: UI Login page exposes password login and remembers the account
+2027-01-02T01:41:34.6183461Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: MediaTrack round trips through JSON
+2027-01-02T01:41:34.6204459Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: MediaTrack compares by songId and ignores zero-id placeholders
+2027-01-02T01:41:34.6224752Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: PlayMode restores persisted values
+2027-01-02T01:41:34.6242130Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: PlayMode cycles through every mode
+2027-01-02T01:41:34.6263321Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: NeteaseQuality restores an unknown or missing preference to 极高
+2027-01-02T01:41:34.6286500Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: NeteaseQuality maps API level strings and ignores unknown ones
+2027-01-02T01:41:34.6314325Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/model_parsing_test.dart: NeteaseQuality ranks the ladder from 标准 up to 臻音全景声
+2027-01-02T01:41:35.3565524Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository stores newest first and moves repeats to the front
+2027-01-02T01:41:35.3587513Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository ignores blank keywords
+2027-01-02T01:41:35.3618077Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository keeps at most 20 keywords
+2027-01-02T01:41:35.3642332Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: LocalSearchHistoryRepository removes a single keyword and clears everything
+2027-01-02T01:41:36.2063116Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: SearchPage history submitting a search records it and shows it when empty
+2027-01-02T01:41:36.3142018Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: SearchPage history does not record searches when history is disabled
+2027-01-02T01:41:36.4806734Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: SearchPage history tapping a history entry searches it again
+2027-01-02T01:41:36.6284928Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: the 私人漫游 card is the first thing on the home page
+2027-01-02T01:41:36.7185007Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_history_test.dart: SearchPage history clearing asks for confirmation before wiping history
+2027-01-02T01:41:37.1670678Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: a signed-out tap leads to the NetEase login page
+2027-01-02T01:41:37.2691534Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: a signed-in tap fetches the first batch and starts playback
+2027-01-02T01:41:37.3676653Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: the card shows progress while the first batch is loading
+2027-01-02T01:41:37.4738461Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: a failed start shows the reason and keeps the entry usable
+2027-01-02T01:41:37.5395712Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_card_test.dart: the card fits a narrow phone without overflowing
+2027-01-02T01:41:37.8492037Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: Formatters.duration formats minutes and seconds
+2027-01-02T01:41:37.8511237Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: Formatters.duration formats hours
+2027-01-02T01:41:37.8529303Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: Formatters.duration clamps negative durations
+2027-01-02T01:41:37.8550455Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: Formatters.count uses Chinese units
+2027-01-02T01:41:37.8571157Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: Formatters.bytes scales through KB, MB and GB
+2027-01-02T01:41:37.8603083Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/formatters_test.dart: TextUtils.stripHtml removes search highlight markup and entities
+2027-01-02T01:41:38.5282304Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: curves interpolate on a logarithmic frequency axis
+2027-01-02T01:41:38.5308694Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: editing a point replaces the one at the same frequency
+2027-01-02T01:41:38.5329964Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: preset curves are sampled at the band frequencies
+2027-01-02T01:41:38.5345488Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: the native layout offers ten fixed bands
+2027-01-02T01:41:38.5823979Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: a ten-band engine receives the preset on all ten bands
+2027-01-02T01:41:38.5846851Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: effect labels read well in Chinese UI
+2027-01-02T01:41:38.5873214Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: sound-effect settings round-trip through the repository
+2027-01-02T01:41:38.5895423Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: legacy band gains are placed on the reference frequencies
+2027-01-02T01:41:38.5914475Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: a corrupt effects entry falls back to the defaults
+2027-01-02T01:41:38.6029818Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: presets and band edits are mirrored onto the engine
+2027-01-02T01:41:38.6080612Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: auto headroom keeps boosted curves out of clipping
+2027-01-02T01:41:38.6126835Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: editing a band of a one-point curve pins the other bands
+2027-01-02T01:41:38.6178897Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: stored gains follow the band count the engine reports
+2027-01-02T01:41:38.6256680Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: curves queue up until the engine reports its layout
+2027-01-02T01:41:39.0914717Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/local_library_test.dart: LocalHistoryRepository records newest first and moves repeats to the front
+2027-01-02T01:41:39.0944706Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/local_library_test.dart: LocalHistoryRepository persists across repository instances and removes by id
+2027-01-02T01:41:39.0969005Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/local_library_test.dart: LocalHistoryRepository ignores tracks without a valid songId
+2027-01-02T01:41:39.1037764Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/local_library_test.dart: LocalPlaylistRepository creates, renames, adds tracks and deduplicates
+2027-01-02T01:41:39.1073778Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/local_library_test.dart: LocalPlaylistRepository removes tracks and deletes custom playlist while keeping liked playlist
+2027-01-02T01:41:39.8406319Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: the page toggles effects, picks presets and edits bands
+2027-01-02T01:41:40.1595011Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: dragging a band slider marks the profile as custom
+2027-01-02T01:41:40.4640003Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: a ten-band engine renders ten band sliders
+2027-01-02T01:41:40.6946948Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/effects_test.dart: the reference bands are editable while the engine is idle
+2027-01-02T01:41:40.9556814Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_page_test.dart: signed-out player shows the local favourite as collected
+2027-01-02T01:41:41.0599722Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_page_test.dart: signed-out player leaves an unknown track uncollected
+2027-01-02T01:41:41.1410447Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_page_test.dart: the favourite button sits inside the body, not the app bar
+2027-01-02T01:41:41.2131551Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_page_test.dart: a NetEase song offers the sound quality picker
+2027-01-02T01:41:41.3100276Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/player_page_test.dart: the download action sits right of the quality picker
+2027-01-02T01:41:41.6222108Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/privacy_settings_test.dart: privacy settings default to on and persist
+2027-01-02T01:41:41.6283855Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/privacy_settings_test.dart: netease header drops login cookies but keeps device cookies
+2027-01-02T01:41:42.2838689Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: YRC word-by-word lyrics parses word timings and merges onto matching LRC lines
+2027-01-02T01:41:42.2867148Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: YRC word-by-word lyrics word progress interpolates between start and end
+2027-01-02T01:41:42.2887350Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: YRC word-by-word lyrics falls back to LRC lines when YRC is empty
+2027-01-02T01:41:42.2909712Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: YRC word-by-word lyrics uses YRC entries when LRC is absent and exports plain text
+2027-01-02T01:41:42.2928101Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: YRC word-by-word lyrics keeps inner spaces between word tags
+2027-01-02T01:41:42.2945618Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: comment & hot search models comment resource types use correct thread prefixes
+2027-01-02T01:41:42.2976636Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: comment & hot search models comment copyWith updates like state only
+2027-01-02T01:41:42.2999673Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/discovery_extras_test.dart: comment & hot search models hot search item parses searchWord and falls back to word
+2027-01-02T01:41:43.0622994Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Repository new endpoints & models sendComment posts new comments and replies to the right paths
+2027-01-02T01:41:43.0660175Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Repository new endpoints & models fetchUserPlayRecord maps weekData (type 1) and allData (type 0)
+2027-01-02T01:41:43.0693011Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Repository new endpoints & models fetchSubscribedArtists and fetchUserDetail parse payloads
+2027-01-02T01:41:43.0714883Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Repository new endpoints & models MediaTrack localFilePath round-trips and keeps distinct local ids
+2027-01-02T01:41:43.1073262Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: DownloadService direct download (non-Android path) streams file to disk, removes .part and emits done event
+2027-01-02T01:41:43.1174461Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: DownloadService direct download (non-Android path) cleans .part and throws DownloadException on HTTP error
+2027-01-02T01:41:43.1760431Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Cloud likes and playlist grouping cloudLikedSongIdsProvider tracks cloud likes with rollback on error
+2027-01-02T01:41:43.9700168Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Cloud likes and playlist grouping PlaylistsTab separates created and subscribed NetEase lists
+2027-01-02T01:41:44.0584117Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/track_tile_test.dart: highlights the currently playing song
+2027-01-02T01:41:44.1212258Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Lyrics translation toggle toggle hides and restores translated lines
+2027-01-02T01:41:44.2161787Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/track_tile_test.dart: shows VIP badge for vip songs and fires callbacks
+2027-01-02T01:41:44.2517551Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/track_tile_test.dart: long artist names ellipsize without overflow
+2027-01-02T01:41:44.6252292Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: Comments composer sends a new comment and a reply via the input bar
+2027-01-02T01:41:44.7384983Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: User record and subscribed artists pages UserRecordPage switches between week and all-time
+2027-01-02T01:41:44.7817347Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: User record and subscribed artists pages SubscribedArtistsPage lists followed artists
+2027-01-02T01:41:44.7889732Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/feature_completion_test.dart: DownloadsTab scanDownloadedTracks matches files and ignores partial downloads
+2027-01-02T01:41:45.9017052Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: a stored brightness falls back to the system when unknown
+2027-01-02T01:41:46.8537403Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: the auto open player switch defaults to off and is persisted
+2027-01-02T01:41:47.2017648Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: 动态取色 defaults to off and is persisted
+2027-01-02T01:41:47.5330015Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: 音量均衡 defaults to off and is persisted
+2027-01-02T01:41:47.8442711Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: the download folder is persisted
+2027-01-02T01:41:47.9993594Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: the cache limit is shown from the stored preference
+2027-01-02T01:41:48.1051232Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: small phone with a tall keyboard
+2027-01-02T01:41:48.1915263Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: large phone with the keyboard open
+2027-01-02T01:41:48.2556413Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: landscape with the keyboard open
+2027-01-02T01:41:48.2920523Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: clearing the cache empties its usage
+2027-01-02T01:41:48.4135139Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: editing the query after a search keeps the field focused
+2027-01-02T01:41:48.7156046Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: the theme dropdown defaults to the system and is persisted
+2027-01-02T01:41:48.7465428Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: the bottom bar has no search tab
+2027-01-02T01:41:49.0218968Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: 我的 leads to the settings page and on to 关于
+2027-01-02T01:41:49.0797020Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/search_keyboard_test.dart: the real shell uses the whole area the keyboard leaves
+2027-01-02T01:41:49.3860306Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: 隐私 switches default to on and are persisted
+2027-01-02T01:41:49.4334403Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/settings_page_test.dart: 关于 lists the version, the developer and the repository
+2027-01-02T01:41:50.2240837Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: NeteaseRepository.fetchPersonalFm requests the personal FM route and maps the songs
+2027-01-02T01:41:50.2300063Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: NeteaseRepository.fetchPersonalFm surfaces the API error when the account is rejected
+2027-01-02T01:41:50.2320341Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: planAppendTracks keeps the order and skips songs already queued
+2027-01-02T01:41:50.2334909Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: planAppendTracks returns an empty list when every song is already queued
+2027-01-02T01:41:50.2754016Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController starts the radio with the first batch and replaces the queue
+2027-01-02T01:41:50.2817214Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController does not start when signed out and keeps the error state on failure
+2027-01-02T01:41:50.2851573Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController reports an empty batch instead of starting a silent queue
+2027-01-02T01:41:50.2890981Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController only accepts one start at a time
+2027-01-02T01:41:50.2944212Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController fetches the next batch only when the first is about to run out
+2027-01-02T01:41:50.2981673Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController skips duplicates and retries until the batch adds new songs
+2027-01-02T01:41:50.3025316Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController a failed refill keeps playing and the next song change retries
+2027-01-02T01:41:50.3077383Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController a refill in flight does not touch a queue the user replaced
+2027-01-02T01:41:50.3141488Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController signing out while a start is in flight drops its result
+2027-01-02T01:41:50.3180443Z ✅ /home/runner/work/flowingpod-ios/flowingpod-ios/test/personal_fm_test.dart: PersonalFmController starting a new session replaces the previous radio
+2027-01-02T01:41:50.3366479Z ##[endgroup]
+2027-01-02T01:41:50.3366637Z 
+2027-01-02T01:41:50.3385650Z ##[error]228 tests passed, 4 failed.
+2027-01-02T01:41:50.3994201Z ##[error]Process completed with exit code 1.
+2027-01-02T01:41:50.4120630Z Post job cleanup.
+2027-01-02T01:41:50.4124806Z ##[start-action display=Cache pub dependencies;id=__f4d1298f-6830-4c54-96ec-a74e97030562.cache-pub]
+2027-01-02T01:41:50.4126843Z ##[end-action id=__f4d1298f-6830-4c54-96ec-a74e97030562.cache-pub;outcome=skipped;conclusion=skipped;duration_ms=0]
+2027-01-02T01:41:50.4128337Z ##[start-action display=Cache Flutter;id=__f4d1298f-6830-4c54-96ec-a74e97030562.cache-flutter]
+2027-01-02T01:41:50.4129752Z ##[end-action id=__f4d1298f-6830-4c54-96ec-a74e97030562.cache-flutter;outcome=skipped;conclusion=skipped;duration_ms=0]
+2027-01-02T01:41:50.4183611Z Post job cleanup.
+2027-01-02T01:41:50.4809038Z [command]/usr/bin/git version
+2027-01-02T01:41:50.4840085Z git version 2.56.1
+2027-01-02T01:41:50.4866008Z Temporarily overriding HOME='/home/runner/work/_temp/28c17f52-2004-4281-b2f1-61d5e212ddbf' before making global git config changes
+2027-01-02T01:41:50.4866877Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-02T01:41:50.4871116Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/flowingpod-ios/flowingpod-ios
+2027-01-02T01:41:50.4901665Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T01:41:50.4928912Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T01:41:50.5138885Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T01:41:50.5162169Z http.https://github.com/.extraheader
+2027-01-02T01:41:50.5173124Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2027-01-02T01:41:50.5201798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T01:41:50.5435689Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T01:41:50.5462571Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T01:41:50.5782643Z Cleaning up orphan processes
+2027-01-02T01:41:50.6033483Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

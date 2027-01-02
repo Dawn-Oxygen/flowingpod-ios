@@ -1,15 +1,15 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/core/utils/system_share.dart';
-import 'package:flowingpod/state/lyric_provider.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/widgets/cover_image.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/song_lyric.dart';
+import 'package:wmusic/core/utils/system_share.dart';
+import 'package:wmusic/state/lyric_provider.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/widgets/cover_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,7 +222,7 @@ class LyricPoster extends StatelessWidget {
                   const SizedBox(height: 12),
                   Center(
                     child: Text(
-                      'FlowingPod · 网易云音乐',
+                      'Wmusic · 网易云音乐',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 11,

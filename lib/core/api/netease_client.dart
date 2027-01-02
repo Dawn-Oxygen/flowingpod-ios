@@ -1,10 +1,10 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/netease_cookie_store.dart';
-import 'package:flowingpod/core/api/netease_crypto.dart';
-import 'package:flowingpod/core/api/netease_endpoints.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/netease_cookie_store.dart';
+import 'package:wmusic/core/api/netease_crypto.dart';
+import 'package:wmusic/core/api/netease_endpoints.dart';
+import 'package:wmusic/core/models/json_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/listen_together.dart';
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/listen_together.dart';
+import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const Object _unset = Object();

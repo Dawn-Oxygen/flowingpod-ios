@@ -1,13 +1,13 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:file_picker/file_picker.dart';
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/netease_endpoints.dart';
-import 'package:flowingpod/core/models/netease_event.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/services/cloud_upload_service.dart';
+import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/netease_endpoints.dart';
+import 'package:wmusic/core/models/netease_event.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/data/services/cloud_upload_service.dart';
 
 /// 一张待上传的动态配图。
 class PickedEventImage {

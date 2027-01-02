@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/api/netease_cookie_store.dart';
-import 'package:flowingpod/data/repositories/settings_repository.dart';
+﻿import 'package:wmusic/core/api/netease_cookie_store.dart';
+import 'package:wmusic/data/repositories/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

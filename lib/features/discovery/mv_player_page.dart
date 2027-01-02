@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/netease_discovery.dart';
-import 'package:flowingpod/core/models/netease_mv.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/features/discovery/comments_page.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/models/netease_discovery.dart';
+import 'package:wmusic/core/models/netease_mv.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/features/discovery/comments_page.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';

@@ -1,15 +1,15 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flowingpod/app.dart';
-import 'package:flowingpod/core/api/netease_client.dart';
-import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/repositories/netease_repository.dart';
-import 'package:flowingpod/data/services/audio_cache.dart';
-import 'package:flowingpod/data/services/background_download.dart';
-import 'package:flowingpod/data/services/player_service.dart';
-import 'package:flowingpod/state/providers.dart';
+import 'package:wmusic/app.dart';
+import 'package:wmusic/core/api/netease_client.dart';
+import 'package:wmusic/core/utils/storage_paths.dart';
+import 'package:wmusic/data/repositories/netease_repository.dart';
+import 'package:wmusic/data/services/audio_cache.dart';
+import 'package:wmusic/data/services/background_download.dart';
+import 'package:wmusic/data/services/player_service.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -58,8 +58,8 @@ Future<void> main() async {
       cache: audioCache,
     ),
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'thirhythm.flowingpod.audio',
-      androidNotificationChannelName: 'FlowingPod 音频播放',
+      androidNotificationChannelId: 'thirhythm.wmusic.audio',
+      androidNotificationChannelName: 'Wmusic 音频播放',
       androidNotificationChannelDescription: '显示正在播放的音频并提供播放控制',
       androidNotificationOngoing: false,
       // Keeping the service in the foreground while paused avoids
@@ -79,7 +79,7 @@ Future<void> main() async {
         audioServiceProvider.overrideWithValue(audioService),
         audioCacheProvider.overrideWithValue(audioCache),
       ],
-      child: const FlowingPodApp(),
+      child: const WmusicApp(),
     ),
   );
 }

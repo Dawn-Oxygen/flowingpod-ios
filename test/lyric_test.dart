@@ -1,9 +1,9 @@
-import 'package:flowingpod/core/models/media_track.dart';
-import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/features/player/lyric_view.dart';
-import 'package:flowingpod/state/lyric_provider.dart';
-import 'package:flowingpod/state/player_controller.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/media_track.dart';
+import 'package:wmusic/core/models/song_lyric.dart';
+import 'package:wmusic/features/player/lyric_view.dart';
+import 'package:wmusic/state/lyric_provider.dart';
+import 'package:wmusic/state/player_controller.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

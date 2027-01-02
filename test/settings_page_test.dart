@@ -1,16 +1,16 @@
-import 'package:flowingpod/core/api/netease_client.dart';
-import 'package:flowingpod/core/models/app_theme_mode.dart';
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_curve.dart';
-import 'package:flowingpod/core/utils/storage_paths.dart';
-import 'package:flowingpod/data/repositories/settings_repository.dart';
-import 'package:flowingpod/data/services/audio_cache.dart';
-import 'package:flowingpod/data/services/audio_effects.dart';
-import 'package:flowingpod/features/profile/profile_page.dart';
-import 'package:flowingpod/features/settings/about_page.dart';
-import 'package:flowingpod/features/settings/settings_page.dart';
-import 'package:flowingpod/state/providers.dart';
-import 'package:flowingpod/theme/app_theme.dart';
+﻿import 'package:wmusic/core/api/netease_client.dart';
+import 'package:wmusic/core/models/app_theme_mode.dart';
+import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_curve.dart';
+import 'package:wmusic/core/utils/storage_paths.dart';
+import 'package:wmusic/data/repositories/settings_repository.dart';
+import 'package:wmusic/data/services/audio_cache.dart';
+import 'package:wmusic/data/services/audio_effects.dart';
+import 'package:wmusic/features/profile/profile_page.dart';
+import 'package:wmusic/features/settings/about_page.dart';
+import 'package:wmusic/features/settings/settings_page.dart';
+import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,8 +80,8 @@ Widget _wrap(SharedPreferences prefs, Widget home) => ProviderScope(
     neteaseClientProvider.overrideWithValue(_netease),
     packageInfoProvider.overrideWithValue(
       PackageInfo(
-        appName: 'FlowingPod',
-        packageName: 'thirhythm.flowingpod',
+        appName: 'Wmusic',
+        packageName: 'thirhythm.wmusic',
         version: '1.4.2',
         buildNumber: '7',
       ),
@@ -98,7 +98,7 @@ AppThemeMode? _themeDropdownValue(WidgetTester tester) => tester
     .value;
 
 Future<void> _openCategory(WidgetTester tester, String title) async {
-  await tester.tap(find.widgetWithText(ListTile, title));
+  await tester.tap(find.text(title).first);
   await tester.pumpAndSettle();
 }
 

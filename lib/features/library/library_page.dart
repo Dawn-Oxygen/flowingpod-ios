@@ -1,6 +1,6 @@
-import 'package:flowingpod/features/library/downloads_tab.dart';
-import 'package:flowingpod/features/library/history_view.dart';
-import 'package:flowingpod/features/library/playlists_tab.dart';
+﻿import 'package:wmusic/features/library/downloads_tab.dart';
+import 'package:wmusic/features/library/history_view.dart';
+import 'package:wmusic/features/library/playlists_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Library tab of the app shell: playlists, play history and downloads.

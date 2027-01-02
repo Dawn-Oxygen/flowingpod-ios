@@ -1,10 +1,10 @@
-import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/api/netease_account_store.dart';
-import 'package:flowingpod/features/login/netease_login_page.dart';
-import 'package:flowingpod/state/account_controller.dart';
-import 'package:flowingpod/state/netease_auth_controller.dart';
-import 'package:flowingpod/widgets/player_scaffold.dart';
-import 'package:flowingpod/widgets/user_avatar.dart';
+﻿import 'package:wmusic/core/api/api_exception.dart';
+import 'package:wmusic/core/api/netease_account_store.dart';
+import 'package:wmusic/features/login/netease_login_page.dart';
+import 'package:wmusic/state/account_controller.dart';
+import 'package:wmusic/state/netease_auth_controller.dart';
+import 'package:wmusic/widgets/player_scaffold.dart';
+import 'package:wmusic/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

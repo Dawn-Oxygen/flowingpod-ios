@@ -1,7 +1,7 @@
-import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/core/models/recent_playlist.dart';
-import 'package:flowingpod/state/netease_library_controllers.dart';
-import 'package:flowingpod/state/providers.dart';
+﻿import 'package:wmusic/core/models/playlist_ref.dart';
+import 'package:wmusic/core/models/recent_playlist.dart';
+import 'package:wmusic/state/netease_library_controllers.dart';
+import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// On-device record of the playlists played from, feeding the home page's

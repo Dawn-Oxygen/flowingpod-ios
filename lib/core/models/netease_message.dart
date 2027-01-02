@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/models/netease_user.dart';
+import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/models/netease_user.dart';
 
 /// A song card embedded inside a private-message payload.
 class NeteaseMessageSong {

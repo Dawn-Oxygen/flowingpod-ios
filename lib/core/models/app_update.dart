@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/api/gitcode_endpoints.dart';
-import 'package:flowingpod/core/models/json_utils.dart';
+﻿import 'package:wmusic/core/api/gitcode_endpoints.dart';
+import 'package:wmusic/core/models/json_utils.dart';
 
 /// A published release that is newer than the running build.
 class AppUpdate {

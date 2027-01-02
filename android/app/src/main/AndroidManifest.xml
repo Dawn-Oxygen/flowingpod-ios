@@ -20,7 +20,7 @@
         tools:ignore="ScopedStorage"/>
 
     <application
-        android:label="FlowingPod"
+        android:label="Wmusic"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"

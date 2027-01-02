@@ -1,5 +1,5 @@
-import 'package:flowingpod/core/models/json_utils.dart';
-import 'package:flowingpod/core/models/media_track.dart';
+﻿import 'package:wmusic/core/models/json_utils.dart';
+import 'package:wmusic/core/models/media_track.dart';
 
 /// A NetEase artist summary as shown in search results or artist cards.
 class NeteaseArtistCard {

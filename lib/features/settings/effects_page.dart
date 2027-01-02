@@ -1,10 +1,10 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
-import 'package:flowingpod/core/models/equalizer_capabilities.dart';
-import 'package:flowingpod/core/models/equalizer_preset.dart';
-import 'package:flowingpod/core/utils/formatters.dart';
-import 'package:flowingpod/state/effects_controller.dart';
-import 'package:flowingpod/widgets/section_header.dart';
+import 'package:wmusic/core/models/equalizer_capabilities.dart';
+import 'package:wmusic/core/models/equalizer_preset.dart';
+import 'package:wmusic/core/utils/formatters.dart';
+import 'package:wmusic/state/effects_controller.dart';
+import 'package:wmusic/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
