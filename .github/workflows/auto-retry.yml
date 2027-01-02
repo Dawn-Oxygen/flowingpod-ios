@@ -1,8 +1,11 @@
-name: Auto Retry Cancelled Build
+name: Auto Retry Capacity-Cancelled macOS Job
 
-# 公共 macOS runner 排队满 15 分钟会被 GitHub 取消，表现为 iOS job cancelled、整个 run failure。
-# 监听 Build APK & IPA 完成事件：若 main 最新一次构建里没有真正失败的 job、只有被取消的 job，
-# 自动重跑被取消的 job，直到分到 runner（最多 8 次尝试）。真实编译/测试失败不会触发重跑。
+# GitHub 托管 macOS runner 容量紧张时，job 会一直排队、15 分钟后被系统取消：
+#   conclusion=cancelled，runner_id=0，steps 为空，
+#   注解 "The job was not acquired by Runner of type hosted even after multiple attempts"。
+# 这类取消不是代码问题，重跑通常立刻就能分到机器；而真实编译/测试失败不能重跑。
+# 监听 Build APK & IPA 完成事件：只对“从未分到 runner 的 cancelled job”重跑 main 的最新 run，
+# 最多 10 次尝试。手动取消（已分到 runner）或真实失败不会触发。
 on:
   workflow_run:
     workflows: ["Build APK & IPA"]
@@ -24,7 +27,7 @@ jobs:
     # 成功或跳过的 run 不用管；其余（cancelled / failure）进脚本细分是否只是排队被取消
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure'
     steps:
-      - name: Re-run queued-cancelled build of main
+      - name: Re-run runner-acquisition-cancelled job of main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -32,7 +35,7 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
-          MAX_ATTEMPTS=8
+          MAX_ATTEMPTS=10
 
           if [ "$EVENT_NAME" = "workflow_run" ]; then
             # 等一下，让同一分支新 push 触发的 run 先注册，避免把已被取代的旧 run 又重跑起来
@@ -69,17 +72,25 @@ jobs:
             exit 0
           fi
 
+          # 输出 name conclusion runner_id steps_count
           JOBS=$(gh api "repos/$GH_REPO/actions/runs/$ID/jobs?per_page=100" --paginate \
-            --jq '.jobs[] | [.name, (.conclusion // "none")] | @tsv')
+            --jq '.jobs[] | [.name, (.conclusion // "none"), ((.runner_id // 0) | tostring), (((.steps // []) | length) | tostring)] | @tsv')
           echo "$JOBS" | sed 's/^/  job: /'
           FAILED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="failure" || $2=="timed_out" || $2=="startup_failure" {n++} END {print n+0}')
-          CANCELLED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="cancelled" {n++} END {print n+0}')
           if [ "$FAILED" -gt 0 ]; then
             echo "skip: run has a real failed job (not a queue cancellation)"
             exit 0
           fi
-          if [ "$CANCELLED" -eq 0 ]; then
-            echo "skip: no cancelled job to retry"
+          # 只重跑“从未被 runner 领取”的取消：runner_id=0 且没有任何 step 执行过
+          NEVER_ACQUIRED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="cancelled" && $3=="0" && $4=="0" {n++} END {print n+0}')
+          CANCELLED=$(printf '%s\n' "$JOBS" | awk -F'\t' '$2=="cancelled" {n++} END {print n+0}')
+          echo "cancelled=$CANCELLED never_acquired=$NEVER_ACQUIRED"
+          if [ "$NEVER_ACQUIRED" -eq 0 ]; then
+            if [ "$CANCELLED" -gt 0 ]; then
+              echo "skip: cancelled job(s) already ran on a runner (manual cancel or superseded)"
+            else
+              echo "skip: no runner-acquisition cancellation to retry"
+            fi
             exit 0
           fi
 
@@ -90,5 +101,5 @@ jobs:
             exit 0
           fi
 
-          echo "re-running cancelled job(s) of run $ID (attempt $ATTEMPT -> $((ATTEMPT + 1)))"
+          echo "::warning::macOS runner capacity: job(s) of run $ID were cancelled without ever being acquired; re-running (attempt $ATTEMPT -> $((ATTEMPT + 1)))"
           gh api -X POST "repos/$GH_REPO/actions/runs/$ID/rerun-failed-jobs"

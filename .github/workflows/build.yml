@@ -2,6 +2,17 @@ name: Build APK & IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: "iOS 构建使用的 macOS runner 标签（Intel 池容量远大于 arm64 池）"
+        required: false
+        default: "macos-26-intel"
+        type: choice
+        options:
+          - macos-26-intel
+          - macos-15-intel
+          - macos-latest
+          - macos-15
   push:
 
 permissions:
@@ -118,7 +129,11 @@ jobs:
   ios:
     name: Build iOS IPA (unsigned)
     needs: check
-    runs-on: macos-latest
+    # macos-latest 指向 arm64 池，容量紧张时排队满 15 分钟会被 GitHub 直接取消
+    # （The job was not acquired by Runner of type hosted）。Intel 池容量大得多，
+    # 且 macos-26-intel 与之前的 macos-latest(macos-26) 同镜像、同为 Xcode 26，
+    # 工具链一致；可用 workflow_dispatch 的 macos_runner 输入临时切换。
+    runs-on: ${{ inputs.macos_runner || 'macos-26-intel' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
