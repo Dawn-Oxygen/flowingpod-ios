@@ -3,13 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Material 3 theme built around a blue brand seed.
 abstract final class AppTheme {
-  static const Color seed = Color(0xFF2196F3);
+  /// Brand primary `#0061A4`, matching the launcher icon.
+  static const Color seed = Color(0xFF0061A4);
 
-  static ThemeData light({ColorScheme? colorScheme}) =>
-      _build(Brightness.light, colorScheme);
+  /// Brand secondary `#9FCAFF`, matching the launcher icon glyph.
+  static const Color accent = Color(0xFF9FCAFF);
 
-  static ThemeData dark({ColorScheme? colorScheme}) =>
-      _build(Brightness.dark, colorScheme);
+  static ThemeData light({ColorScheme? colorScheme, Color seedColor = seed}) =>
+      _build(Brightness.light, colorScheme, seedColor);
+
+  static ThemeData dark({ColorScheme? colorScheme, Color seedColor = seed}) =>
+      _build(Brightness.dark, colorScheme, seedColor);
 
   /// Translates the stored preference into the mode `MaterialApp` expects.
   static ThemeMode modeOf(AppThemeMode preference) => switch (preference) {
@@ -18,10 +22,14 @@ abstract final class AppTheme {
     AppThemeMode.dark => ThemeMode.dark,
   };
 
-  static ThemeData _build(Brightness brightness, ColorScheme? colorScheme) {
+  static ThemeData _build(
+    Brightness brightness,
+    ColorScheme? colorScheme,
+    Color seedColor,
+  ) {
     final scheme =
         colorScheme ??
-        ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+        ColorScheme.fromSeed(seedColor: seedColor, brightness: brightness);
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
     return base.copyWith(
       scaffoldBackgroundColor: scheme.surface,

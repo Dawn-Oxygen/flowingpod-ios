@@ -32,8 +32,14 @@ class WmusicApp extends ConsumerWidget {
   }) => MaterialApp(
     title: 'Wmusic',
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(colorScheme: lightColorScheme),
-    darkTheme: AppTheme.dark(colorScheme: darkColorScheme),
+    theme: AppTheme.light(
+      colorScheme: lightColorScheme,
+      seedColor: ref.watch(themeSeedProvider).color,
+    ),
+    darkTheme: AppTheme.dark(
+      colorScheme: darkColorScheme,
+      seedColor: ref.watch(themeSeedProvider).color,
+    ),
     themeMode: AppTheme.modeOf(ref.watch(themeModeProvider)),
     locale: const Locale('zh', 'CN'),
     supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],

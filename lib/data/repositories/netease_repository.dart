@@ -416,42 +416,62 @@ class NeteaseRepository {
       );
     }
 
-    // Primary: eapi /api/song/enhance/player/url/v1
-    try {
-      final response = _client.expectOk(
-        await _client.requestEapi(
-          NeteaseEndpoints.songUrlV1,
-          includeAccount: includeAccount,
-          data: {
-            'ids': jsonEncode(['$songId']),
-            'level': quality.apiValue,
-            'encodeType': 'flac',
-          },
-        ),
-        NeteaseEndpoints.songUrlV1,
-      );
-      final result = parseFrom(JsonUtils.list(response['data']));
-      if (result != null) return result;
-    } on ApiException catch (error) {
-      // Risk-control (-2) or any other eapi rejection: fall back to weapi.
-      if (error.code != -2 && error.code != -110) {
-        rethrow;
+    final ids = jsonEncode(['$songId']);
+    final v1Data = {
+      'ids': ids,
+      'level': quality.apiValue,
+      'encodeType': 'flac',
+    };
+
+    // One transport attempt: a risk-control rejection (`-460`, `-2`, …) or an
+    // empty URL returns null so the next transport can be tried. This is the
+    // difference between "无法播放" and a stream: NetEase's `-460` is bound to
+    // the eapi client fingerprint, not the account itself.
+    Future<NeteaseSongUrl?> attempt(
+      String path,
+      Future<Map<String, dynamic>> Function() send,
+    ) async {
+      try {
+        final response = _client.expectOk(await send(), path);
+        return parseFrom(JsonUtils.list(response['data']));
+      } on ApiException {
+        return null;
       }
     }
 
-    // Fallback: weapi /song/enhance/player/url (stable for signed-in accounts)
-    final response = _client.expectOk(
-      await _client.request(
+    // 1) weapi /song/enhance/player/url/v1. The web channel skips the
+    //    client-fingerprint risk control and serves the same quality levels.
+    final web = await attempt(
+      NeteaseEndpoints.songUrlV1Web,
+      () => _client.request(
+        NeteaseEndpoints.songUrlV1Web,
+        includeAccount: includeAccount,
+        data: v1Data,
+      ),
+    );
+    if (web != null) return web;
+
+    // 2) eapi /api/song/enhance/player/url/v1 — works for guest requests and
+    //    whenever the web route is rejected.
+    final eapi = await attempt(
+      NeteaseEndpoints.songUrlV1,
+      () => _client.requestEapi(
+        NeteaseEndpoints.songUrlV1,
+        includeAccount: includeAccount,
+        data: v1Data,
+      ),
+    );
+    if (eapi != null) return eapi;
+
+    // 3) Legacy weapi /song/enhance/player/url selected by bitrate.
+    return attempt(
+      NeteaseEndpoints.songUrlLegacy,
+      () => _client.request(
         NeteaseEndpoints.songUrlLegacy,
         includeAccount: includeAccount,
-        data: {
-          'ids': '["$songId"]',
-          'br': _bitrateFor(quality),
-        },
+        data: {'ids': ids, 'br': _bitrateFor(quality)},
       ),
-      NeteaseEndpoints.songUrlLegacy,
     );
-    return parseFrom(JsonUtils.list(response['data']));
   }
 
   /// `br` (bitrate in bps) the legacy weapi route expects for a [quality].

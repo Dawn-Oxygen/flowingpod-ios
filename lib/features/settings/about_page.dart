@@ -1,11 +1,14 @@
 ﻿import 'package:wmusic/core/models/update_check_frequency.dart';
+import 'package:wmusic/features/settings/settings_widgets.dart';
 import 'package:wmusic/state/providers.dart';
+import 'package:wmusic/state/settings_reset.dart';
 import 'package:wmusic/state/update_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// App information, update checking and the open source repository.
+/// App information, update checking, the open source repository and the reset
+/// action.
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
@@ -26,10 +29,11 @@ class AboutPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           ListTile(
+            leading: const Icon(Icons.info_outline_rounded),
             title: const Text('Wmusic'),
             subtitle: Text('版本 $version'),
           ),
-          const Divider(height: 1),
+          const SettingsGroupHeading('更新'),
           ListTile(
             leading: const Icon(Icons.system_update_rounded),
             title: const Text('检查更新'),
@@ -69,6 +73,7 @@ class AboutPage extends ConsumerWidget {
               ),
             ),
           ),
+          const SettingsGroupHeading('关于'),
           _LinkTile(
             icon: Icons.person_outline_rounded,
             title: '开发者',
@@ -85,6 +90,13 @@ class AboutPage extends ConsumerWidget {
             title: '开源仓库',
             subtitle: repositoryUrl,
             url: repositoryUrl,
+          ),
+          const SettingsGroupHeading('重置'),
+          ListTile(
+            leading: const Icon(Icons.restart_alt_rounded),
+            title: const Text('还原所有设置'),
+            subtitle: const Text('保留登录状态与本地数据，重启后生效'),
+            onTap: () => _confirmReset(context, ref),
           ),
         ],
       ),
@@ -123,6 +135,36 @@ class AboutPage extends ConsumerWidget {
       case UpdateCheckStatus.idle:
         break;
     }
+  }
+
+  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('还原所有设置'),
+        content: const Text(
+          '将界面、播放、音效、歌词等设置恢复为默认值。\n'
+          '保留登录状态、账号与本地数据，不删除下载文件与缓存。\n\n'
+          '还原后需重启应用，全部设置才会生效。确定还原吗？',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('还原设置'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await resetAllSettings(ref);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('所有设置已还原，登录状态已保留，请重启应用后使用')),
+    );
   }
 }
 

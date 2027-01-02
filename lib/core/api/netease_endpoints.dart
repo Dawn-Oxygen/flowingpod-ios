@@ -29,16 +29,20 @@ abstract final class NeteaseEndpoints {
   // --- Songs --------------------------------------------------------------
   /// Player URL endpoint selected by a named `level` instead of a bitrate.
   ///
-  /// Primary route through `eapi` (`/api/...` on `interface.music.163.com`);
-  /// the weapi route no longer returns playable URLs for anonymous guests.
+  /// eapi route (`/api/...` on `interface.music.163.com`). NetEase answers
+  /// this client channel with risk-control (`code: -460` / `-2`) for many
+  /// accounts, so [songUrlV1Web] is tried first; this route is the fallback
+  /// and the one guest tokens can use.
   static const String songUrlV1 = '/api/song/enhance/player/url/v1';
 
-  /// weapi player URL fallback.
+  /// Web (weapi) twin of [songUrlV1].
   ///
-  /// The eapi route triggers NetEase risk-control (`code: -2`,
-  /// "检测到你的环境有风险") for signed-in accounts whose device fingerprint
-  /// does not fully match the official client, so when the eapi route is
-  /// rejected we fall back to this stable web route (same data shape).
+  /// The web client channel does not carry the device fingerprint that trips
+  /// the eapi risk-control, so it keeps returning stream URLs for signed-in
+  /// sessions (see the community fix in AlgerMusicPlayer#801 / kumone#236).
+  static const String songUrlV1Web = '/song/enhance/player/url/v1';
+
+  /// Legacy weapi player URL route selected by bitrate (`br`), last resort.
   static const String songUrlLegacy = '/song/enhance/player/url';
   static const String songDetail = '/v3/song/detail';
   static const String like = '/radio/like';

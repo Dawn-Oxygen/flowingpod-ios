@@ -61,6 +61,48 @@ Future<_RecordingClient> _client() async {
   return _RecordingClient(await NeteaseCookieStore.load(prefs));
 }
 
+/// Client whose responses are scripted per path, one queued reply per call,
+/// so transport fallbacks can be exercised in order.
+class _ScriptedClient extends NeteaseClient {
+  _ScriptedClient(super.cookies);
+
+  final List<String> calls = [];
+  final Map<String, List<Map<String, dynamic>>> _queue = {};
+
+  void enqueue(String path, Map<String, dynamic> response) =>
+      _queue.putIfAbsent(path, () => []).add(response);
+
+  Future<Map<String, dynamic>> _reply(String path) async {
+    calls.add(path);
+    final queue = _queue[path];
+    if (queue == null || queue.isEmpty) return {'code': 404};
+    return queue.removeAt(0);
+  }
+
+  @override
+  Future<Map<String, dynamic>> request(
+    String path, {
+    Map<String, Object?> data = const {},
+    bool requireLogin = false,
+    bool includeAccount = true,
+  }) => _reply(path);
+
+  @override
+  Future<Map<String, dynamic>> requestEapi(
+    String path, {
+    Map<String, Object?> data = const {},
+    bool requireLogin = false,
+    bool includeAccount = true,
+  }) => _reply(path);
+}
+
+Future<_ScriptedClient> _scriptedClient() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  return _ScriptedClient(await NeteaseCookieStore.load(prefs));
+}
+
 void main() {
   group('Daily recommendations', () {
     test('songs use the weapi discovery route with an empty payload', () async {
@@ -172,7 +214,7 @@ void main() {
   });
 
   group('Playback URL', () {
-    test('fetchSongUrl requests the eapi player url endpoint', () async {
+    test('fetchSongUrl prefers the weapi player url route', () async {
       final client = await _client();
       client.nextResponse = {
         'code': 200,
@@ -189,13 +231,77 @@ void main() {
         quality: NeteaseQuality.lossless,
       );
 
-      expect(client.eapiCalls.single, '/api/song/enhance/player/url/v1');
-      expect(client.weapiCalls, isEmpty);
+      expect(client.weapiCalls.single, '/song/enhance/player/url/v1');
+      expect(client.eapiCalls, isEmpty);
       expect(client.payloads.single['ids'], '["123"]');
       expect(client.payloads.single['level'], 'lossless');
       expect(client.payloads.single['encodeType'], 'flac');
       expect(result!.url, 'https://m10.music.126.net/a.mp3');
       expect(result.level, NeteaseQuality.exhigh);
+    });
+
+    test('fetchSongUrl falls back to eapi when the web route is risk-controlled', () async {
+      final client = await _scriptedClient();
+      client.enqueue('/song/enhance/player/url/v1', {
+        'code': -460,
+        'message': '检测到您的网络环境存在风险，请稍后再试',
+      });
+      client.enqueue('/api/song/enhance/player/url/v1', {
+        'code': 200,
+        'data': [
+          {'url': 'http://m7.music.126.net/e.mp3', 'level': 'standard'},
+        ],
+      });
+      final repo = NeteaseRepository(client);
+      final result = await repo.fetchSongUrl(7);
+
+      expect(client.calls, [
+        '/song/enhance/player/url/v1',
+        '/api/song/enhance/player/url/v1',
+      ]);
+      expect(result!.url, 'https://m7.music.126.net/e.mp3');
+      expect(result.level, NeteaseQuality.standard);
+    });
+
+    test('fetchSongUrl falls through empty data to the legacy route', () async {
+      final client = await _scriptedClient();
+      client.enqueue('/song/enhance/player/url/v1', {
+        'code': 200,
+        'data': [
+          {'url': null},
+        ],
+      });
+      client.enqueue('/api/song/enhance/player/url/v1', {'code': -460});
+      client.enqueue('/song/enhance/player/url', {
+        'code': 200,
+        'data': [
+          {'url': 'http://m8.music.126.net/l.mp3', 'level': 'exhigh'},
+        ],
+      });
+      final repo = NeteaseRepository(client);
+      final result = await repo.fetchSongUrl(8);
+
+      expect(client.calls, [
+        '/song/enhance/player/url/v1',
+        '/api/song/enhance/player/url/v1',
+        '/song/enhance/player/url',
+      ]);
+      expect(result!.url, 'https://m8.music.126.net/l.mp3');
+    });
+
+    test('fetchSongUrl returns null instead of throwing when all routes fail', () async {
+      final client = await _scriptedClient();
+      client.enqueue('/song/enhance/player/url/v1', {'code': -460});
+      client.enqueue('/api/song/enhance/player/url/v1', {'code': -2});
+      client.enqueue('/song/enhance/player/url', {
+        'code': 200,
+        'data': [
+          {'url': ''},
+        ],
+      });
+      final repo = NeteaseRepository(client);
+
+      expect(await repo.fetchSongUrl(9), isNull);
     });
   });
 

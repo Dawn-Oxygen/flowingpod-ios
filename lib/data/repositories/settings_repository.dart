@@ -4,6 +4,7 @@ import 'package:wmusic/core/models/app_theme_mode.dart';
 import 'package:wmusic/core/models/audio_effect_settings.dart';
 import 'package:wmusic/core/models/json_utils.dart';
 import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/theme_seed.dart';
 import 'package:wmusic/core/models/update_check_frequency.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +62,13 @@ class SettingsRepository {
 
   Future<void> setDynamicColor(bool value) =>
       _prefs.setBool(_dynamicColorKey, value);
+
+  /// Brand seed colour used when dynamic colour is off.
+  ThemeSeed loadThemeSeed() =>
+      ThemeSeed.fromStorage(_prefs.getString(ThemeSeed.storageKey));
+
+  Future<void> setThemeSeed(ThemeSeed seed) =>
+      _prefs.setString(ThemeSeed.storageKey, seed.name);
 
   /// Whether playback evens out the loudness of different tracks.
   bool loadVolumeLeveling() => _prefs.getBool(volumeLevelingKey) ?? false;
@@ -153,4 +161,36 @@ class SettingsRepository {
 
   Future<void> setNeteasePlaybackAccount(bool value) =>
       _prefs.setBool(_neteasePlaybackAccountKey, value);
+
+  /// Preferences cleared by [resetToDefaults]; account cookies, local
+  /// playlists, history, downloads and cached media are not in this list.
+  static const List<String> _resettableKeys = [
+    _autoOpenPlayerKey,
+    _themeModeKey,
+    _dynamicColorKey,
+    ThemeSeed.storageKey,
+    _audioEffectsKey,
+    volumeLevelingKey,
+    _downloadDirectoryKey,
+    _downloadQualityKey,
+    _updateFrequencyKey,
+    _lastUpdateCheckKey,
+    audioCacheLimitKey,
+    _recordSearchHistoryKey,
+    _recordPlayHistoryKey,
+    _neteaseSearchAccountKey,
+    _neteasePlaybackAccountKey,
+    NeteaseQuality.storageKey,
+  ];
+
+  /// Restores every app preference to its default while keeping the login
+  /// session and local data (playlists, history, downloads, cache).
+  ///
+  /// [extraKeys] lets callers clear preference keys owned by other modules
+  /// (e.g. lyric display settings stored by `lyric_provider.dart`).
+  Future<void> resetToDefaults({Iterable<String> extraKeys = const []}) async {
+    for (final key in [..._resettableKeys, ...extraKeys]) {
+      await _prefs.remove(key);
+    }
+  }
 }

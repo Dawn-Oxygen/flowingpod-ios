@@ -2,6 +2,7 @@
 import 'package:wmusic/core/models/app_theme_mode.dart';
 import 'package:wmusic/core/models/equalizer_capabilities.dart';
 import 'package:wmusic/core/models/equalizer_curve.dart';
+import 'package:wmusic/core/models/theme_seed.dart';
 import 'package:wmusic/core/utils/storage_paths.dart';
 import 'package:wmusic/data/repositories/settings_repository.dart';
 import 'package:wmusic/data/services/audio_cache.dart';
@@ -398,5 +399,66 @@ void main() {
     );
     // Both the developer and the repository open a browser.
     expect(find.byIcon(Icons.open_in_new_rounded), findsNWidgets(2));
+  });
+
+  testWidgets('settings search jumps straight to a lyric subpage', (
+    tester,
+  ) async {
+    final prefs = await _freshPrefs();
+    await tester.pumpWidget(_wrap(prefs, const SettingsPage()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '歌词偏移');
+    await tester.pumpAndSettle();
+
+    expect(find.text('播放 › 歌词显示与同步'), findsOneWidget);
+    await tester.tap(find.text('歌词偏移'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('歌词字号'), findsOneWidget);
+    expect(find.text('歌词偏移'), findsOneWidget);
+    expect(find.text('显示翻译'), findsOneWidget);
+  });
+
+  testWidgets('theme seed defaults to brand blue and can be switched', (
+    tester,
+  ) async {
+    final prefs = await _freshPrefs();
+    await tester.pumpWidget(_wrap(prefs, const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(SettingsRepository(prefs).loadThemeSeed(), ThemeSeed.brand);
+
+    await _openCategory(tester, '显示');
+    expect(find.text('品牌蓝'), findsOneWidget);
+    await tester.tap(find.text('青绿'));
+    await tester.pumpAndSettle();
+
+    expect(SettingsRepository(prefs).loadThemeSeed(), ThemeSeed.teal);
+  });
+
+  testWidgets('还原所有设置 clears preferences but keeps login data', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'settings_auto_open_player_v1': true,
+      'some_login_cookie': 'cookie-value',
+      'lyric_font_scale_v1': 1.3,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(_wrap(prefs, const AboutPage()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('还原所有设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('还原所有设置'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, '还原设置'));
+    await tester.pumpAndSettle();
+
+    expect(SettingsRepository(prefs).loadAutoOpenPlayer(), isFalse);
+    expect(prefs.getString('some_login_cookie'), 'cookie-value');
+    expect(prefs.getDouble('lyric_font_scale_v1'), isNull);
+    expect(find.text('所有设置已还原，登录状态已保留，请重启应用后使用'), findsOneWidget);
   });
 }

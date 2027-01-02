@@ -1,5 +1,6 @@
 ﻿import 'package:wmusic/core/models/app_theme_mode.dart';
 import 'package:wmusic/core/models/netease_quality.dart';
+import 'package:wmusic/core/models/theme_seed.dart';
 import 'package:wmusic/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,6 +47,20 @@ class DynamicColorController extends Notifier<bool> {
   Future<void> setEnabled(bool value) async {
     await ref.read(settingsRepositoryProvider).setDynamicColor(value);
     if (ref.mounted) state = value;
+  }
+}
+
+/// Brand seed colour used by the theme when dynamic colour is off.
+final NotifierProvider<ThemeSeedController, ThemeSeed> themeSeedProvider =
+    NotifierProvider<ThemeSeedController, ThemeSeed>(ThemeSeedController.new);
+
+class ThemeSeedController extends Notifier<ThemeSeed> {
+  @override
+  ThemeSeed build() => ref.watch(settingsRepositoryProvider).loadThemeSeed();
+
+  Future<void> setSeed(ThemeSeed seed) async {
+    await ref.read(settingsRepositoryProvider).setThemeSeed(seed);
+    if (ref.mounted) state = seed;
   }
 }
 
