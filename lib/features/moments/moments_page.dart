@@ -5,6 +5,7 @@ import 'package:flowingpod/core/models/netease_event.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
+import 'package:flowingpod/features/moments/event_composer_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/profile/user_social_pages.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -155,6 +156,20 @@ class _MomentsPageState extends ConsumerState<MomentsPage> {
     setState(() => _events[index] = previous);
   }
 
+  Future<void> _publishEvent() async {
+    if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+      _toast('请先登录网易云账号');
+      return;
+    }
+    final published = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const EventComposerPage()),
+    );
+    if (published == true && mounted) {
+      _toast('已发布动态');
+      await _refresh();
+    }
+  }
+
   Future<void> _openComments(NeteaseEvent event) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -275,6 +290,12 @@ class _MomentsPageState extends ConsumerState<MomentsPage> {
     return PlayerScaffold(
       title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
+        if (_isFeed && loggedIn)
+          IconButton(
+            tooltip: '发布动态',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: _publishEvent,
+          ),
         if (!_isFeed || loggedIn)
           IconButton(
             tooltip: '刷新',

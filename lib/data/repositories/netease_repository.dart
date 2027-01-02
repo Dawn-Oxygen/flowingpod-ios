@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_endpoints.dart';
 import 'package:flowingpod/core/models/json_utils.dart';
+import 'package:flowingpod/core/models/listen_together.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_cloud.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
@@ -1236,6 +1238,365 @@ class NeteaseRepository {
       ),
       path,
     );
+  }
+
+  // --- 动态发布与配图 ---------------------------------------------------------
+
+  /// 申请动态配图的 NOS 上传凭证（`/nos/token/alloc`，weapi，`yyimgs` 桶）。
+  Future<NeteaseEventImageToken> allocEventImageToken({
+    required String filename,
+    required String ext,
+    required String md5,
+    required int length,
+  }) async {
+    final path = NeteaseEndpoints.eventImageToken;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {
+          'bucket': 'yyimgs',
+          'ext': ext,
+          'filename': filename,
+          'local': 'false',
+          'nos_product': '0',
+          'return_body': '{"code":200,"size":"\$(ObjectSize)"}',
+          'type': 'other',
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final result = JsonUtils.map(response['result']);
+    final body = result.isNotEmpty ? result : JsonUtils.map(response['data']);
+    final token = NeteaseEventImageToken(
+      bucket: JsonUtils.string(body['bucket'], fallback: 'yyimgs'),
+      docId: JsonUtils.string(body['docId']),
+      objectKey: JsonUtils.string(body['objectKey']),
+      token: JsonUtils.string(body['token']),
+    );
+    if (token.objectKey.isEmpty || token.token.isEmpty || token.docId.isEmpty) {
+      throw ApiException(code: -1, message: '无法获取图片上传凭证', path: path);
+    }
+    return token;
+  }
+
+  /// 将已上传到 NOS 的图片登记为动态配图（`/upload/event/img/v1`，weapi）。
+  Future<NeteaseEventPicture> registerEventImage({
+    required String imgId,
+    required String format,
+  }) async {
+    final path = NeteaseEndpoints.eventImageRegister;
+    final response = _client.expectOk(
+      await _client.request(
+        path,
+        data: {'imgid': imgId, 'format': format},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final picInfo = JsonUtils.map(response['picInfo']);
+    if (picInfo.isEmpty) {
+      throw ApiException(code: -1, message: '图片登记失败', path: path);
+    }
+    final subtype = JsonUtils.string(response['picSubtype']);
+    return NeteaseEventPicture.fromJson(
+      {
+        ...picInfo,
+        if (subtype.isNotEmpty) 'format': subtype,
+      },
+      fallbackFormat: format,
+    );
+  }
+
+  /// 发布动态（支持纯文本与配图，`/share/friends/resource`）；返回动态 id。
+  Future<int> publishEvent({
+    required String text,
+    List<NeteaseEventPicture> pictures = const [],
+    int? songId,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty && pictures.isEmpty && songId == null) {
+      throw const ApiException(code: -1, message: '写点什么或选择图片再发布吧');
+    }
+    final params = <String, Object?>{
+      'type': songId != null ? 'song' : 'noresource',
+      'msg': trimmed,
+      'uuid': _eventUuid(),
+      'addComment': false,
+      if (songId != null) 'id': '$songId',
+      if (pictures.isNotEmpty)
+        'pics': jsonEncode([
+          for (final picture in pictures) picture.toPicsJson(),
+        ]),
+    };
+    Future<Map<String, dynamic>> send(bool weapi) async {
+      if (weapi) {
+        final path = NeteaseEndpoints.eventShareApi;
+        return _client.expectOk(
+          await _client.request(path, data: params, requireLogin: true),
+          path,
+        );
+      }
+      final path = NeteaseEndpoints.eventShareEapi;
+      return _client.expectOk(
+        await _client.requestEapi(path, data: params, requireLogin: true),
+        path,
+      );
+    }
+
+    // 带图或纯文本时网页版 weapi 更稳，失败后再用另一套加密兜底。
+    final weapiFirst = pictures.isNotEmpty || songId == null;
+    Map<String, dynamic>? response;
+    ApiException? firstError;
+    try {
+      response = await send(weapiFirst);
+    } on ApiException catch (error) {
+      firstError = error;
+      try {
+        response = await send(!weapiFirst);
+      } on ApiException {
+        throw firstError;
+      }
+    }
+    final event = JsonUtils.map(response['event']);
+    return JsonUtils.integer(event['id'] ?? response['id']);
+  }
+
+  String _eventUuid() {
+    final random = Random();
+    final buffer = StringBuffer();
+    for (var i = 0; i < 16; i++) {
+      buffer.write(random.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
+  }
+
+  // --- 一起听 (Listen Together) ----------------------------------------------
+
+  /// 当前账号的一起听状态（是否在房间与成员列表）。
+  Future<ListenTogetherStatus> fetchListenTogetherStatus() async {
+    final path = NeteaseEndpoints.listenTogetherStatus;
+    final response = _client.expectOk(
+      await _client.request(path, data: const {}, requireLogin: true),
+      path,
+    );
+    return ListenTogetherStatus.fromJson(response);
+  }
+
+  Future<ListenTogetherRoomPayload> createListenTogetherRoom() async {
+    final path = NeteaseEndpoints.listenTogetherCreateApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: const {'refer': 'songplay_more'},
+        requireLogin: true,
+      ),
+      path,
+    );
+    final payload = ListenTogetherRoomPayload.fromJson(response);
+    if (payload.room == null || payload.room!.roomId.isEmpty) {
+      throw ApiException(code: -1, message: '创建一起听房间失败', path: path);
+    }
+    return payload;
+  }
+
+  Future<ListenTogetherRoomCheck> checkListenTogetherRoom(String roomId) async {
+    final path = NeteaseEndpoints.listenTogetherCheckApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'roomId': roomId},
+        requireLogin: true,
+      ),
+      path,
+    );
+    return ListenTogetherRoomCheck.fromJson(response);
+  }
+
+  Future<ListenTogetherRoomPayload> acceptListenTogetherInvitation({
+    required String roomId,
+    required String inviterId,
+  }) async {
+    final path = NeteaseEndpoints.listenTogetherAcceptApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'refer': 'inbox_invite',
+          'roomId': roomId,
+          'inviterId': inviterId,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    final payload = ListenTogetherRoomPayload.fromJson(response);
+    if (payload.room == null || payload.room!.roomId.isEmpty) {
+      throw ApiException(code: -1, message: '加入一起听房间失败', path: path);
+    }
+    return payload;
+  }
+
+  Future<void> endListenTogetherRoom(String roomId) async {
+    final path = NeteaseEndpoints.listenTogetherEndApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'roomId': roomId},
+        requireLogin: true,
+      ),
+      path,
+    );
+    _expectListenTogetherAction(response, path, fallback: '结束一起听失败');
+  }
+
+  /// 发送心跳并返回服务端时间跨度（若返回）。
+  Future<int?> sendListenTogetherHeartbeat({
+    required String roomId,
+    required int songId,
+    required bool playing,
+    required Duration progress,
+  }) async {
+    final path = NeteaseEndpoints.listenTogetherHeartbeatApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {
+          'roomId': roomId,
+          'songId': '$songId',
+          'playStatus': playing ? 'PLAY' : 'PAUSE',
+          'progress': progress.inMilliseconds < 0
+              ? 0
+              : progress.inMilliseconds,
+        },
+        requireLogin: true,
+      ),
+      path,
+    );
+    _expectListenTogetherAction(response, path);
+    final data = JsonUtils.map(response['data']);
+    return data['timeSpan'] == null
+        ? null
+        : JsonUtils.integer(data['timeSpan']);
+  }
+
+  /// 上报播放指令（PLAY / PAUSE / NEXT / PREV / GOTO / PROGRESS）。
+  Future<void> reportListenTogetherCommand({
+    required String roomId,
+    required String commandType,
+    required int targetSongId,
+    int formerSongId = -1,
+    int progressMs = 0,
+    bool playing = true,
+    int clientSeq = 0,
+  }) async {
+    final path = NeteaseEndpoints.listenTogetherPlayCommandApi;
+    final commandInfo = jsonEncode({
+      'commandType': commandType,
+      'progress': progressMs < 0 ? 0 : progressMs,
+      'playStatus': playing ? 'PLAY' : 'PAUSE',
+      'formerSongId': '$formerSongId',
+      'targetSongId': '$targetSongId',
+      'clientSeq': clientSeq,
+    });
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'roomId': roomId, 'commandInfo': commandInfo},
+        requireLogin: true,
+      ),
+      path,
+    );
+    _expectListenTogetherAction(response, path);
+  }
+
+  /// 获取房间当前播放列表与最新播放指令。
+  Future<ListenTogetherPlayback> fetchListenTogetherPlayback(
+    String roomId,
+  ) async {
+    final path = NeteaseEndpoints.listenTogetherSyncPlaylistApi;
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'roomId': roomId},
+        requireLogin: true,
+      ),
+      path,
+    );
+    return ListenTogetherPlayback.fromJson(response);
+  }
+
+  /// 上报房间播放列表（`REPLACE` 等）。
+  Future<void> reportListenTogetherPlaylist({
+    required String roomId,
+    required int userId,
+    required int version,
+    required List<int> songIds,
+    List<int>? randomSongIds,
+    String commandType = 'REPLACE',
+    String playMode = 'ORDER_LOOP',
+  }) async {
+    final path = NeteaseEndpoints.listenTogetherSyncListCommandApi;
+    final playlistParam = jsonEncode({
+      'commandType': commandType,
+      'version': [
+        {'userId': '$userId', 'version': version},
+      ],
+      'anchorSongId': '',
+      'anchorPosition': -1,
+      'playMode': playMode,
+      'randomList': [for (final id in randomSongIds ?? songIds) '$id'],
+      'displayList': [for (final id in songIds) '$id'],
+    });
+    final response = _client.expectOk(
+      await _client.requestEapi(
+        path,
+        data: {'roomId': roomId, 'playlistParam': playlistParam},
+        requireLogin: true,
+      ),
+      path,
+    );
+    _expectListenTogetherAction(response, path);
+  }
+
+  /// 按歌曲 id 批量获取歌曲详情（一起听同步队列用）。
+  Future<List<MediaTrack>> fetchSongDetails(List<int> songIds) async {
+    final ids = <int>[];
+    for (final id in songIds) {
+      if (id > 0 && !ids.contains(id)) ids.add(id);
+    }
+    if (ids.isEmpty) return const [];
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.songDetail,
+        data: {
+          'c': jsonEncode([
+            for (final id in ids) {'id': id},
+          ]),
+        },
+      ),
+      NeteaseEndpoints.songDetail,
+    );
+    return [
+      for (final song in JsonUtils.list(response['songs']))
+        if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+    ];
+  }
+
+  void _expectListenTogetherAction(
+    Map<String, dynamic> response,
+    String path, {
+    String fallback = '一起听操作未完成',
+  }) {
+    final data = JsonUtils.map(response['data']);
+    if (JsonUtils.boolean(data['result'], fallback: true) == false ||
+        JsonUtils.boolean(data['success'], fallback: true) == false) {
+      throw ApiException(
+        code: -1,
+        message: JsonUtils.string(response['message'], fallback: fallback),
+        path: path,
+      );
+    }
   }
 
   /// 云盘元数据不允许包含 `.` 和 `/`。

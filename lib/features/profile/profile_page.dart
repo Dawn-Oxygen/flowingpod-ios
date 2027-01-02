@@ -3,6 +3,7 @@ import 'package:flowingpod/features/messages/notifications_page.dart';
 import 'package:flowingpod/features/messages/private_messages_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/profile/cloud_music_page.dart';
+import 'package:flowingpod/features/profile/listen_together_page.dart';
 import 'package:flowingpod/features/profile/subscribed_albums_page.dart';
 import 'package:flowingpod/features/profile/user_assets_pages.dart';
 import 'package:flowingpod/features/profile/user_social_pages.dart';
@@ -102,6 +103,16 @@ class ProfilePage extends ConsumerWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => MomentsPage(userId: userId, title: '我的动态'),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.groups_outlined),
+              title: const Text('一起听'),
+              subtitle: const Text('创建或加入房间，与好友同步听歌'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ListenTogetherPage(),
                 ),
               ),
             ),

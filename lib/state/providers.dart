@@ -12,6 +12,7 @@ import 'package:flowingpod/data/services/audio_cache.dart';
 import 'package:flowingpod/data/services/audio_effects.dart';
 import 'package:flowingpod/data/services/cloud_upload_service.dart';
 import 'package:flowingpod/data/services/download_service.dart';
+import 'package:flowingpod/data/services/event_image_service.dart';
 import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -82,6 +83,19 @@ final Provider<CloudUploadService> cloudUploadServiceProvider =
 final Provider<Future<PickedCloudFile?> Function()> cloudFilePickerProvider =
     Provider<Future<PickedCloudFile?> Function()>(
       (ref) => pickAudioFileForCloudUpload,
+    );
+
+/// 动态配图上传服务（NOS `yyimgs` 凭证、上传与图片登记）。
+final Provider<EventImageUploadService> eventImageUploadServiceProvider =
+    Provider<EventImageUploadService>(
+      (ref) => EventImageUploadService(ref.watch(neteaseRepositoryProvider)),
+    );
+
+/// 发布动态时的图片选择器；测试中可替换。
+final Provider<Future<List<PickedEventImage>> Function({int limit})>
+eventImagePickerProvider =
+    Provider<Future<List<PickedEventImage>> Function({int limit})>(
+      (ref) => pickEventImagesForUpload,
     );
 
 /// Playback cache shared by the audio service and the settings page.

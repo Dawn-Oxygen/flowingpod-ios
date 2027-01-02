@@ -17,6 +17,21 @@ class CloudUploadCheck {
       );
 }
 
+/// 动态配图的 NOS 上传凭证（`/nos/token/alloc`，`bucket=yyimgs`）。
+class NeteaseEventImageToken {
+  const NeteaseEventImageToken({
+    required this.bucket,
+    required this.docId,
+    required this.objectKey,
+    required this.token,
+  });
+
+  final String bucket;
+  final String docId;
+  final String objectKey;
+  final String token;
+}
+
 /// 云盘上传的 NOS 令牌（`/nos/token/alloc`）。
 class CloudUploadToken {
   const CloudUploadToken({

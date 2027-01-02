@@ -1,6 +1,6 @@
 # FlowingPod 待办（TODO）
 
-> 基于 v1.11.0+17（commit 见 git log）代码实测盘点，对照原版网易云音乐。
+> 基于 v1.12.0+18（commit 见 git log）代码实测盘点，对照原版网易云音乐。
 > 仅记录未完成项；已完成功能见 `README.md`。
 
 ## 一、原 A–E 缺口清单收尾状态
@@ -35,8 +35,9 @@
 | [x] | 云盘上传 | 已实现 `/api/cloud/upload/check` → `/nos/token/alloc` → NOS 上传 → `/api/upload/cloud/info/v2` → `/api/cloud/pub/v2`，云盘页「上传到云盘」带进度条；云盘歌曲支持「匹配歌曲」（搜索并调用 `/cloud/user/song/match`） |
 | [x] | 歌词搜索、搜索发现 | 搜索分类新增「歌词」（type 1006，展示命中片段）；空搜索页新增「搜索发现」关键词与默认搜索词提示（`/api/search/defaultkeyword/get`） |
 | [x] | iPad / 横屏自适应 | 宽屏（≥720dp）使用侧边 `NavigationRail`；歌单广场 / 新碟 / 专辑 / 排行榜网格按宽度自适应列数；手机横屏播放页改为封面 / 歌词在左、控制区在右 |
-| [ ] | 一起听（听歌房间） | 需 WebSocket 房间私有协议，非纯 REST |
-| [ ] | 动态 / 评论发表图片 | 目前只能浏览图片与纯文本发布，需图片上传接口（NOS 图片上传与评论/动态字段需真机实测） |
+| [x] | 一起听（听歌房间） | 已基于官方 HTTP 接口实现：`/api/listen/together/room/create`、`/play/invitation/accept`、`/room/check`、`/end/v2`、`/heartbeat`、`/play/command/report`、`/sync/playlist/get`、`/sync/list/command/report` 与 `/listen/together/status/get`；我的页「一起听」入口，支持创建 / 加入（链接或 `roomId:inviterId`）、成员与房主展示、复制邀请链接、同步当前队列 / 播放状态、每 5 秒轮询并应用他人指令 + 心跳。官方客户端实时指令走网易云信 NIM，本实现为 HTTP 轮询，需真机双账号验证 |
+| [x] | 动态发布图片 | 已实现纯文本与最多 9 张配图发布：`/nos/token/alloc`（`yyimgs`）→ NOS 上传 → `/upload/event/img/v1` 登记 → `/share/friends/resource`（weapi 优先、eapi 兜底）；动态页「发布动态」入口与 [event_composer_page.dart](lib/features/moments/event_composer_page.dart) |
+| [ ] | 评论发表图片 | 评论可浏览图片但暂不支持带图发送：公开参考中未找到评论图片的上传 / 提交字段（仅见响应字段 `contentPicUrl`/`contentPicNosKey`），需真机抓包确认后再接入 |
 
 ### P3 — 高成本或商业/内容重，暂不建议
 
@@ -53,5 +54,6 @@
 
 1. **已完成（v1.10.0+16）**：歌单广场 → 新歌新碟 → 歌词音译 → 下载音质设置 → 歌手全部歌曲分页 → 队列拖动排序 / 插播 → 未读角标 → 系统分享面板（`share_plus`）
 2. **已完成（v1.11.0+17）**：歌词搜索 / 搜索发现 → 云盘上传与云盘匹配 → iPad / 横屏自适应
-3. **按需再做**：一起听（WebSocket 房间协议）、动态 / 评论发表图片（需真机验证上传字段）
-4. **需要原生开发**：CarPlay、AirPlay 路由、iOS 均衡器（需 Xcode 真机验证）
+3. **已完成（v1.12.0+18）**：一起听（HTTP 轮询版）→ 动态发布图片（纯文本 + 最多 9 张配图）
+4. **按需再做**：评论发表图片（需真机抓包确认提交字段）
+5. **需要原生开发**：CarPlay、AirPlay 路由、iOS 均衡器（需 Xcode 真机验证）

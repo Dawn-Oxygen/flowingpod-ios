@@ -159,6 +159,31 @@ abstract final class NeteaseEndpoints {
   static const String mvUrlApi = '/api/song/enhance/play/mv/url';
   static const String artistMvsApi = '/api/artist/mvs';
 
+  // --- Listen together (一起听) ----------------------------------------------
+  static const String listenTogetherCreateApi =
+      '/api/listen/together/room/create';
+  static const String listenTogetherCheckApi =
+      '/api/listen/together/room/check';
+  static const String listenTogetherAcceptApi =
+      '/api/listen/together/play/invitation/accept';
+  static const String listenTogetherEndApi = '/api/listen/together/end/v2';
+  static const String listenTogetherStatus = '/listen/together/status/get';
+  static const String listenTogetherHeartbeatApi =
+      '/api/listen/together/heartbeat';
+  static const String listenTogetherPlayCommandApi =
+      '/api/listen/together/play/command/report';
+  static const String listenTogetherSyncPlaylistApi =
+      '/api/listen/together/sync/playlist/get';
+  static const String listenTogetherSyncListCommandApi =
+      '/api/listen/together/sync/list/command/report';
+
+  /// 动态图片上传与登记（NOS `yyimgs` 桶）。
+  static const String eventImageToken = '/nos/token/alloc';
+  static const String eventImageRegister = '/upload/event/img/v1';
+  static const String eventImageUploadHost = 'https://nosup-hz1.127.net';
+  static const String eventShareApi = '/share/friends/resource';
+  static const String eventShareEapi = '/api/share/friends/resource';
+
   // --- Cloud drive ----------------------------------------------------------
   static const String cloudDeleteApi = '/api/cloud/del';
 

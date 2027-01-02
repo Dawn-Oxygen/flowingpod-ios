@@ -3,6 +3,71 @@ import 'dart:convert';
 import 'package:flowingpod/core/models/json_utils.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 
+/// 动态配图：图片登记接口（`/api/upload/event/img/v1`）返回的图片信息。
+class NeteaseEventPicture {
+  const NeteaseEventPicture({
+    required this.originId,
+    required this.squareId,
+    required this.rectangleId,
+    this.pcSquareId = '',
+    this.pcRectangleId = '',
+    this.originJpgId = '',
+    this.format = 'jpg',
+    this.width = 0,
+    this.height = 0,
+  });
+
+  final String originId;
+  final String squareId;
+  final String rectangleId;
+  final String pcSquareId;
+  final String pcRectangleId;
+  final String originJpgId;
+  final String format;
+  final int width;
+  final int height;
+
+  /// 发布动态 `pics` 参数需要的字段（与官方客户端一致）。
+  Map<String, dynamic> toPicsJson() => {
+    'originId': originId,
+    'squareId': squareId,
+    'rectangleId': rectangleId,
+    if (pcSquareId.isNotEmpty) 'pcSquareId': pcSquareId,
+    if (pcRectangleId.isNotEmpty) 'pcRectangleId': pcRectangleId,
+    if (originJpgId.isNotEmpty) 'originJpgId': originJpgId,
+    'format': format,
+    if (width > 0) 'width': width,
+    if (height > 0) 'height': height,
+  };
+
+  factory NeteaseEventPicture.fromJson(
+    Map<String, dynamic> json, {
+    String fallbackFormat = 'jpg',
+  }) {
+    String idOf(String field, String strField) {
+      final direct = JsonUtils.string(json[field]);
+      if (direct.isNotEmpty && direct != 'null') return direct;
+      final str = JsonUtils.string(json[strField]);
+      return str == 'null' ? '' : str;
+    }
+
+    return NeteaseEventPicture(
+      originId: idOf('originId', 'originIdStr'),
+      squareId: idOf('squareId', 'squareIdStr'),
+      rectangleId: idOf('rectangleId', 'rectangleIdStr'),
+      pcSquareId: idOf('pcSquareId', 'pcSquareIdStr'),
+      pcRectangleId: idOf('pcRectangleId', 'pcRectangleIdStr'),
+      originJpgId: idOf('originJpgId', 'originJpgIdStr'),
+      format: JsonUtils.string(
+        json['format'],
+        fallback: fallbackFormat,
+      ),
+      width: JsonUtils.integer(json['width']),
+      height: JsonUtils.integer(json['height']),
+    );
+  }
+}
+
 /// A NetEase moments (动态) entry: a shared song, a forwarded post or a text
 /// update in the friends feed.
 class NeteaseEvent {
