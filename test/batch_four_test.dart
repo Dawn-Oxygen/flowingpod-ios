@@ -922,6 +922,11 @@ void main() {
     ) async {
       final client = await recordingClient();
       final repo = _FakeFourRepo(client);
+      // 动作面板条目较多，默认 800x600 画布会把「分享到动态」挤到屏幕外。
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         _wrapPage(
           const _TrackMenuHost(track: song),
@@ -1020,9 +1025,11 @@ void main() {
         ];
       await tester.pumpWidget(
         _wrapPage(
-          const NeteaseTypedResults(
-            category: NeteaseSearchCategory.video,
-            keyword: '测试',
+          const Scaffold(
+            body: NeteaseTypedResults(
+              category: NeteaseSearchCategory.video,
+              keyword: '测试',
+            ),
           ),
           prefs: prefs,
           client: client,

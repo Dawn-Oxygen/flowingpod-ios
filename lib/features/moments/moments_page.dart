@@ -390,33 +390,62 @@ Future<String?> showMomentComposerDialog(
   required String title,
   String hint = '',
   String confirmLabel = '发布',
-}) async {
-  final controller = TextEditingController();
-  final result = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        maxLines: 3,
-        maxLength: 140,
-        decoration: InputDecoration(hintText: hint),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
-          child: Text(confirmLabel),
-        ),
-      ],
+}) => showDialog<String>(
+  context: context,
+  builder: (_) => _MomentComposerDialog(
+    title: title,
+    hint: hint,
+    confirmLabel: confirmLabel,
+  ),
+);
+
+// Stateful 持有 controller：若在 showDialog 返回后立刻 dispose，退场动画
+// 仍在构建 TextField 会触发「TextEditingController was used after being disposed」。
+class _MomentComposerDialog extends StatefulWidget {
+  const _MomentComposerDialog({
+    required this.title,
+    required this.hint,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String hint;
+  final String confirmLabel;
+
+  @override
+  State<_MomentComposerDialog> createState() => _MomentComposerDialogState();
+}
+
+class _MomentComposerDialogState extends State<_MomentComposerDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLines: 3,
+      maxLength: 140,
+      decoration: InputDecoration(hintText: widget.hint),
     ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('取消'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+        child: Text(widget.confirmLabel),
+      ),
+    ],
   );
-  controller.dispose();
-  return result;
 }
 
 class _EventCard extends StatelessWidget {
