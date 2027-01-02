@@ -412,7 +412,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('播放 › 歌词显示与同步'), findsOneWidget);
-    await tester.tap(find.text('歌词偏移'));
+    await tester.tap(find.widgetWithText(ListTile, '歌词偏移'));
     await tester.pumpAndSettle();
 
     expect(find.text('歌词字号'), findsOneWidget);
@@ -430,7 +430,7 @@ void main() {
 
     await _openCategory(tester, '显示');
     expect(find.text('品牌蓝'), findsOneWidget);
-    await tester.tap(find.text('青绿'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '青绿'));
     await tester.pumpAndSettle();
 
     expect(SettingsRepository(prefs).loadThemeSeed(), ThemeSeed.teal);
@@ -448,7 +448,7 @@ void main() {
     await tester.pumpWidget(_wrap(prefs, const AboutPage()));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('还原所有设置'));
+    await tester.scrollUntilVisible(find.text('还原所有设置'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('还原所有设置'));
     await tester.pumpAndSettle();
