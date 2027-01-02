@@ -1,13 +1,10 @@
-import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Rect;
 
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_cookie_store.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
-import 'package:flowingpod/core/models/netease_mv.dart';
 import 'package:flowingpod/core/models/netease_notice.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
