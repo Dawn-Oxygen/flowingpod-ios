@@ -133,6 +133,47 @@ jobs:
       - name: Generate iOS platform scaffold
         run: flutter create --platforms=ios --org thirhythm --project-name flowingpod .
 
+      # UIScene 模板下需把后台 URLSession 唤醒事件转发给 background_downloader，
+      # 否则 App 挂起/被系统唤醒时下载会话无法重连
+      - name: Patch AppDelegate for background downloads
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('ios/Runner/AppDelegate.swift')
+          src = path.read_text()
+          assert 'import Flutter' in src, 'unexpected AppDelegate template'
+          if 'import background_downloader' not in src:
+              src = src.replace('import Flutter\n', 'import Flutter\nimport background_downloader\n', 1)
+          if 'handleEventsForBackgroundURLSession' not in src:
+              method = (
+                  '\n'
+                  '    override func application(\n'
+                  '        _ application: UIApplication,\n'
+                  '        handleEventsForBackgroundURLSession identifier: String,\n'
+                  '        completionHandler: @escaping () -> Void\n'
+                  '    ) {\n'
+                  '        if BDPlugin.handleEventsForBackgroundURLSession(\n'
+                  '            identifier: identifier,\n'
+                  '            completionHandler: completionHandler\n'
+                  '        ) {\n'
+                  '            return\n'
+                  '        }\n'
+                  '        super.application(\n'
+                  '            application,\n'
+                  '            handleEventsForBackgroundURLSession: identifier,\n'
+                  '            completionHandler: completionHandler\n'
+                  '        )\n'
+                  '    }\n'
+              )
+              stripped = src.rstrip()
+              assert stripped.endswith('}'), 'unexpected AppDelegate tail'
+              src = stripped[:-1] + method + '}\n'
+          assert 'handleEventsForBackgroundURLSession' in src
+          path.write_text(src)
+          print(src)
+          PY
+
       - name: Pub get
         run: flutter pub get
 
