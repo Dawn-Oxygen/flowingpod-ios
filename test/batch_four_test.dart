@@ -875,7 +875,6 @@ void main() {
       expect(repo.likeCalls.single['like'], true);
       expect(repo.likeCalls.single['cid'], 101);
 
-      await _IdlePlayer.playedSingles.clear();
       await tester.tap(find.text('动态里的歌'));
       await tester.pumpAndSettle();
       expect(_IdlePlayer.playedSingles.single.songId, 501);
