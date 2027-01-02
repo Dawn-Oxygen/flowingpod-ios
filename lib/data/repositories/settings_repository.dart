@@ -20,6 +20,7 @@ class SettingsRepository {
   static const String volumeLevelingKey = 'settings_volume_leveling_v1';
 
   static const String _downloadDirectoryKey = 'settings_download_directory_v1';
+  static const String _downloadQualityKey = 'settings_download_quality_v1';
 
   static const String _updateFrequencyKey = 'settings_update_frequency_v1';
   static const String _lastUpdateCheckKey = 'settings_last_update_check_v1';
@@ -87,6 +88,13 @@ class SettingsRepository {
   Future<void> setDownloadDirectory(String? path) => path == null
       ? _prefs.remove(_downloadDirectoryKey)
       : _prefs.setString(_downloadDirectoryKey, path);
+
+  /// Sound quality requested for downloaded songs; defaults to 极高.
+  NeteaseQuality loadDownloadQuality() =>
+      NeteaseQuality.fromStorage(_prefs.getString(_downloadQualityKey));
+
+  Future<void> setDownloadQuality(NeteaseQuality quality) =>
+      _prefs.setString(_downloadQualityKey, quality.name);
 
   /// How often the release feed is polled for a newer version.
   UpdateCheckFrequency loadUpdateFrequency() =>

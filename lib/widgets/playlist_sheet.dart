@@ -123,23 +123,39 @@ class _PlaylistSheetState extends ConsumerState<PlaylistSheet> {
                       ),
                     ),
                   )
-                : ListView.builder(
-                    controller: _controller,
+                : ReorderableListView.builder(
+                    scrollController: _controller,
+                    buildDefaultDragHandles: false,
+                    padding: EdgeInsets.zero,
                     itemCount: state.queue.length,
+                    onReorderItem: (oldIndex, newIndex) =>
+                        controller.moveInQueue(oldIndex, newIndex),
                     itemBuilder: (context, index) {
+                      final track = state.queue[index];
                       final isCurrent = index == state.currentIndex;
                       return _QueueRow(
-                        track: state.queue[index],
+                        key: ValueKey('queue-$index-${track.id}'),
+                        track: track,
                         isCurrent: isCurrent,
                         rowKey: isCurrent ? _currentRowKey : null,
                         onTap: () {
                           controller.playAt(index);
                           Navigator.of(context).maybePop();
                         },
+                        onPlayNext: isCurrent
+                            ? null
+                            : () => controller.addToNext(track),
                         onRemove: () => controller.removeAt(index),
+                        dragHandle: ReorderableDragStartListener(
+                          index: index,
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4),
+                            child: Icon(Icons.drag_handle_rounded, size: 20),
+                          ),
+                        ),
                         heartRecommended: ref
                             .read(heartModeProvider)
-                            .isRecommended(state.queue[index].songId),
+                            .isRecommended(track.songId),
                       );
                     },
                   ),
@@ -180,11 +196,14 @@ class _PlaylistSheetState extends ConsumerState<PlaylistSheet> {
 /// into view.
 class _QueueRow extends StatelessWidget {
   const _QueueRow({
+    super.key,
     required this.track,
     required this.isCurrent,
     required this.rowKey,
     required this.onTap,
     required this.onRemove,
+    required this.dragHandle,
+    this.onPlayNext,
     this.heartRecommended = false,
   });
 
@@ -194,6 +213,10 @@ class _QueueRow extends StatelessWidget {
   final Key? rowKey;
   final VoidCallback onTap;
   final VoidCallback onRemove;
+
+  /// 插播到当前曲目之后；当前正在播放的曲目不可用。
+  final VoidCallback? onPlayNext;
+  final Widget dragHandle;
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +263,23 @@ class _QueueRow extends StatelessWidget {
             ),
           ],
         ),
-        trailing: IconButton(
-          tooltip: '从列表移除',
-          icon: const Icon(Icons.close_rounded, size: 20),
-          onPressed: onRemove,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: '下一首播放',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.playlist_play_rounded, size: 20),
+              onPressed: onPlayNext,
+            ),
+            IconButton(
+              tooltip: '从列表移除',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.close_rounded, size: 20),
+              onPressed: onRemove,
+            ),
+            dragHandle,
+          ],
         ),
         onTap: onTap,
       ),

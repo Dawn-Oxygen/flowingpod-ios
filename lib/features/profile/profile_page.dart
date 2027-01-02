@@ -8,6 +8,8 @@ import 'package:flowingpod/features/profile/user_assets_pages.dart';
 import 'package:flowingpod/features/profile/user_social_pages.dart';
 import 'package:flowingpod/features/settings/settings_page.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
+import 'package:flowingpod/state/notification_controller.dart';
+import 'package:flowingpod/state/private_message_controller.dart';
 import 'package:flowingpod/widgets/netease_account_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +23,8 @@ class ProfilePage extends ConsumerWidget {
     final userId = ref.watch(
       neteaseAuthProvider.select((state) => state.user?.userId),
     );
+    final unreadNotices = ref.watch(unreadNoticesProvider);
+    final unreadPrivate = ref.watch(privateUnreadCountProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('我的')),
       body: ListView(
@@ -58,9 +62,10 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             ListTile(
-            leading: const Icon(Icons.notifications_none),
-            title: const Text('消息通知'),
+              leading: const Icon(Icons.notifications_none),
+              title: const Text('消息通知'),
               subtitle: const Text('评论、回复、点赞与 @ 提醒'),
+              trailing: _UnreadBadge(count: unreadNotices),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const NotificationsPage(),
@@ -71,11 +76,16 @@ class ProfilePage extends ConsumerWidget {
               leading: const Icon(Icons.mail_outline_rounded),
               title: const Text('私信'),
               subtitle: const Text('与网易云好友文字聊天、分享歌曲'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const PrivateMessagesPage(),
-                ),
-              ),
+              trailing: _UnreadBadge(count: unreadPrivate),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivateMessagesPage(),
+                  ),
+                );
+                if (!context.mounted) return;
+                await ref.read(privateSessionsProvider.notifier).refresh();
+              },
             ),
             ListTile(
               leading: const Icon(Icons.cloud_outlined),
@@ -114,6 +124,19 @@ class ProfilePage extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// 未读数红点；为 0 时不占位。
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return const SizedBox.shrink();
+    return Badge(label: Text(count > 99 ? '99+' : '$count'));
   }
 }
 

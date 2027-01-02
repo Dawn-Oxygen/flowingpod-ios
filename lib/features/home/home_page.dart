@@ -5,6 +5,8 @@ import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
 import 'package:flowingpod/features/discovery/daily_recommend_page.dart';
+import 'package:flowingpod/features/discovery/new_music_page.dart';
+import 'package:flowingpod/features/discovery/playlist_square_page.dart';
 import 'package:flowingpod/features/discovery/toplists_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
@@ -716,6 +718,40 @@ class _DiscoverySection extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ToplistsPage(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: _EntryCard(
+                  label: '歌单广场',
+                  icon: Icons.explore_rounded,
+                  color: scheme.tertiaryContainer,
+                  onColor: scheme.onTertiaryContainer,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PlaylistSquarePage(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _EntryCard(
+                  label: '新歌新碟',
+                  icon: Icons.new_releases_rounded,
+                  color: scheme.surfaceContainerHighest,
+                  onColor: scheme.onSurface,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NewMusicPage(),
                     ),
                   ),
                 ),

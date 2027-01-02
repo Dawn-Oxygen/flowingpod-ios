@@ -104,6 +104,24 @@ class NeteaseQualityController extends Notifier<NeteaseQuality> {
   }
 }
 
+/// Remembered sound quality used by downloads (批量下载与下载音质面板默认值).
+final NotifierProvider<DownloadQualityController, NeteaseQuality>
+downloadQualityProvider =
+    NotifierProvider<DownloadQualityController, NeteaseQuality>(
+      DownloadQualityController.new,
+    );
+
+class DownloadQualityController extends Notifier<NeteaseQuality> {
+  @override
+  NeteaseQuality build() =>
+      ref.watch(settingsRepositoryProvider).loadDownloadQuality();
+
+  Future<void> setQuality(NeteaseQuality quality) async {
+    await ref.read(settingsRepositoryProvider).setDownloadQuality(quality);
+    if (ref.mounted) state = quality;
+  }
+}
+
 /// Whether submitted search keywords are stored on the device.
 final NotifierProvider<RecordSearchHistoryController, bool>
 recordSearchHistoryProvider =

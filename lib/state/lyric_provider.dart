@@ -52,6 +52,32 @@ class ShowLyricTranslationController extends Notifier<bool> {
   }
 }
 
+/// Whether lyric romanization (音译 / 罗马音) is rendered beneath each line.
+final NotifierProvider<ShowLyricRomanizationController, bool>
+showLyricRomanizationProvider =
+    NotifierProvider<ShowLyricRomanizationController, bool>(
+      ShowLyricRomanizationController.new,
+    );
+
+class ShowLyricRomanizationController extends Notifier<bool> {
+  static const prefsKey = 'show_lyric_romanization';
+
+  @override
+  bool build() =>
+      ref.watch(sharedPreferencesProvider).getBool(prefsKey) ?? false;
+
+  Future<void> toggle() async {
+    final next = !state;
+    state = next;
+    await ref.read(sharedPreferencesProvider).setBool(prefsKey, next);
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    await ref.read(sharedPreferencesProvider).setBool(prefsKey, value);
+  }
+}
+
 /// Persisted lyric font scale (0.8x..1.4x of the default lyric size).
 final NotifierProvider<LyricFontScaleController, double>
 lyricFontScaleProvider =

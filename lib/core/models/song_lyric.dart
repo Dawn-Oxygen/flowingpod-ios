@@ -22,26 +22,36 @@ class LyricWord {
   }
 }
 
-/// One timed lyric line, optionally with its translation and word timings.
+/// One timed lyric line, optionally with its romanization, translation and
+/// word timings.
 class LyricLine {
   const LyricLine({
     required this.time,
     required this.text,
+    this.romanization,
     this.translation,
     this.words = const [],
   });
 
   final Duration time;
   final String text;
+
+  /// 罗马音 / 音译（`romalrc`），可能为空。
+  final String? romanization;
   final String? translation;
   final List<LyricWord> words;
 
   bool get hasWords => words.isNotEmpty;
 
-  /// Plain text of this line including its translation, for clipboard export.
+  /// Plain text of this line including its romanization and translation, for
+  /// clipboard export.
   String toPlainText() {
+    final buffer = StringBuffer(text);
+    final r = romanization;
+    if (r != null && r.isNotEmpty) buffer.write('\n$r');
     final t = translation;
-    return t == null || t.isEmpty ? text : '$text\n$t';
+    if (t != null && t.isNotEmpty) buffer.write('\n$t');
+    return buffer.toString();
   }
 }
 
@@ -73,35 +83,43 @@ class SongLyric {
     return result;
   }
 
-  /// Parses an LRC document, merging optional [translation] lines and optional
-  /// NetEase word-by-word [yrc] lines.
+  /// Parses an LRC document, merging optional [translation] lines, optional
+  /// [romanization] (音译 / 罗马音) lines and optional NetEase word-by-word
+  /// [yrc] lines.
   ///
-  /// Translation timestamps usually match the original ones exactly, but the
-  /// API occasionally offsets them by a few milliseconds, so lines within
-  /// [_translationTolerance] are treated as belonging together. YRC lines match
-  /// LRC timestamps within [_yrcTolerance]; songs without YRC keep plain LRC.
+  /// Translation and romanization timestamps usually match the original ones
+  /// exactly, but the API occasionally offsets them by a few milliseconds, so
+  /// lines within [_translationTolerance] are treated as belonging together.
+  /// YRC lines match LRC timestamps within [_yrcTolerance]; songs without YRC
+  /// keep plain LRC.
   factory SongLyric.parse({
     required String lrc,
     String translation = '',
     String yrc = '',
+    String romanization = '',
   }) {
     final originals = _parseLrc(lrc);
     final yrcEntries = _parseYrc(yrc);
-    final translated = _parseLrc(translation);
 
-    var cursor = 0;
-    String? nextTranslation(Duration time) {
-      if (translated.isEmpty) return null;
-      while (cursor + 1 < translated.length &&
-          (translated[cursor + 1].time - time).abs() <
-              (translated[cursor].time - time).abs()) {
-        cursor++;
-      }
-      if ((translated[cursor].time - time).abs() > _translationTolerance) {
-        return null;
-      }
-      return translated[cursor].text;
+    String? Function(Duration) alignedMatcher(String source) {
+      final entries = _parseLrc(source);
+      var cursor = 0;
+      return (Duration time) {
+        if (entries.isEmpty) return null;
+        while (cursor + 1 < entries.length &&
+            (entries[cursor + 1].time - time).abs() <
+                (entries[cursor].time - time).abs()) {
+          cursor++;
+        }
+        if ((entries[cursor].time - time).abs() > _translationTolerance) {
+          return null;
+        }
+        return entries[cursor].text;
+      };
     }
+
+    final nextTranslation = alignedMatcher(translation);
+    final nextRomanization = alignedMatcher(romanization);
 
     if (originals.isEmpty) {
       // Rare fallback: YRC exists while plain LRC is missing.
@@ -111,6 +129,7 @@ class SongLyric {
             LyricLine(
               time: entry.start,
               text: entry.text,
+              romanization: nextRomanization(entry.start),
               translation: nextTranslation(entry.start),
               words: entry.words,
             ),
@@ -122,6 +141,7 @@ class SongLyric {
     final lines = <LyricLine>[];
     for (final entry in originals) {
       final text = nextTranslation(entry.time);
+      final romanized = nextRomanization(entry.time);
       var words = const <LyricWord>[];
       if (yrcEntries.isNotEmpty) {
         while (yrcCursor + 1 < yrcEntries.length &&
@@ -140,6 +160,7 @@ class SongLyric {
         LyricLine(
           time: entry.time,
           text: entry.text,
+          romanization: romanized,
           translation: text,
           words: words,
         ),

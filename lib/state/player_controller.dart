@@ -108,6 +108,10 @@ class PlayerController extends Notifier<PlayerState> {
 
   Future<void> removeAt(int index) => _service.removeFromQueue(index);
 
+  /// Moves a queue entry to a new position (final index) by drag & drop.
+  Future<void> moveInQueue(int oldIndex, int newIndex) =>
+      _service.moveInQueue(oldIndex, newIndex);
+
   /// Reloads the current entry, used after the sound quality changed.
   Future<void> reloadForQuality() => _service.reloadCurrent();
 

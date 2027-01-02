@@ -169,6 +169,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
     final lines = widget.lyric.lines;
     final offsetMs = ref.watch(lyricOffsetProvider);
     final showTranslation = ref.watch(showLyricTranslationProvider);
+    final showRomanization = ref.watch(showLyricRomanizationProvider);
     final fontScale = ref.watch(lyricFontScaleProvider);
     final activeIndex = ref.watch(
       playbackPositionProvider.select((position) {
@@ -204,6 +205,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
                     line: lines[index],
                     active: index == activeIndex,
                     showTranslation: showTranslation,
+                    showRomanization: showRomanization,
                     fontScale: fontScale,
                     onDoubleTap: () {
                       final ms =
@@ -231,12 +233,14 @@ class _LyricLineTile extends StatelessWidget {
     required this.active,
     required this.showTranslation,
     required this.onDoubleTap,
+    this.showRomanization = false,
     this.fontScale = 1.0,
   });
 
   final LyricLine line;
   final bool active;
   final bool showTranslation;
+  final bool showRomanization;
   final VoidCallback onDoubleTap;
   final double fontScale;
 
@@ -259,6 +263,15 @@ class _LyricLineTile extends StatelessWidget {
           ? scheme.primary.withValues(alpha: 0.85)
           : scheme.onSurfaceVariant.withValues(alpha: 0.45),
     );
+    final romanizationStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: (active ? 15 : 13) * fontScale,
+      height: 1.35,
+      fontStyle: FontStyle.italic,
+      color: active
+          ? scheme.primary.withValues(alpha: 0.75)
+          : scheme.onSurfaceVariant.withValues(alpha: 0.4),
+    );
+    final romanization = line.romanization;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Align(
@@ -282,6 +295,17 @@ class _LyricLineTile extends StatelessWidget {
                   line.text,
                   textAlign: TextAlign.left,
                   style: textStyle,
+                ),
+              if (showRomanization &&
+                  romanization != null &&
+                  romanization.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    romanization,
+                    textAlign: TextAlign.left,
+                    style: romanizationStyle,
+                  ),
                 ),
               if (showTranslation && line.translation != null)
                 Padding(
@@ -370,8 +394,14 @@ class _LyricToolsBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final offsetMs = ref.watch(lyricOffsetProvider);
     final showTranslation = ref.watch(showLyricTranslationProvider);
+    final showRomanization = ref.watch(showLyricRomanizationProvider);
     final fontScale = ref.watch(lyricFontScaleProvider);
     final scheme = Theme.of(context).colorScheme;
+    final compactButton = TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+    );
     // Absorb taps so the surrounding player view does not close on tool clicks.
     return GestureDetector(
       onTap: () {},
@@ -384,6 +414,7 @@ class _LyricToolsBar extends ConsumerWidget {
           children: [
             TextButton(
               onPressed: () => _openOffsetSheet(context),
+              style: compactButton,
               child: Text(
                 offsetMs == 0
                     ? '偏移校准'
@@ -393,6 +424,7 @@ class _LyricToolsBar extends ConsumerWidget {
             ),
             TextButton(
               onPressed: () => _openFontSheet(context),
+              style: compactButton,
               child: Text(
                 '字号 ${(fontScale * 100).round()}%',
                 style: const TextStyle(fontSize: 12),
@@ -400,6 +432,7 @@ class _LyricToolsBar extends ConsumerWidget {
             ),
             IconButton(
               tooltip: showTranslation ? '隐藏翻译' : '显示翻译',
+              visualDensity: VisualDensity.compact,
               icon: Icon(
                 Icons.translate_rounded,
                 size: 18,
@@ -410,7 +443,20 @@ class _LyricToolsBar extends ConsumerWidget {
                   .toggle(),
             ),
             IconButton(
+              tooltip: showRomanization ? '隐藏音译' : '显示音译',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                Icons.record_voice_over_outlined,
+                size: 18,
+                color: showRomanization ? scheme.primary : scheme.outline,
+              ),
+              onPressed: () => ref
+                  .read(showLyricRomanizationProvider.notifier)
+                  .toggle(),
+            ),
+            IconButton(
               tooltip: '生成歌词海报',
+              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.image_outlined, size: 18),
               onPressed: () => openLyricPoster(
                 context,
@@ -421,6 +467,7 @@ class _LyricToolsBar extends ConsumerWidget {
             ),
             IconButton(
               tooltip: '复制歌词',
+              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.copy_all_outlined, size: 18),
               onPressed: () => _copy(context),
             ),

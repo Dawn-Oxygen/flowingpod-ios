@@ -40,6 +40,21 @@ class NotificationsPage extends ConsumerWidget {
         ),
       );
     }
+    final unreadTimes = [
+      for (final notice
+          in ref.watch(notificationsProvider).value ??
+              const <NeteaseNotice>[])
+        if (notice.time > 0) notice.time,
+      for (final mention
+          in ref.watch(mentionsProvider).value ?? const <NeteaseNotice>[])
+        if (mention.time > 0) mention.time,
+    ];
+    if (unreadTimes.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        ref.read(noticesSeenAtProvider.notifier).markSeen(unreadTimes);
+      });
+    }
     return DefaultTabController(
       length: 2,
       child: PlayerScaffold(

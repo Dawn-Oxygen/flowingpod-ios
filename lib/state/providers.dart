@@ -1,5 +1,6 @@
 import 'package:flowingpod/core/api/netease_account_store.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
+import 'package:flowingpod/core/utils/system_share.dart';
 import 'package:flowingpod/data/repositories/local_history_repository.dart';
 import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/local_recent_playlists_repository.dart';
@@ -46,6 +47,11 @@ final Provider<PackageInfo> packageInfoProvider = Provider<PackageInfo>(
 /// engine without constructing a real [FlowingAudioService].
 final Provider<AudioEffects> audioEffectsProvider = Provider<AudioEffects>(
   (ref) => ref.watch(audioServiceProvider),
+);
+
+/// System share sheet; tests override it with a recording fake.
+final Provider<SystemShare> systemShareProvider = Provider<SystemShare>(
+  (ref) => const SharePlusSystemShare(),
 );
 
 // --- Repositories ---------------------------------------------------------

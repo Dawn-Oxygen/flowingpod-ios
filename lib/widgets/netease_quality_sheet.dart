@@ -61,8 +61,13 @@ class _NeteaseQualitySheetState extends ConsumerState<NeteaseQualitySheet> {
       );
 
   /// Quality that will actually be served, mirroring the player's fallback.
+  ///
+  /// Download sheets start from the remembered download quality, playback
+  /// sheets from the remembered playback quality.
   NeteaseQuality _effective(List<NeteaseQuality> available) {
-    final preferred = ref.read(neteaseQualityProvider);
+    final preferred = ref.read(
+      widget.forDownload ? downloadQualityProvider : neteaseQualityProvider,
+    );
     if (available.contains(preferred)) return preferred;
     if (available.contains(NeteaseQuality.fallback)) {
       return NeteaseQuality.fallback;

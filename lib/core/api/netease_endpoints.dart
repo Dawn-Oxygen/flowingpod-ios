@@ -45,9 +45,18 @@ abstract final class NeteaseEndpoints {
   static const String personalizedPlaylists = '/personalized';
   static const String toplistDetail = '/toplist/detail';
 
+  /// 歌单广场：分类列表与按分类分页的歌单。
+  static const String playlistCatlist = '/playlist/catlist';
+  static const String topPlaylist = '/top/playlist';
+
+  /// 新歌速递与新碟上架。
+  static const String newSongs = '/personalized/newsong';
+  static const String newAlbums = '/top/album';
+
   // --- Artists & albums ---------------------------------------------------
   static const String artistDetail = '/v1/artist';
   static const String artistAlbums = '/artist/album';
+  static const String artistSongs = '/artist/songs';
   static const String albumDetail = '/v1/album';
 
   // --- Comments -----------------------------------------------------------

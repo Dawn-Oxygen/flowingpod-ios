@@ -61,7 +61,7 @@ class ArtistPage extends ConsumerWidget {
           ),
         ),
         data: (data) => DefaultTabController(
-          length: 4,
+          length: 5,
           child: Column(
             children: [
               Padding(
@@ -93,8 +93,11 @@ class ArtistPage extends ConsumerWidget {
                 ),
               ),
               const TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   Tab(text: '热门歌曲'),
+                  Tab(text: '全部歌曲'),
                   Tab(text: '专辑'),
                   Tab(text: 'MV'),
                   Tab(text: '相似歌手'),
@@ -104,6 +107,7 @@ class ArtistPage extends ConsumerWidget {
                 child: TabBarView(
                   children: [
                     _HotSongsTab(tracks: data.hotSongs),
+                    _AllSongsTab(artistId: artistId),
                     _ArtistAlbumsTab(artistId: artistId),
                     _ArtistMvsTab(artistId: artistId),
                     _SimilarArtistsTab(artistId: artistId),
@@ -141,6 +145,162 @@ class _HotSongsTab extends ConsumerWidget {
           },
           onLongPress: () =>
               showTrackActions(context, ref, track: track),
+        );
+      },
+    );
+  }
+}
+
+/// 歌手全部歌曲：通过 `/artist/songs` 分页加载，滚动到底部自动加载下一页。
+class _AllSongsTab extends ConsumerStatefulWidget {
+  const _AllSongsTab({required this.artistId});
+
+  final int artistId;
+
+  @override
+  ConsumerState<_AllSongsTab> createState() => _AllSongsTabState();
+}
+
+class _AllSongsTabState extends ConsumerState<_AllSongsTab> {
+  static const int _pageSize = 50;
+  static const double _loadMoreThreshold = 320;
+
+  final ScrollController _scroll = ScrollController();
+  final List<MediaTrack> _tracks = [];
+  int _page = 0;
+  int _total = 0;
+  bool _hasMore = true;
+  bool _loading = false;
+  String? _error;
+  int _requestToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+    Future.microtask(_loadMore);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
+      _loadMore();
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || !_hasMore) return;
+    final token = ++_requestToken;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final result = await ref
+          .read(neteaseRepositoryProvider)
+          .fetchArtistSongs(
+            widget.artistId,
+            page: _page + 1,
+            pageSize: _pageSize,
+          );
+      if (!mounted || token != _requestToken) return;
+      setState(() {
+        _page = result.page;
+        _total = result.total ?? _total;
+        _hasMore = result.hasMore && result.items.isNotEmpty;
+        final seen = {for (final track in _tracks) track.id};
+        _tracks.addAll(result.items.where((track) => seen.add(track.id)));
+        _loading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted || token != _requestToken) return;
+      setState(() {
+        _loading = false;
+        _error = '$error';
+      });
+    }
+  }
+
+  Future<void> _play(int index) async {
+    await ref
+        .read(playerStateProvider.notifier)
+        .playTracks(_tracks, startIndex: index);
+    if (!mounted) return;
+    await openPlayerIfEnabled(context, ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_tracks.isEmpty && _loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_tracks.isEmpty && _error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('加载失败：$_error', textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _loadMore, child: const Text('重试')),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_tracks.isEmpty) return const Center(child: Text('暂无歌曲'));
+
+    final theme = Theme.of(context);
+    return ListView.builder(
+      controller: _scroll,
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: _tracks.length + 1,
+      itemBuilder: (context, index) {
+        if (index == _tracks.length) {
+          Widget footer;
+          if (_loading) {
+            footer = const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            );
+          } else if (_error != null) {
+            footer = TextButton(
+              onPressed: _loadMore,
+              child: const Text('加载失败，点击重试'),
+            );
+          } else if (_hasMore) {
+            footer = TextButton(
+              onPressed: _loadMore,
+              child: const Text('加载更多'),
+            );
+          } else {
+            footer = Text(
+              _total > 0 ? '已加载全部 $_total 首' : '已加载全部歌曲',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(child: footer),
+          );
+        }
+        final track = _tracks[index];
+        return TrackTile(
+          track: track,
+          onTap: () => _play(index),
+          onLongPress: () => showTrackActions(context, ref, track: track),
         );
       },
     );

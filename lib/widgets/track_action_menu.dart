@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
+import 'package:flowingpod/core/utils/system_share.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
@@ -33,6 +36,7 @@ enum TrackAction {
   dislikeTrack,
   addToPlaylist,
   share,
+  shareFile,
   shareToEvent,
   lyricPoster,
   heartMode,
@@ -138,7 +142,9 @@ Future<void> showTrackActions(
         _toast(context, error ?? '已添加到 ${selection.length} 个歌单');
       }
     case TrackAction.share:
-      await _shareTrack(context, track);
+      await _shareTrack(context, ref, track);
+    case TrackAction.shareFile:
+      await _shareLocalFile(context, ref, track);
     case TrackAction.shareToEvent:
       await _shareToEvent(context, ref, track);
     case TrackAction.lyricPoster:
@@ -159,7 +165,11 @@ Future<void> showTrackActions(
   }
 }
 
-Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
+Future<void> _shareTrack(
+  BuildContext context,
+  WidgetRef ref,
+  MediaTrack track,
+) async {
   final url = 'https://music.163.com/song?id=${track.songId}';
   final choice = await showModalBottomSheet<String>(
     context: context,
@@ -173,6 +183,11 @@ Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
             leading: const Icon(Icons.copy_rounded),
             title: const Text('复制歌曲链接'),
             onTap: () => Navigator.of(sheetContext).pop('copy'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.ios_share_rounded),
+            title: const Text('系统分享'),
+            onTap: () => Navigator.of(sheetContext).pop('system'),
           ),
           ListTile(
             leading: const Icon(Icons.open_in_browser_rounded),
@@ -191,6 +206,20 @@ Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
     if (context.mounted) _toast(context, '已复制歌曲链接');
     return;
   }
+  if (choice == 'system') {
+    try {
+      await ref
+          .read(systemShareProvider)
+          .shareText(
+            '${track.displayTitle} - ${track.artist}\n$url',
+            subject: track.displayTitle,
+            origin: shareOriginOf(context),
+          );
+    } catch (_) {
+      if (context.mounted) _toast(context, '无法调起系统分享');
+    }
+    return;
+  }
   try {
     final launched = await launchUrl(
       Uri.parse(url),
@@ -199,6 +228,33 @@ Future<void> _shareTrack(BuildContext context, MediaTrack track) async {
     if (!launched && context.mounted) _toast(context, '无法打开链接：$url');
   } catch (_) {
     if (context.mounted) _toast(context, '无法打开链接：$url');
+  }
+}
+
+/// 通过系统分享面板发送已下载的本地音频文件。
+Future<void> _shareLocalFile(
+  BuildContext context,
+  WidgetRef ref,
+  MediaTrack track,
+) async {
+  final path = track.localFilePath;
+  if (path == null || path.isEmpty) return;
+  // 同步检查存在性，避免在测试的 FakeAsync 里等待真实文件 IO。
+  if (!File(path).existsSync()) {
+    _toast(context, '文件不存在，可能已被删除');
+    return;
+  }
+  try {
+    await ref
+        .read(systemShareProvider)
+        .shareFile(
+          path,
+          text: '${track.displayTitle} - ${track.artist}',
+          subject: track.displayTitle,
+          origin: shareOriginOf(context),
+        );
+  } catch (_) {
+    if (context.mounted) _toast(context, '无法调起系统分享');
   }
 }
 
@@ -390,6 +446,12 @@ class _TrackActionSheet extends ConsumerWidget {
                 onTap: () => Navigator.of(context).pop(TrackAction.dislikeTrack),
               ),
             ],
+            if (track.localFilePath != null)
+              ListTile(
+                leading: const Icon(Icons.ios_share_rounded),
+                title: const Text('分享文件'),
+                onTap: () => Navigator.of(context).pop(TrackAction.shareFile),
+              ),
           ],
         ),
       ),

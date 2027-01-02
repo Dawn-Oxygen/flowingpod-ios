@@ -31,7 +31,38 @@ class PrivateSessionsController
       () => ref.read(neteaseRepositoryProvider).fetchPrivateSessions(),
     );
   }
+
+  /// Locally clears the unread counter of one session once its chat is opened.
+  void markRead(int peerUserId) {
+    final current = state.value;
+    if (current == null) return;
+    if (!current.any(
+      (session) => session.user.userId == peerUserId && session.unreadCount > 0,
+    )) {
+      return;
+    }
+    state = AsyncData([
+      for (final session in current)
+        if (session.user.userId == peerUserId)
+          NeteasePrivateSession(
+            user: session.user,
+            lastMessage: session.lastMessage,
+            lastTime: session.lastTime,
+            unreadCount: 0,
+          )
+        else
+          session,
+    ]);
+  }
 }
+
+/// Total unread private messages across inbox sessions.
+final Provider<int> privateUnreadCountProvider = Provider<int>((ref) {
+  final sessions =
+      ref.watch(privateSessionsProvider).value ??
+      const <NeteasePrivateSession>[];
+  return sessions.fold<int>(0, (sum, session) => sum + session.unreadCount);
+});
 
 final privateChatProvider =
     AsyncNotifierProvider.family<

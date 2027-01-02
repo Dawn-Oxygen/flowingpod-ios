@@ -503,6 +503,22 @@ class FlowingAudioService extends BaseAudioHandler
     if (removesCurrent) await _loadCurrent();
   }
 
+  /// Moves the queue entry at [oldIndex] to [newIndex] (both final list
+  /// positions), keeping the current entry and shuffle order aligned.
+  Future<void> moveInQueue(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _queue.length) return;
+    if (newIndex < 0 || newIndex >= _queue.length) return;
+    if (oldIndex == newIndex) return;
+    final entry = _queue.removeAt(oldIndex);
+    _queue.insert(newIndex, entry);
+    _currentIndex = movedCurrentIndex(_currentIndex, oldIndex, newIndex);
+    _rebuildShuffleOrder(lead: _currentIndex >= 0 ? _currentIndex : null);
+    _broadcastQueue();
+    unawaited(_persistQueue());
+    unawaited(_persistIndex());
+    _emit();
+  }
+
   /// Stops playback and empties the queue.
   Future<void> clearQueue() async {
     _loadToken++;
@@ -1718,6 +1734,21 @@ class FlowingAudioService extends BaseAudioHandler
 
 /// Reordered queue together with the index the current entry ends up at.
 typedef PlayNextPlan = ({List<MediaTrack> queue, int currentIndex});
+
+/// Index the current entry ends up at after moving the entry at [oldIndex] to
+/// [newIndex] (both final positions); [currentIndex] is unchanged for invalid
+/// input or a no-op move.
+int movedCurrentIndex(int currentIndex, int oldIndex, int newIndex) {
+  if (currentIndex < 0 || oldIndex == newIndex) return currentIndex;
+  if (currentIndex == oldIndex) return newIndex;
+  if (oldIndex < currentIndex && newIndex >= currentIndex) {
+    return currentIndex - 1;
+  }
+  if (oldIndex > currentIndex && newIndex <= currentIndex) {
+    return currentIndex + 1;
+  }
+  return currentIndex;
+}
 
 /// The part of [tracks] that is not queued yet, in order.
 ///

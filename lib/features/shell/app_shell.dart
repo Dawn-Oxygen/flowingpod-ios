@@ -5,6 +5,7 @@ import 'package:flowingpod/core/models/update_check_frequency.dart';
 import 'package:flowingpod/features/home/home_page.dart';
 import 'package:flowingpod/features/library/library_page.dart';
 import 'package:flowingpod/features/profile/profile_page.dart';
+import 'package:flowingpod/state/notification_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/update_controller.dart';
 import 'package:flowingpod/widgets/mini_player.dart';
@@ -102,6 +103,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
 
+    final unread = ref.watch(totalUnreadProvider);
     return Scaffold(
       body: Column(
         children: [
@@ -121,24 +123,45 @@ class _AppShellState extends ConsumerState<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: '首页',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.library_music_outlined),
             selectedIcon: Icon(Icons.library_music_rounded),
             label: '媒体库',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
+            icon: _TabBadge(
+              count: unread,
+              child: const Icon(Icons.person_outline_rounded),
+            ),
+            selectedIcon: _TabBadge(
+              count: unread,
+              child: const Icon(Icons.person_rounded),
+            ),
             label: '我的',
           ),
         ],
       ),
     );
   }
+}
+
+/// 底部导航图标上的未读角标。
+class _TabBadge extends StatelessWidget {
+  const _TabBadge({required this.count, required this.child});
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Badge(
+    isLabelVisible: count > 0,
+    label: Text(count > 99 ? '99+' : '$count'),
+    child: child,
+  );
 }

@@ -50,8 +50,26 @@ class PrivateMessagesPage extends ConsumerWidget {
                             itemCount: sessions.length,
                             separatorBuilder: (_, _) =>
                                 const Divider(height: 1, indent: 80),
-                            itemBuilder: (context, index) =>
-                                _SessionTile(session: sessions[index]),
+                            itemBuilder: (context, index) {
+                              final session = sessions[index];
+                              return _SessionTile(
+                                session: session,
+                                onTap: () {
+                                  ref
+                                      .read(privateSessionsProvider.notifier)
+                                      .markRead(session.user.userId);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ChatPage(
+                                        peerUserId: session.user.userId,
+                                        peerName: session.user.nickname,
+                                        peerAvatar: session.user.avatarUrl,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
                           ),
                   ),
                 ),
@@ -60,9 +78,10 @@ class PrivateMessagesPage extends ConsumerWidget {
 }
 
 class _SessionTile extends StatelessWidget {
-  const _SessionTile({required this.session});
+  const _SessionTile({required this.session, required this.onTap});
 
   final NeteasePrivateSession session;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -101,15 +120,7 @@ class _SessionTile extends StatelessWidget {
           ],
         ],
       ),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ChatPage(
-            peerUserId: session.user.userId,
-            peerName: session.user.nickname,
-            peerAvatar: session.user.avatarUrl,
-          ),
-        ),
-      ),
+      onTap: onTap,
     );
   }
 }

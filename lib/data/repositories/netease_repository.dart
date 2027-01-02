@@ -417,6 +417,9 @@ class NeteaseRepository {
       lrc: JsonUtils.string(JsonUtils.map(response['lrc'])['lyric']),
       translation: JsonUtils.string(JsonUtils.map(response['tlyric'])['lyric']),
       yrc: JsonUtils.string(JsonUtils.map(response['yrc'])['lyric']),
+      romanization: JsonUtils.string(
+        JsonUtils.map(response['romalrc'])['lyric'],
+      ),
     );
     _lyricCache[songId] = lyric;
     return lyric;
@@ -519,6 +522,114 @@ class NeteaseRepository {
     ];
   }
 
+  /// 歌单广场分类（语种 / 风格 / 场景 / 情感 / 主题）。
+  Future<List<NeteasePlaylistCategory>> fetchPlaylistCategories() async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.playlistCatlist,
+        data: const {},
+      ),
+      NeteaseEndpoints.playlistCatlist,
+    );
+    final raw = JsonUtils.list(response['sub']).isNotEmpty
+        ? JsonUtils.list(response['sub'])
+        : JsonUtils.list(JsonUtils.map(response['data'])['sub']);
+    final categories = <NeteasePlaylistCategory>[];
+    for (final item in raw) {
+      final category = NeteasePlaylistCategory.fromJson(item);
+      if (category.name.isNotEmpty) categories.add(category);
+    }
+    return categories;
+  }
+
+  /// 歌单广场按分类分页的歌单；[order] 为 `hot`（最热）或 `new`（最新）。
+  Future<PagedResult<NeteasePlaylist>> fetchCategoryPlaylists({
+    String category = '全部',
+    int page = 1,
+    int pageSize = 30,
+    String order = 'hot',
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.topPlaylist,
+        data: {
+          'cat': category,
+          'order': order,
+          'limit': pageSize,
+          'offset': (page - 1) * pageSize,
+          'total': true,
+        },
+      ),
+      NeteaseEndpoints.topPlaylist,
+    );
+    final raw = JsonUtils.list(response['playlists']);
+    final total = JsonUtils.integer(response['total']);
+    final offset = (page - 1) * pageSize;
+    final hasMore = response.containsKey('more')
+        ? JsonUtils.boolean(response['more'])
+        : (total > 0 && offset + raw.length < total);
+    return PagedResult(
+      items: [
+        for (final item in raw)
+          if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
+      ],
+      page: page,
+      hasMore: hasMore && raw.isNotEmpty,
+      total: total,
+    );
+  }
+
+  /// 新歌速递（最新上线的歌曲）。
+  Future<List<MediaTrack>> fetchNewSongs({int limit = 30}) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.newSongs,
+        data: {'limit': limit, 'type': 'recommend'},
+      ),
+      NeteaseEndpoints.newSongs,
+    );
+    final tracks = <MediaTrack>[];
+    for (final item in JsonUtils.list(response['result'])) {
+      final song = JsonUtils.map(item['song']);
+      final source = song.isNotEmpty ? song : item;
+      var track = _toTrack(source);
+      if (track.songId <= 0) continue;
+      final picUrl = JsonUtils.string(item['picUrl']);
+      if (track.cover.isEmpty && picUrl.isNotEmpty) {
+        track = track.copyWith(cover: picUrl);
+      }
+      tracks.add(track);
+    }
+    return tracks;
+  }
+
+  /// 新碟上架（`/top/album` 的 `type=new`）。
+  Future<List<NeteaseAlbumCard>> fetchNewAlbums({
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.newAlbums,
+        data: {
+          'type': 'new',
+          'area': 'ALL',
+          'limit': limit,
+          'offset': offset,
+          'total': true,
+        },
+      ),
+      NeteaseEndpoints.newAlbums,
+    );
+    final raw = JsonUtils.list(response['albums']).isNotEmpty
+        ? JsonUtils.list(response['albums'])
+        : JsonUtils.list(JsonUtils.map(response['data'])['albums']);
+    return [
+      for (final item in raw)
+        if (JsonUtils.integer(item['id']) > 0) NeteaseAlbumCard.fromJson(item),
+    ];
+  }
+
   // --- Artists & albums ---------------------------------------------------
 
   Future<NeteaseArtistDetail> fetchArtistDetail(int artistId) async {
@@ -563,6 +674,42 @@ class NeteaseRepository {
       for (final album in JsonUtils.list(response['hotAlbums']))
         if (JsonUtils.integer(album['id']) > 0) NeteaseAlbumCard.fromJson(album),
     ];
+  }
+
+  /// 歌手全部歌曲（`/artist/songs` 分页，`order` 可为 `hot` / `time`）。
+  Future<PagedResult<MediaTrack>> fetchArtistSongs(
+    int artistId, {
+    int page = 1,
+    int pageSize = 50,
+    String order = 'hot',
+  }) async {
+    final response = _client.expectOk(
+      await _client.request(
+        NeteaseEndpoints.artistSongs,
+        data: {
+          'id': artistId,
+          'order': order,
+          'limit': pageSize,
+          'offset': (page - 1) * pageSize,
+        },
+      ),
+      NeteaseEndpoints.artistSongs,
+    );
+    final raw = JsonUtils.list(response['songs']);
+    final total = JsonUtils.integer(response['total']);
+    final offset = (page - 1) * pageSize;
+    final hasMore = response.containsKey('more')
+        ? JsonUtils.boolean(response['more'])
+        : (total > 0 && offset + raw.length < total);
+    return PagedResult(
+      items: [
+        for (final song in raw)
+          if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
+      ],
+      page: page,
+      hasMore: hasMore && raw.isNotEmpty,
+      total: total,
+    );
   }
 
   Future<NeteaseAlbumDetail> fetchAlbumDetail(int albumId) async {

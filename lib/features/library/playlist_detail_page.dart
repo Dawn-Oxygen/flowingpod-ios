@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/local_playlist.dart';
+import 'package:flowingpod/core/utils/system_share.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
@@ -272,6 +273,11 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
               onTap: () => Navigator.of(sheetContext).pop('copy'),
             ),
             ListTile(
+              leading: const Icon(Icons.ios_share_rounded),
+              title: const Text('系统分享'),
+              onTap: () => Navigator.of(sheetContext).pop('system'),
+            ),
+            ListTile(
               leading: const Icon(Icons.open_in_browser_rounded),
               title: const Text('在浏览器中打开'),
               onTap: () => Navigator.of(sheetContext).pop('open'),
@@ -286,6 +292,20 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         ClipboardData(text: '分享歌单「${widget.playlist.title}」\n$url'),
       );
       if (mounted) _toast('已复制歌单链接');
+      return;
+    }
+    if (choice == 'system') {
+      try {
+        await ref
+            .read(systemShareProvider)
+            .shareText(
+              '分享歌单「${widget.playlist.title}」\n$url',
+              subject: widget.playlist.title,
+              origin: shareOriginOf(context),
+            );
+      } catch (_) {
+        if (mounted) _toast('无法调起系统分享');
+      }
       return;
     }
     try {
@@ -572,10 +592,11 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     setState(() => _busy = true);
     final service = ref.read(downloadServiceProvider);
     final directory = ref.read(downloadDirectoryProvider);
+    final quality = ref.read(downloadQualityProvider);
     final result = await downloadTracksInBatch(
       downloadable,
       enqueue: (track) async {
-        await service.enqueue(track, directory: directory);
+        await service.enqueue(track, quality: quality, directory: directory);
       },
     );
     if (!mounted) return;

@@ -1,4 +1,5 @@
 import 'package:flowingpod/core/models/app_theme_mode.dart';
+import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
@@ -245,6 +246,7 @@ class _DownloadSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final downloadDirectory = ref.watch(downloadDirectoryProvider);
+    final downloadQuality = ref.watch(downloadQualityProvider);
     final cache = ref.watch(audioCacheStatusProvider);
     final cacheStatus = cache.value;
     final cacheUsedLabel = cacheStatus == null && cache.isLoading
@@ -258,6 +260,19 @@ class _DownloadSettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          ListTile(
+            leading: const Icon(Icons.high_quality_rounded),
+            title: const Text('下载音质'),
+            subtitle: const Text('歌单批量下载与下载面板默认使用的音质'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(downloadQuality.label),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+            onTap: () => _pickDownloadQuality(context, ref),
+          ),
           ListTile(
             leading: const Icon(Icons.folder_outlined),
             title: const Text('下载路径'),
@@ -301,6 +316,50 @@ class _DownloadSettingsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _pickDownloadQuality(BuildContext context, WidgetRef ref) async {
+  final current = ref.read(downloadQualityProvider);
+  final selected = await showModalBottomSheet<NeteaseQuality>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                '下载音质',
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            for (final quality in NeteaseQuality.values)
+              ListTile(
+                title: Text(quality.label),
+                trailing: quality == current
+                    ? Icon(
+                        Icons.check_rounded,
+                        color: Theme.of(sheetContext).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.of(sheetContext).pop(quality),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (selected == null || !context.mounted) return;
+  await ref.read(downloadQualityProvider.notifier).setQuality(selected);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text('下载音质已设为${selected.label}')));
 }
 
 Future<void> _pickDownloadDirectory(BuildContext context, WidgetRef ref) async {
