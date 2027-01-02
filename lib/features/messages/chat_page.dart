@@ -4,6 +4,7 @@ import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_message.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
+import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/private_message_controller.dart';
@@ -373,7 +374,10 @@ class _MessageBubble extends StatelessWidget {
                   )
                 : CircleAvatar(
                     radius: 14,
-                    backgroundImage: NetworkImage(peerAvatar),
+                    backgroundImage: NetworkImage(
+                      peerAvatar,
+                      headers: ImageUrl.headers,
+                    ),
                   )),
     );
 

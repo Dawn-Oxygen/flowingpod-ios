@@ -8,6 +8,7 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/utils/local_media.dart';
 import 'package:flowingpod/core/utils/storage_paths.dart';
+import 'package:flowingpod/data/repositories/local_downloads_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/background_download.dart';
 import 'package:flowingpod/data/services/download_bridge.dart';
@@ -63,6 +64,7 @@ class DownloadService {
     Dio? dio,
     bool? directDownload,
     BackgroundDownloadClient? backgroundDownloader,
+    LocalDownloadsRepository? downloads,
   })  : _dio = dio ??
             Dio(
               BaseOptions(
@@ -73,7 +75,9 @@ class DownloadService {
         // ignore: prefer_initializing_formals
         _directDownload = directDownload,
         // ignore: prefer_initializing_formals
-        _backgroundDownloader = backgroundDownloader;
+        _backgroundDownloader = backgroundDownloader,
+        // ignore: prefer_initializing_formals
+        _downloads = downloads;
 
   static const Map<String, String> _neteaseHeaders = {
     'User-Agent':
@@ -88,6 +92,7 @@ class DownloadService {
   final Dio _dio;
   final bool? _directDownload;
   final BackgroundDownloadClient? _backgroundDownloader;
+  final LocalDownloadsRepository? _downloads;
   final StreamController<DownloadProgress> _progressController =
       StreamController<DownloadProgress>.broadcast();
   final Map<String, DownloadProgress> _active = {};
@@ -156,6 +161,7 @@ class DownloadService {
         throw const DownloadException('无法启动后台下载，请稍后重试');
       }
     }
+    await _downloads?.record(track);
     return QueuedDownload(file: file, qualityLabel: resolved.qualityLabel);
   }
 

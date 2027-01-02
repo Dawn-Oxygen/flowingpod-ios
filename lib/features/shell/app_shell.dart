@@ -135,26 +135,26 @@ class _AppShellState extends ConsumerState<AppShell> {
                       setState(() => _index = index),
                   labelType: NavigationRailLabelType.all,
                   destinations: [
-                    const NavigationRailDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home_rounded),
-                      label: Text('首页'),
+                    NavigationRailDestination(
+                      icon: _TabBadge(
+                        count: unread,
+                        child: const Icon(Icons.home_outlined),
+                      ),
+                      selectedIcon: _TabBadge(
+                        count: unread,
+                        child: const Icon(Icons.home_rounded),
+                      ),
+                      label: const Text('首页'),
                     ),
                     const NavigationRailDestination(
                       icon: Icon(Icons.library_music_outlined),
                       selectedIcon: Icon(Icons.library_music_rounded),
                       label: Text('媒体库'),
                     ),
-                    NavigationRailDestination(
-                      icon: _TabBadge(
-                        count: unread,
-                        child: const Icon(Icons.person_outline_rounded),
-                      ),
-                      selectedIcon: _TabBadge(
-                        count: unread,
-                        child: const Icon(Icons.person_rounded),
-                      ),
-                      label: const Text('我的'),
+                    const NavigationRailDestination(
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: Text('我的'),
                     ),
                   ],
                 ),
@@ -172,9 +172,15 @@ class _AppShellState extends ConsumerState<AppShell> {
               onDestinationSelected: (index) =>
                   setState(() => _index = index),
               destinations: [
-                const NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
+                NavigationDestination(
+                  icon: _TabBadge(
+                    count: unread,
+                    child: const Icon(Icons.home_outlined),
+                  ),
+                  selectedIcon: _TabBadge(
+                    count: unread,
+                    child: const Icon(Icons.home_rounded),
+                  ),
                   label: '首页',
                 ),
                 const NavigationDestination(
@@ -182,15 +188,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                   selectedIcon: Icon(Icons.library_music_rounded),
                   label: '媒体库',
                 ),
-                NavigationDestination(
-                  icon: _TabBadge(
-                    count: unread,
-                    child: const Icon(Icons.person_outline_rounded),
-                  ),
-                  selectedIcon: _TabBadge(
-                    count: unread,
-                    child: const Icon(Icons.person_rounded),
-                  ),
+                const NavigationDestination(
+                  icon: Icon(Icons.person_outline_rounded),
+                  selectedIcon: Icon(Icons.person_rounded),
                   label: '我的',
                 ),
               ],

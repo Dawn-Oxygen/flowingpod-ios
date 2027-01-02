@@ -188,3 +188,10 @@ class CloudLikedSongsController extends AsyncNotifier<Set<int>> {
     }
   }
 }
+
+/// Whether [track] is stored in the signed-in account's 我喜欢的音乐.
+final trackFavouredProvider = Provider.family<bool, MediaTrack>((ref, track) {
+  if (track.songId <= 0) return false;
+  final ids = ref.watch(cloudLikedSongIdsProvider).value;
+  return ids?.contains(track.songId) ?? false;
+}, isAutoDispose: true);

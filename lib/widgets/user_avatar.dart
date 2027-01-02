@@ -23,7 +23,10 @@ class UserAvatar extends StatelessWidget {
       foregroundImage: resolved == null
           ? null
           : ResizeImage(
-              CachedNetworkImageProvider(resolved),
+              CachedNetworkImageProvider(
+                resolved,
+                headers: ImageUrl.headers,
+              ),
               width: decodeWidth,
             ),
       child: Icon(

@@ -245,17 +245,27 @@ class NeteaseUserDetail {
   final bool followed;
 
   factory NeteaseUserDetail.fromJson(Map<String, dynamic> json) {
-    final profile = JsonUtils.map(json['profile']);
-    final source = profile.isNotEmpty ? profile : json;
+    // Real responses wrap the profile in `data.profile`; older fixtures and
+    // some routes put it at the top level.
+    final data = JsonUtils.map(json['data']);
+    final root = data.isNotEmpty ? data : json;
+    final profile = JsonUtils.map(root['profile']).isNotEmpty
+        ? JsonUtils.map(root['profile'])
+        : JsonUtils.map(json['profile']);
+    final source = profile.isNotEmpty ? profile : root;
     return NeteaseUserDetail(
-      userId: JsonUtils.integer(source['userId'] ?? json['userId']),
+      userId: JsonUtils.integer(
+        source['userId'] ?? root['userId'] ?? json['userId'],
+      ),
       nickname: JsonUtils.string(source['nickname'], fallback: '网易云用户'),
       avatarUrl: JsonUtils.string(source['avatarUrl']),
       signature: JsonUtils.string(source['signature']),
-      follows: JsonUtils.integer(json['follows']),
-      followeds: JsonUtils.integer(json['followeds']),
-      eventCount: JsonUtils.integer(json['eventCount']),
-      followed: JsonUtils.boolean(json['followed'] ?? profile['followed']),
+      follows: JsonUtils.integer(source['follows'] ?? root['follows']),
+      followeds: JsonUtils.integer(source['followeds'] ?? root['followeds']),
+      eventCount: JsonUtils.integer(source['eventCount'] ?? root['eventCount']),
+      followed: JsonUtils.boolean(
+        source['followed'] ?? root['followed'] ?? json['followed'],
+      ),
     );
   }
 }

@@ -19,16 +19,21 @@ class PrivateSessionsController
     extends AsyncNotifier<List<NeteasePrivateSession>> {
   @override
   Future<List<NeteasePrivateSession>> build() async {
-    final loggedIn = ref.watch(
-      neteaseAuthProvider.select((state) => state.isLoggedIn),
+    final userId = ref.watch(
+      neteaseAuthProvider.select((state) => state.user?.userId),
     );
-    if (!loggedIn) return const [];
-    return ref.read(neteaseRepositoryProvider).fetchPrivateSessions();
+    if (userId == null) return const [];
+    return ref
+        .read(neteaseRepositoryProvider)
+        .fetchPrivateSessions(currentUserId: userId);
   }
 
   Future<void> refresh() async {
+    final userId = ref.read(neteaseAuthProvider).user?.userId ?? 0;
     state = await AsyncValue.guard(
-      () => ref.read(neteaseRepositoryProvider).fetchPrivateSessions(),
+      () => ref
+          .read(neteaseRepositoryProvider)
+          .fetchPrivateSessions(currentUserId: userId),
     );
   }
 

@@ -10,14 +10,17 @@ import 'package:flowingpod/features/discovery/playlist_square_page.dart';
 import 'package:flowingpod/features/discovery/toplists_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
+import 'package:flowingpod/features/messages/notifications_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/podcast/podcast_page.dart';
+import 'package:flowingpod/features/profile/listen_together_page.dart';
 import 'package:flowingpod/features/search/search_page.dart';
 import 'package:flowingpod/state/local_history_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
+import 'package:flowingpod/state/notification_controller.dart';
 import 'package:flowingpod/state/personal_fm_controller.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -47,7 +50,18 @@ class HomePage extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            _SearchEntry(onTap: () => _openSearch(context)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _SearchEntry(onTap: () => _openSearch(context)),
+                  ),
+                  const SizedBox(width: 4),
+                  const _MessagesEntry(),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -62,6 +76,7 @@ class HomePage extends ConsumerWidget {
                     _DiscoverySection(),
                     _PodcastEntry(),
                     _MomentsEntry(),
+                    _ListenTogetherEntry(),
                     _RecentPlaylists(),
                     _RecentPlays(),
                   ],
@@ -85,45 +100,63 @@ class _SearchEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Semantics(
-        button: true,
-        label: '搜索',
-        child: Material(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: ExcludeSemantics(
-              child: SizedBox(
-                height: 44,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    Icon(
-                      Icons.search_rounded,
-                      size: 22,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '搜索......',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+    return Semantics(
+      button: true,
+      label: '搜索',
+      child: Material(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              height: 44,
+              child: Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Icon(
+                    Icons.search_rounded,
+                    size: 22,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '搜索......',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Entry to 消息中心 (通知 / @我 / 私信) with the combined unread badge.
+class _MessagesEntry extends ConsumerWidget {
+  const _MessagesEntry();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(totalUnreadProvider);
+    return IconButton(
+      tooltip: '消息',
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const NotificationsPage()),
+      ),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(unread > 99 ? '99+' : '$unread'),
+        child: const Icon(Icons.notifications_none_rounded),
       ),
     );
   }
@@ -335,6 +368,35 @@ class _MomentsEntry extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const MomentsPage()),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Entry to 一起听, creating or joining a synced listening room.
+class _ListenTogetherEntry extends StatelessWidget {
+  const _ListenTogetherEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(Icons.groups_outlined, color: scheme.primary),
+          title: const Text('一起听'),
+          subtitle: const Text('创建或加入房间，与好友同步听歌'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ListenTogetherPage(),
+            ),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'json_utils.dart';
 
 /// Category of a message centre entry.
@@ -43,11 +45,23 @@ class NeteaseNotice {
   }
 
   factory NeteaseNotice.fromJson(Map<String, dynamic> json) {
-    final user = JsonUtils.map(json['user']);
-    final event = JsonUtils.map(json['event']);
+    // Real `/msg/notices` rows keep the payload JSON in `notice`; the top-level
+    // `userId` is the recipient (self), never the sender. Flat fixtures and
+    // `/forwards/get` rows carry the fields directly on the item.
+    final decoded = _decodeNotice(json['notice']);
+    final payload = decoded.isNotEmpty ? decoded : json;
+    final user = JsonUtils.map(payload['user'] ?? json['user']);
+    final event = JsonUtils.map(payload['event'] ?? json['event']);
+    final track = JsonUtils.map(payload['track'] ?? json['track']);
     final eventUser = JsonUtils.map(event['user']);
-    final sender = user.isNotEmpty ? user : eventUser;
-    final comment = JsonUtils.map(json['comment']);
+    final trackUser = JsonUtils.map(track['user']);
+    final sender = user.isNotEmpty
+        ? user
+        : eventUser.isNotEmpty
+        ? eventUser
+        : trackUser;
+    final comment = JsonUtils.map(payload['comment'] ?? json['comment']);
+    final trackJson = _decodeNotice(track['json']);
     final content = JsonUtils.string(
       comment['content'] ??
           json['content'] ??
@@ -55,14 +69,21 @@ class NeteaseNotice {
           json['message'] ??
           json['forwards'] ??
           event['content'] ??
-          event['forwards'],
+          event['forwards'] ??
+          trackJson['msg'] ??
+          trackJson['text'],
+    );
+    final kind = decoded.isNotEmpty
+        ? _kindOfPayload(payload['type'], comment: comment, track: track)
+        : _kindOf(json['type']);
+    final senderId = JsonUtils.integer(
+      sender['userId'] ??
+          (decoded.isEmpty ? (json['userId'] ?? json['uid']) : null),
     );
     return NeteaseNotice(
       id: JsonUtils.integer(json['msgid'] ?? json['id'] ?? json['msgId']),
-      kind: _kindOf(json['type']),
-      senderId: JsonUtils.integer(
-        sender['userId'] ?? json['userId'] ?? json['uid'],
-      ),
+      kind: kind,
+      senderId: senderId,
       senderName: JsonUtils.string(
         sender['nickname'] ?? json['nickname'],
         fallback: '网易云用户',
@@ -70,11 +91,61 @@ class NeteaseNotice {
       senderAvatar: JsonUtils.string(sender['avatarUrl'] ?? json['avatarUrl']),
       content: content,
       resourceTitle: JsonUtils.string(
-        json['resourceTitle'] ?? json['title'],
+        json['resourceTitle'] ?? json['title'] ?? trackJson['title'],
       ),
-      resourceId: JsonUtils.integer(json['resourceId'] ?? comment['resourceId']),
-      time: JsonUtils.integer(json['time'] ?? json['noticeTime']),
+      resourceId: JsonUtils.integer(
+        json['resourceId'] ??
+            comment['resourceId'] ??
+            track['id'] ??
+            event['id'],
+      ),
+      time: JsonUtils.integer(
+        json['time'] ?? json['noticeTime'] ?? comment['time'],
+      ),
     );
+  }
+
+  /// Decodes the `notice` (or embedded event `json`) payload; accepts a map
+  /// or a JSON string and yields an empty map when absent.
+  static Map<String, dynamic> _decodeNotice(Object? raw) {
+    if (raw is Map) return JsonUtils.map(raw);
+    if (raw is String && raw.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) return JsonUtils.map(decoded);
+      } on FormatException {
+        // Malformed payloads simply yield no extra content.
+      }
+    }
+    return const {};
+  }
+
+  /// Maps the numeric types used by the real `notice` payload.
+  ///
+  /// `6` is a comment / reply on the account's comment, `1` is a friend's new
+  /// event (carrying a `track`).
+  static NeteaseNoticeKind _kindOfPayload(
+    Object? raw, {
+    required Map<String, dynamic> comment,
+    required Map<String, dynamic> track,
+  }) {
+    if (raw is num) {
+      switch (raw.toInt()) {
+        case 6:
+          return NeteaseNoticeKind.reply;
+        case 1:
+          return NeteaseNoticeKind.other;
+        case 2:
+          return NeteaseNoticeKind.reply;
+        case 3:
+          return NeteaseNoticeKind.like;
+        case 4:
+          return NeteaseNoticeKind.at;
+      }
+    }
+    if (comment.isNotEmpty) return NeteaseNoticeKind.reply;
+    if (track.isNotEmpty) return NeteaseNoticeKind.other;
+    return _kindOf(raw);
   }
 
   static NeteaseNoticeKind _kindOf(Object? raw) {

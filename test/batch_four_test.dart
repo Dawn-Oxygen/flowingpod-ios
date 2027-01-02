@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/api/netease_cookie_store.dart';
@@ -14,13 +13,11 @@ import 'package:flowingpod/core/models/netease_quality.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
-import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/services/background_download.dart';
 import 'package:flowingpod/data/services/download_service.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/mv_player_page.dart';
-import 'package:flowingpod/features/library/downloads_tab.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/player/lyric_view.dart';
@@ -79,7 +76,12 @@ class _FakeFourRepo extends NeteaseRepository {
   NeteaseMv? mvDetail;
   String? mvUrl = 'https://cdn.example.com/mv.mp4';
   List<MediaTrack> cloudTracks = const [];
+  List<MediaTrack> playlistTracks = const [];
   NeteaseArtistDetail? artistDetail;
+
+  @override
+  Future<List<MediaTrack>> fetchPlaylistTracks(int playlistId) async =>
+      playlistTracks;
 
   final List<Map<String, Object?>> likeCalls = [];
   final List<int> deleteEventIds = [];
@@ -444,7 +446,7 @@ void main() {
       expect(client.payloads.single['limit'], 15);
       expect(client.payloads.single['total'], false);
       expect(events.single.text, '今天心情不错');
-      expect(events.single.effectiveThreadId, 'A_EV_2_12');
+      expect(events.single.effectiveThreadId, 'A_EV_2_12_3');
     });
 
     test('forward event parses nested event', () {
@@ -630,66 +632,6 @@ void main() {
       expect(result.succeeded, 3);
       expect(result.failed, 1);
       expect(maxActive, 2);
-    });
-
-    test('importAudioFiles copies, sanitizes, deduplicates and skips', () async {
-      final source = await Directory.systemTemp.createTemp('flowingpod_import');
-      addTearDown(() => source.delete(recursive: true));
-      final sourceFile = File('${source.path}${Platform.pathSeparator}src.mp3');
-      await sourceFile.writeAsBytes([1, 2, 3]);
-      final target = Directory('${source.path}${Platform.pathSeparator}Music');
-
-      final first = await importAudioFiles(target.path, [
-        PickedAudioFile(
-          name: '歌手 - 歌名.mp3',
-          path: sourceFile.path,
-          readBytes: () async => Uint8List(0),
-        ),
-        PickedAudioFile(
-          name: '本地.flac',
-          readBytes: () async => Uint8List.fromList([9, 8, 7]),
-        ),
-        PickedAudioFile(
-          name: 'a/b:c.wav',
-          readBytes: () async => Uint8List.fromList([4]),
-        ),
-        PickedAudioFile(
-          name: '封面.jpg',
-          readBytes: () async => Uint8List.fromList([0]),
-        ),
-      ]);
-      expect(first.imported, 3);
-      expect(first.skipped, 1);
-      expect(
-        await File(
-          '${target.path}${Platform.pathSeparator}歌手 - 歌名.mp3',
-        ).readAsBytes(),
-        [1, 2, 3],
-      );
-      expect(
-        await File(
-          '${target.path}${Platform.pathSeparator}本地.flac',
-        ).readAsBytes(),
-        [9, 8, 7],
-      );
-      expect(
-        await File('${target.path}${Platform.pathSeparator}a_b_c.wav').exists(),
-        isTrue,
-      );
-
-      final second = await importAudioFiles(target.path, [
-        PickedAudioFile(
-          name: '本地.flac',
-          readBytes: () async => Uint8List.fromList([5]),
-        ),
-      ]);
-      expect(second.imported, 1);
-      expect(
-        await File(
-          '${target.path}${Platform.pathSeparator}本地 (1).flac',
-        ).readAsBytes(),
-        [5],
-      );
     });
   });
 
@@ -1110,14 +1052,11 @@ void main() {
       tester,
     ) async {
       final client = await recordingClient();
-      final localRepo = LocalPlaylistRepository(prefs);
-      final createdList = await localRepo.create('批量下载测试');
-      final created = createdList.last;
-      await localRepo.addTracks(created.id, const [
-        MediaTrack(songId: 601, title: '第一首', artist: '甲', cover: ''),
-        MediaTrack(songId: 602, title: '第二首', artist: '乙', cover: ''),
-      ]);
-      final repo = _FakeFourRepo(client);
+      final repo = _FakeFourRepo(client)
+        ..playlistTracks = const [
+          MediaTrack(songId: 601, title: '第一首', artist: '甲', cover: ''),
+          MediaTrack(songId: 602, title: '第二首', artist: '乙', cover: ''),
+        ];
       final downloader = _FakeDownloadService(repo);
       await tester.pumpWidget(
         ProviderScope(
@@ -1132,11 +1071,11 @@ void main() {
             ),
             downloadServiceProvider.overrideWithValue(downloader),
           ],
-          child: MaterialApp(
+          child: const MaterialApp(
             home: PlaylistDetailPage(
               playlist: PlaylistRef(
-                source: PlaylistSource.local,
-                id: created.id,
+                source: PlaylistSource.netease,
+                id: '777',
                 title: '批量下载测试',
                 count: 2,
               ),

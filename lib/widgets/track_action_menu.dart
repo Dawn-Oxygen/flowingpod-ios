@@ -12,8 +12,8 @@ import 'package:flowingpod/features/discovery/similar_songs_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
 import 'package:flowingpod/features/player/lyric_poster_page.dart';
 import 'package:flowingpod/state/heart_mode_controller.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
+import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/widgets/favorite_sheet.dart';
@@ -129,6 +129,10 @@ Future<void> showTrackActions(
     case TrackAction.dislikeTrack:
       await _dislikeTrack(context, ref, track);
     case TrackAction.addToPlaylist:
+      if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+        _toast(context, '请先登录网易云账号');
+        return;
+      }
       final selection = await showPlaylistPickerSheet(
         context,
         ref,
@@ -351,7 +355,6 @@ class _TrackActionSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Only the lists that offer 收藏 need to know whether it is stored already.
     final favoured = showFavorite && ref.watch(trackFavouredProvider(track));
-    final localPlaylists = ref.watch(localPlaylistsProvider);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -403,7 +406,7 @@ class _TrackActionSheet extends ConsumerWidget {
                 title: const Text('查看专辑'),
                 onTap: () => Navigator.of(context).pop(TrackAction.openAlbum),
               ),
-          if (track.songId > 0 || localPlaylists.length > 1)
+          if (track.songId > 0)
             ListTile(
               leading: const Icon(Icons.playlist_add_rounded),
               title: const Text('添加到歌单'),

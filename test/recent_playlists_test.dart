@@ -51,15 +51,13 @@ void main() {
       expect(playlist.count, 0);
     });
 
-    test('keeps the same id from different sources apart', () {
-      final local = RecentPlaylist.fromJson(
-        _playlist('1', source: PlaylistSource.local).toJson(),
-      );
-      final netease = RecentPlaylist.fromJson(
-        _playlist('1', source: PlaylistSource.netease).toJson(),
-      );
-
-      expect(local, isNot(netease));
+    test('legacy local-source payloads fall back to NetEase', () {
+      final legacy = RecentPlaylist.fromJson({
+        'source': 'local',
+        'id': '1',
+        'title': '旧本地歌单',
+      });
+      expect(legacy.source, PlaylistSource.netease);
     });
   });
 
@@ -73,17 +71,14 @@ void main() {
       expect(reloaded.map((playlist) => playlist.title), ['第二个', '第一个']);
     });
 
-    test('records playlists from every source', () async {
+    test('replaces entries with the same id and source', () async {
       final repository = LocalRecentPlaylistsRepository(prefs);
-      await repository.record(_playlist('1', source: PlaylistSource.local));
-      await repository.record(_playlist('1', source: PlaylistSource.netease));
+      await repository.record(_playlist('1', title: '旧标题'));
+      await repository.record(_playlist('1', title: '新标题'));
 
       final playlists = repository.load();
-      expect(playlists, hasLength(2), reason: '不同来源的同 id 歌单应各自保留');
-      expect(playlists.map((playlist) => playlist.source), [
-        PlaylistSource.netease,
-        PlaylistSource.local,
-      ]);
+      expect(playlists, hasLength(1));
+      expect(playlists.single.title, '新标题');
     });
 
     test(

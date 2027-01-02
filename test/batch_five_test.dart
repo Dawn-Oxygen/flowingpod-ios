@@ -14,7 +14,6 @@ import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/song_lyric.dart';
 import 'package:flowingpod/core/utils/system_share.dart';
-import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/data/repositories/settings_repository.dart';
 import 'package:flowingpod/data/services/download_service.dart';
@@ -22,6 +21,7 @@ import 'package:flowingpod/data/services/player_service.dart';
 import 'package:flowingpod/features/discovery/artist_page.dart';
 import 'package:flowingpod/features/discovery/new_music_page.dart';
 import 'package:flowingpod/features/discovery/playlist_square_page.dart';
+import 'package:flowingpod/features/home/home_page.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/messages/notifications_page.dart';
 import 'package:flowingpod/features/messages/private_messages_page.dart';
@@ -162,6 +162,7 @@ class _FakeRepo extends NeteaseRepository {
   Future<List<NeteasePrivateSession>> fetchPrivateSessions({
     int limit = 30,
     int offset = 0,
+    int currentUserId = 0,
   }) async => sessions;
 
   @override
@@ -720,21 +721,18 @@ void main() {
     ) async {
       await SettingsRepository(prefs).setDownloadQuality(NeteaseQuality.lossless);
       final client = await recordingClient();
-      final localRepo = LocalPlaylistRepository(prefs);
-      final createdList = await localRepo.create('音质测试');
-      final created = createdList.last;
-      await localRepo.addTracks(created.id, const [
-        MediaTrack(songId: 701, title: '第一首', artist: '甲', cover: ''),
-        MediaTrack(songId: 702, title: '第二首', artist: '乙', cover: ''),
-      ]);
-      final repo = _FakeRepo(client);
+      final repo = _FakeRepo(client)
+        ..playlistTracks = const [
+          MediaTrack(songId: 701, title: '第一首', artist: '甲', cover: ''),
+          MediaTrack(songId: 702, title: '第二首', artist: '乙', cover: ''),
+        ];
       final downloader = _RecordingDownloadService(repo);
       await tester.pumpWidget(
         _wrap(
-          PlaylistDetailPage(
+          const PlaylistDetailPage(
             playlist: PlaylistRef(
-              source: PlaylistSource.local,
-              id: created.id,
+              source: PlaylistSource.netease,
+              id: '888',
               title: '音质测试',
               count: 2,
             ),
@@ -1002,7 +1000,7 @@ void main() {
       expect(container.read(privateUnreadCountProvider), 2);
     });
 
-    testWidgets('profile shows unread badges and notifications clear them', (
+    testWidgets('home message entry shows unread badge and clears notices', (
       tester,
     ) async {
       final client = await recordingClient();
@@ -1018,7 +1016,7 @@ void main() {
         ];
       await tester.pumpWidget(
         _wrap(
-          const ProfilePage(),
+          const HomePage(),
           prefs: prefs,
           client: client,
           repo: repo,
@@ -1027,21 +1025,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final noticesTile = find.widgetWithText(ListTile, '消息通知');
-      final privateTile = find.widgetWithText(ListTile, '私信');
+      final messagesButton = find.byTooltip('消息');
+      expect(messagesButton, findsOneWidget);
       expect(
-        find.descendant(of: noticesTile, matching: find.text('1')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: privateTile, matching: find.text('5')),
+        find.descendant(of: messagesButton, matching: find.text('6')),
         findsOneWidget,
       );
 
-      await tester.tap(noticesTile);
+      await tester.tap(messagesButton);
       await tester.pumpAndSettle();
       expect(find.byType(NotificationsPage), findsOneWidget);
       expect(prefs.getInt(NoticeSeenController.prefsKey), 5000);
+    });
+
+    testWidgets('profile no longer hosts message entries', (tester) async {
+      final client = await recordingClient();
+      final repo = _FakeRepo(client);
+      await tester.pumpWidget(
+        _wrap(
+          const ProfilePage(),
+          prefs: prefs,
+          client: client,
+          repo: repo,
+          auth: () => _FakeAuth(7),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('消息通知'), findsNothing);
+      expect(find.text('私信'), findsNothing);
+      expect(find.text('一起听'), findsNothing);
+      expect(find.text('我的云盘'), findsOneWidget);
     });
 
     testWidgets('private messages page clears unread badge after opening chat', (

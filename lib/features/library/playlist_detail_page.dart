@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/utils/system_share.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/media_track.dart';
@@ -11,7 +10,6 @@ import 'package:flowingpod/features/player/player_navigation.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/library/playlist_import.dart';
 import 'package:flowingpod/state/heart_mode_controller.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/local_recent_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
@@ -44,11 +42,11 @@ class _PlaylistData {
   final Future<void> Function(List<MediaTrack> tracks)? removeTracks;
 }
 
-/// Contents of a local or NetEase playlist.
+/// Contents of a NetEase playlist.
 ///
 /// Long pressing a row enters the batch mode: items can be selected, removed
-/// and copied into another playlist. Local and NetEase playlists can also be
-/// reordered there, by dragging the handle shown on each row.
+/// and copied into another playlist. NetEase playlists can also be reordered
+/// there, by dragging the handle shown on each row.
 class PlaylistDetailPage extends ConsumerStatefulWidget {
   const PlaylistDetailPage({super.key, required this.playlist});
 
@@ -227,9 +225,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
         try {
           final count = await ref.read(heartModeProvider.notifier).enable(
                 seed: seed,
-                playlistId: widget.playlist.source == PlaylistSource.netease
-                    ? widget.playlist.numericId
-                    : 0,
+                playlistId: widget.playlist.numericId,
               );
           if (!mounted) return;
           _toast('已开启心动模式（共 $count 首）');
@@ -335,11 +331,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
       );
     }
     if (data.tracks.isEmpty) {
-      return Center(
-        child: Text(
-          widget.playlist.source == PlaylistSource.local ? '这个歌单还没有歌曲' : '暂无内容',
-        ),
-      );
+      return const Center(child: Text('暂无内容'));
     }
 
     final filtered = _filteredTracks(data.tracks);
@@ -539,19 +531,11 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
 
   Future<void> _onReorder(int oldIndex, int newIndex) async {
     try {
-      switch (widget.playlist.source) {
-        case PlaylistSource.local:
-          await ref
-              .read(localPlaylistsProvider.notifier)
-              .reorder(widget.playlist.id, oldIndex, newIndex);
-        case PlaylistSource.netease:
-          await ref
-              .read(
-                neteasePlaylistTracksProvider(widget.playlist.numericId)
-                    .notifier,
-              )
-              .reorder(oldIndex, newIndex);
-      }
+      await ref
+          .read(
+            neteasePlaylistTracksProvider(widget.playlist.numericId).notifier,
+          )
+          .reorder(oldIndex, newIndex);
     } on ApiException catch (error) {
       if (mounted) _toast(error.message);
     }
@@ -639,9 +623,7 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
     try {
       await data.removeTracks!(selectedTracks);
       if (!mounted) return;
-      if (widget.playlist.source == PlaylistSource.netease) {
-        ref.invalidate(neteasePlaylistsProvider);
-      }
+      ref.invalidate(neteasePlaylistsProvider);
       _exitSelection();
       _toast('已删除 ${selectedTracks.length} 首歌曲');
     } on ApiException catch (error) {
@@ -652,42 +634,10 @@ class _PlaylistDetailPageState extends ConsumerState<PlaylistDetailPage> {
   }
 
   void _retry() {
-    switch (widget.playlist.source) {
-      case PlaylistSource.netease:
-        ref.invalidate(
-          neteasePlaylistTracksProvider(widget.playlist.numericId),
-        );
-      case PlaylistSource.local:
-        break;
-    }
+    ref.invalidate(neteasePlaylistTracksProvider(widget.playlist.numericId));
   }
 
-  _PlaylistData _data() {
-    switch (widget.playlist.source) {
-      case PlaylistSource.local:
-        return _localData();
-      case PlaylistSource.netease:
-        return _neteaseData();
-    }
-  }
-
-  _PlaylistData _localData() {
-    final playlists = ref.watch(localPlaylistsProvider);
-    LocalPlaylist? target;
-    for (final playlist in playlists) {
-      if (playlist.id == widget.playlist.id) {
-        target = playlist;
-        break;
-      }
-    }
-    final id = widget.playlist.id;
-    return _PlaylistData(
-      tracks: target?.tracks ?? const [],
-      canReorder: true,
-      removeTracks: (tracks) =>
-          ref.read(localPlaylistsProvider.notifier).removeTracks(id, tracks),
-    );
-  }
+  _PlaylistData _data() => _neteaseData();
 
   _PlaylistData _neteaseData() {
     final id = widget.playlist.numericId;

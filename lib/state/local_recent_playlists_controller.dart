@@ -1,6 +1,5 @@
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/recent_playlist.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,10 +22,6 @@ localRecentPlaylistsProvider =
 final recentPlaylistCountProvider = Provider.family<int, RecentPlaylist>(
   (ref, playlist) {
     switch (playlist.source) {
-      case PlaylistSource.local:
-        for (final item in ref.watch(localPlaylistsProvider)) {
-          if (item.id == playlist.id) return item.tracks.length;
-        }
       case PlaylistSource.netease:
         final playlists = ref.watch(neteasePlaylistsProvider).value;
         if (playlists != null) {
@@ -41,8 +36,16 @@ final recentPlaylistCountProvider = Provider.family<int, RecentPlaylist>(
 
 class LocalRecentPlaylistsController extends Notifier<List<RecentPlaylist>> {
   @override
-  List<RecentPlaylist> build() =>
-      ref.watch(localRecentPlaylistsRepositoryProvider).load();
+  List<RecentPlaylist> build() {
+    final stored = ref.watch(localRecentPlaylistsRepositoryProvider).load();
+    // Drop legacy entries whose local playlists are no longer supported.
+    return [
+      for (final playlist in stored)
+        if (playlist.source == PlaylistSource.netease &&
+            (int.tryParse(playlist.id) ?? 0) > 0)
+          playlist,
+    ];
+  }
 
   /// Moves [playlist] to the front of the list.
   Future<void> record(RecentPlaylist playlist) async {

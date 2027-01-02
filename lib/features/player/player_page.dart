@@ -9,7 +9,7 @@ import 'package:flowingpod/features/player/lyric_view.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/settings/effects_page.dart';
 import 'package:flowingpod/state/sleep_timer_controller.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
+import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/player_controller.dart';
 import 'package:flowingpod/state/providers.dart';
 import 'package:flowingpod/state/settings_controller.dart';

@@ -3,6 +3,7 @@ import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/media_track.dart';
+import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/messages/chat_page.dart';
 import 'package:flowingpod/features/moments/moments_page.dart';
@@ -120,7 +121,10 @@ class _FollowListPageState extends ConsumerState<FollowListPage> {
                           leading: user.avatarUrl.isEmpty
                               ? CircleAvatar(child: Text(user.nickname[0]))
                               : CircleAvatar(
-                                  backgroundImage: NetworkImage(user.avatarUrl),
+                                  backgroundImage: NetworkImage(
+                                    user.avatarUrl,
+                                    headers: ImageUrl.headers,
+                                  ),
                                 ),
                           title: Text(
                             user.nickname,

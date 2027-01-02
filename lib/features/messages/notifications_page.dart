@@ -1,6 +1,7 @@
 import 'package:flowingpod/core/models/netease_notice.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
+import 'package:flowingpod/features/messages/private_messages_page.dart';
 import 'package:flowingpod/features/profile/user_social_pages.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/notification_controller.dart';
@@ -9,7 +10,7 @@ import 'package:flowingpod/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 消息通知：评论/回复/点赞 与 @我。
+/// 消息中心：通知、@我 与 私信。
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 
@@ -20,7 +21,7 @@ class NotificationsPage extends ConsumerWidget {
     );
     if (!loggedIn) {
       return PlayerScaffold(
-        title: const Text('消息通知'),
+        title: const Text('消息'),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -56,16 +57,19 @@ class NotificationsPage extends ConsumerWidget {
       });
     }
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: PlayerScaffold(
-        title: const Text('消息通知'),
+        title: const Text('消息'),
         bottom: const TabBar(
           tabs: [
             Tab(text: '通知'),
             Tab(text: '@我'),
+            Tab(text: '私信'),
           ],
         ),
-        body: const TabBarView(children: [_NoticesTab(), _MentionsTab()]),
+        body: const TabBarView(
+          children: [_NoticesTab(), _MentionsTab(), PrivateMessagesView()],
+        ),
       ),
     );
   }

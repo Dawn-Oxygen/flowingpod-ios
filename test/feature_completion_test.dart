@@ -20,7 +20,6 @@ import 'package:flowingpod/features/library/downloads_tab.dart';
 import 'package:flowingpod/features/library/playlists_tab.dart';
 import 'package:flowingpod/features/player/lyric_view.dart';
 import 'package:flowingpod/features/profile/user_assets_pages.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/lyric_provider.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
@@ -116,6 +115,7 @@ class _FakeCommentRepository extends NeteaseRepository {
     int pageSize = 20,
     int? sortType,
     String? cursor,
+    String? threadId,
   }) async => const [
     NeteaseComment(commentId: 501, content: '前排留名', nickname: '网友甲'),
   ];
@@ -126,6 +126,7 @@ class _FakeCommentRepository extends NeteaseRepository {
     required int resourceId,
     required String content,
     int? replyToCommentId,
+    String? threadId,
   }) async {
     sent.add({
       'content': content,
@@ -490,9 +491,6 @@ void main() {
           child: const MaterialApp(home: Scaffold(body: PlaylistsTab())),
         ),
       );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byTooltip('展开').first);
       await tester.pumpAndSettle();
 
       expect(find.text('我创建的 (2)'), findsOneWidget);

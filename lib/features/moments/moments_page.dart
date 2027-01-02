@@ -3,6 +3,7 @@ import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/models/netease_event.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
+import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
 import 'package:flowingpod/features/login/netease_login_page.dart';
 import 'package:flowingpod/features/moments/event_composer_page.dart';
@@ -177,6 +178,7 @@ class _MomentsPageState extends ConsumerState<MomentsPage> {
           title: '动态',
           type: CommentResourceType.event,
           resourceId: event.id,
+          threadId: event.effectiveThreadId,
         ),
       ),
     );
@@ -526,7 +528,10 @@ class _EventCard extends StatelessWidget {
                           )
                         : CircleAvatar(
                             radius: 20,
-                            backgroundImage: NetworkImage(event.avatarUrl),
+                            backgroundImage: NetworkImage(
+                              event.avatarUrl,
+                              headers: ImageUrl.headers,
+                            ),
                           ),
                   ),
                   const SizedBox(width: 10),
@@ -728,6 +733,7 @@ class _EventPictures extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: Image.network(
                 url,
+                headers: ImageUrl.headers,
                 width: 88,
                 height: 88,
                 fit: BoxFit.cover,
@@ -753,7 +759,13 @@ class _EventPictures extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            InteractiveViewer(child: Image.network(url, fit: BoxFit.contain)),
+            InteractiveViewer(
+              child: Image.network(
+                url,
+                headers: ImageUrl.headers,
+                fit: BoxFit.contain,
+              ),
+            ),
             Positioned(
               top: 0,
               right: 0,

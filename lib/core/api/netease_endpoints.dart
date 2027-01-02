@@ -28,7 +28,10 @@ abstract final class NeteaseEndpoints {
 
   // --- Songs --------------------------------------------------------------
   /// Player URL endpoint selected by a named `level` instead of a bitrate.
-  static const String songUrlV1 = '/song/enhance/player/url/v1';
+  ///
+  /// Only reachable through `eapi` (`/api/...` on `interface.music.163.com`);
+  /// the weapi route no longer returns playable URLs.
+  static const String songUrlV1 = '/api/song/enhance/player/url/v1';
   static const String songDetail = '/v3/song/detail';
   static const String like = '/radio/like';
 
@@ -43,7 +46,7 @@ abstract final class NeteaseEndpoints {
   static const String personalFm = '/v1/radio/get';
 
   // --- Discovery (每日推荐 / 推荐歌单 / 榜单) -------------------------------
-  static const String recommendResource = '/recommend/resource';
+  static const String recommendResource = '/v1/discovery/recommend/resource';
   static const String dailyRecommendSongs = '/v3/discovery/recommend/songs';
   static const String personalizedPlaylists = '/personalized';
   static const String toplistDetail = '/toplist/detail';

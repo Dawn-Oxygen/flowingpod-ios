@@ -12,7 +12,6 @@ import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/netease_user.dart';
 import 'package:flowingpod/core/models/player_state.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
 import 'package:flowingpod/features/discovery/album_page.dart';
 import 'package:flowingpod/features/discovery/comments_page.dart';
@@ -101,6 +100,7 @@ class _FakeBatchRepo extends NeteaseRepository {
   final List<(int, bool)> followCalls = [];
   final List<int> deletedCommentIds = [];
   final List<Map<String, Object?>> sentTexts = [];
+  List<MediaTrack> playlistTracks = const [];
   int? lastSortType;
   String? lastCursor;
   bool failNextPrivateSend = false;
@@ -114,6 +114,7 @@ class _FakeBatchRepo extends NeteaseRepository {
   Future<List<NeteasePrivateSession>> fetchPrivateSessions({
     int limit = 30,
     int offset = 0,
+    int currentUserId = 0,
   }) async => const [
     NeteasePrivateSession(
       user: NeteaseUser(userId: 99, nickname: '好友小明'),
@@ -187,6 +188,10 @@ class _FakeBatchRepo extends NeteaseRepository {
     followCalls.add((userId, follow));
     followedUser = follow;
   }
+
+  @override
+  Future<List<MediaTrack>> fetchPlaylistTracks(int playlistId) async =>
+      playlistTracks;
 
   @override
   Future<List<NeteasePlaylist>> fetchPublicUserPlaylists(int userId) async =>
@@ -263,6 +268,7 @@ class _FakeBatchRepo extends NeteaseRepository {
     int pageSize = 20,
     int? sortType,
     String? cursor,
+    String? threadId,
   }) async {
     lastSortType = sortType;
     lastCursor = cursor;
@@ -274,6 +280,7 @@ class _FakeBatchRepo extends NeteaseRepository {
     required CommentResourceType type,
     required int resourceId,
     required int commentId,
+    String? threadId,
   }) async {
     deletedCommentIds.add(commentId);
     comments = comments.where((c) => c.commentId != commentId).toList();
@@ -286,6 +293,7 @@ class _FakeBatchRepo extends NeteaseRepository {
     required int parentCommentId,
     int time = -1,
     int limit = 20,
+    String? threadId,
   }) async => const NeteaseCommentFloor(
     comments: [
       NeteaseComment(commentId: 601, content: '楼中楼回复内容', nickname: '路人'),
@@ -719,15 +727,11 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final localRepo = LocalPlaylistRepository(prefs);
-      final createdList = await localRepo.create('测试本地歌单');
-      final created = createdList.last;
-      await localRepo.addTracks(created.id, const [
-        MediaTrack(songId: 1, title: '夜曲', artist: '周杰伦', cover: ''),
-        MediaTrack(songId: 2, title: '晴天', artist: '周杰伦', cover: ''),
-      ]);
-
-      final repo = _FakeBatchRepo(baseClient);
+      final repo = _FakeBatchRepo(baseClient)
+        ..playlistTracks = const [
+          MediaTrack(songId: 1, title: '夜曲', artist: '周杰伦', cover: ''),
+          MediaTrack(songId: 2, title: '晴天', artist: '周杰伦', cover: ''),
+        ];
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -740,12 +744,12 @@ void main() {
               const AsyncValue.data(Duration.zero),
             ),
           ],
-          child: MaterialApp(
+          child: const MaterialApp(
             home: PlaylistDetailPage(
               playlist: PlaylistRef(
-                source: PlaylistSource.local,
-                id: created.id,
-                title: '测试本地歌单',
+                source: PlaylistSource.netease,
+                id: '321',
+                title: '测试歌单',
                 count: 2,
               ),
             ),

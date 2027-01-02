@@ -1,6 +1,7 @@
 import 'package:flowingpod/core/api/api_exception.dart';
 import 'package:flowingpod/core/models/netease_discovery.dart';
 import 'package:flowingpod/core/utils/formatters.dart';
+import 'package:flowingpod/core/utils/image_url.dart';
 import 'package:flowingpod/features/messages/chat_page.dart';
 import 'package:flowingpod/features/profile/user_social_pages.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
@@ -16,11 +17,16 @@ class CommentsPage extends ConsumerStatefulWidget {
     required this.title,
     required this.type,
     required this.resourceId,
+    this.threadId,
   });
 
   final String title;
   final CommentResourceType type;
   final int resourceId;
+
+  /// Overrides the default `<type.threadPrefix><resourceId>` thread id, e.g.
+  /// events whose thread also contains the author's user id.
+  final String? threadId;
 
   @override
   ConsumerState<CommentsPage> createState() => _CommentsPageState();
@@ -79,6 +85,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
             resourceId: widget.resourceId,
             content: text,
             replyToCommentId: _replyTo?.commentId,
+            threadId: widget.threadId,
           );
       if (!mounted) return;
       setState(() {
@@ -141,6 +148,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
             pageSize: _pageSize,
             sortType: _sortType,
             cursor: _cursor,
+            threadId: widget.threadId,
           );
       if (!mounted) return;
       setState(() {
@@ -213,6 +221,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
             resourceId: widget.resourceId,
             commentId: item.commentId,
             like: nextLiked,
+            threadId: widget.threadId,
           );
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -267,6 +276,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
             type: widget.type,
             resourceId: widget.resourceId,
             commentId: target.commentId,
+            threadId: widget.threadId,
           );
       if (!mounted) return;
       setState(() {
@@ -386,6 +396,7 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
                         resourceId: widget.resourceId,
                         parentCommentId: comment.commentId,
                         time: time,
+                        threadId: widget.threadId,
                       ),
                 );
               },
@@ -597,7 +608,12 @@ class _CommentRowState extends State<_CommentRow> {
                   comment.nickname.isEmpty ? '?' : comment.nickname[0],
                 ),
               )
-            : CircleAvatar(backgroundImage: NetworkImage(comment.avatarUrl)),
+            : CircleAvatar(
+                backgroundImage: NetworkImage(
+                  comment.avatarUrl,
+                  headers: ImageUrl.headers,
+                ),
+              ),
       ),
       title: GestureDetector(
         onTap: widget.onOpenUser,
@@ -631,6 +647,7 @@ class _CommentRowState extends State<_CommentRow> {
                       borderRadius: BorderRadius.circular(6),
                       child: Image.network(
                         url,
+                        headers: ImageUrl.headers,
                         width: 72,
                         height: 72,
                         fit: BoxFit.cover,
@@ -786,7 +803,11 @@ class _CommentRowState extends State<_CommentRow> {
           alignment: Alignment.center,
           children: [
             InteractiveViewer(
-              child: Image.network(url, fit: BoxFit.contain),
+              child: Image.network(
+                url,
+                headers: ImageUrl.headers,
+                fit: BoxFit.contain,
+              ),
             ),
             Positioned(
               top: 0,

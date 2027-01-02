@@ -379,7 +379,7 @@ class NeteaseRepository {
     bool includeAccount = true,
   }) async {
     final response = _client.expectOk(
-      await _client.request(
+      await _client.requestEapi(
         NeteaseEndpoints.songUrlV1,
         includeAccount: includeAccount,
         data: {
@@ -527,32 +527,33 @@ class NeteaseRepository {
 
   /// Playlists recommended to the signed-in account for today.
   Future<List<NeteasePlaylist>> fetchDailyRecommendPlaylists() async {
+    final path = NeteaseEndpoints.recommendResource;
     final response = _client.expectOk(
-      await _client.request(
-        NeteaseEndpoints.recommendResource,
-        data: {'limit': 30, 'offset': 0, 'total': true},
-        requireLogin: true,
-      ),
-      NeteaseEndpoints.recommendResource,
+      await _client.request(path, data: const {}, requireLogin: true),
+      path,
     );
+    final raw = JsonUtils.list(response['recommend']).isNotEmpty
+        ? JsonUtils.list(response['recommend'])
+        : JsonUtils.list(JsonUtils.map(response['data'])['recommend']);
     return [
-      for (final item in JsonUtils.list(response['recommend']))
+      for (final item in raw)
         if (JsonUtils.integer(item['id']) > 0) NeteasePlaylist.fromJson(item),
     ];
   }
 
   /// Today's personalised daily songs; requires a signed-in NetEase account.
   Future<List<MediaTrack>> fetchDailyRecommendSongs() async {
+    final path = NeteaseEndpoints.dailyRecommendSongs;
     final response = _client.expectOk(
-      await _client.request(
-        NeteaseEndpoints.dailyRecommendSongs,
-        data: const {'limit': 100, 'offset': 0, 'total': true},
-        requireLogin: true,
-      ),
-      NeteaseEndpoints.dailyRecommendSongs,
+      await _client.request(path, data: const {}, requireLogin: true),
+      path,
     );
+    final data = JsonUtils.map(response['data']);
+    final raw = JsonUtils.list(data['dailySongs']).isNotEmpty
+        ? JsonUtils.list(data['dailySongs'])
+        : JsonUtils.list(response['recommend']);
     return [
-      for (final song in JsonUtils.list(response['recommend']))
+      for (final song in raw)
         if (JsonUtils.integer(song['id']) > 0) _toTrack(song),
     ];
   }
@@ -786,8 +787,9 @@ class NeteaseRepository {
     int pageSize = 20,
     int? sortType,
     String? cursor,
+    String? threadId,
   }) async {
-    final threadId = '${type.threadPrefix}$resourceId';
+    final effectiveThreadId = threadId ?? '${type.threadPrefix}$resourceId';
     if (sortType != null) {
       final effectiveSort = sortType == 1 ? 99 : sortType;
       final offset = (page - 1) * pageSize;
@@ -797,7 +799,7 @@ class NeteaseRepository {
           path,
           data: {
             'rid': resourceId,
-            'threadId': threadId,
+            'threadId': effectiveThreadId,
             'pageNo': page,
             'showInner': 'true',
             'pageSize': pageSize,
@@ -817,15 +819,16 @@ class NeteaseRepository {
     }
     final response = _client.expectOk(
       await _client.request(
-        NeteaseEndpoints.resourceCommentsThread(threadId),
+        NeteaseEndpoints.resourceCommentsThread(effectiveThreadId),
         data: {
           'rid': resourceId,
+          'threadId': effectiveThreadId,
           'limit': pageSize,
           'offset': (page - 1) * pageSize,
           'beforeTime': 0,
         },
       ),
-      NeteaseEndpoints.resourceCommentsThread(threadId),
+      NeteaseEndpoints.resourceCommentsThread(effectiveThreadId),
     );
     final body = JsonUtils.map(response['data']).isNotEmpty
         ? JsonUtils.map(response['data'])
@@ -842,6 +845,7 @@ class NeteaseRepository {
     required int resourceId,
     required int commentId,
     required bool like,
+    String? threadId,
   }) async {
     final path = like
         ? NeteaseEndpoints.commentLike
@@ -850,7 +854,7 @@ class NeteaseRepository {
       await _client.request(
         path,
         data: {
-          'threadId': '${type.threadPrefix}$resourceId',
+          'threadId': threadId ?? '${type.threadPrefix}$resourceId',
           'commentId': commentId,
         },
         requireLogin: true,
@@ -866,12 +870,13 @@ class NeteaseRepository {
     required int resourceId,
     required String content,
     int? replyToCommentId,
+    String? threadId,
   }) async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
       throw const ApiException(code: -1, message: '评论内容不能为空');
     }
-    final threadId = '${type.threadPrefix}$resourceId';
+    final effectiveThreadId = threadId ?? '${type.threadPrefix}$resourceId';
     final path = replyToCommentId == null
         ? NeteaseEndpoints.commentAdd
         : NeteaseEndpoints.commentReply;
@@ -879,7 +884,7 @@ class NeteaseRepository {
       await _client.request(
         path,
         data: {
-          'threadId': threadId,
+          'threadId': effectiveThreadId,
           'content': trimmed,
           'commentId': ?replyToCommentId,
         },
@@ -2057,6 +2062,7 @@ class NeteaseRepository {
   Future<List<NeteasePrivateSession>> fetchPrivateSessions({
     int limit = 30,
     int offset = 0,
+    int currentUserId = 0,
   }) async {
     final path = NeteaseEndpoints.msgPrivateUsers;
     final response = _client.expectOk(
@@ -2067,7 +2073,10 @@ class NeteaseRepository {
       ),
       path,
     );
-    return NeteasePrivateSession.listFromResponse(response);
+    return NeteasePrivateSession.listFromResponse(
+      response,
+      currentUserId: currentUserId,
+    );
   }
 
   /// Returns messages sorted ascending by time (oldest first) for bubble lists.
@@ -2352,13 +2361,14 @@ class NeteaseRepository {
     required CommentResourceType type,
     required int resourceId,
     required int commentId,
+    String? threadId,
   }) async {
     final path = NeteaseEndpoints.commentDelete;
     _client.expectOk(
       await _client.request(
         path,
         data: {
-          'threadId': '${type.threadPrefix}$resourceId',
+          'threadId': threadId ?? '${type.threadPrefix}$resourceId',
           'commentId': '$commentId',
         },
         requireLogin: true,
@@ -2373,6 +2383,7 @@ class NeteaseRepository {
     required int parentCommentId,
     int time = -1,
     int limit = 20,
+    String? threadId,
   }) async {
     final path = NeteaseEndpoints.commentFloor;
     final response = _client.expectOk(
@@ -2380,7 +2391,7 @@ class NeteaseRepository {
         path,
         data: {
           'parentCommentId': '$parentCommentId',
-          'threadId': '${type.threadPrefix}$resourceId',
+          'threadId': threadId ?? '${type.threadPrefix}$resourceId',
           'time': time,
           'limit': limit,
         },

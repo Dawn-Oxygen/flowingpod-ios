@@ -1,10 +1,9 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
 import 'package:flowingpod/features/library/playlist_detail_page.dart';
 import 'package:flowingpod/features/library/playlist_import.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
+import 'package:flowingpod/features/login/netease_login_page.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -13,11 +12,8 @@ import 'package:flowingpod/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Playlists tab of 媒体库: local playlists plus NetEase cloud playlists in
-/// collapsible sections.
-///
-/// Every row is a sliver list item, so a large library only builds what is on
-/// screen; cloud sections are expanded on demand.
+/// Playlists tab of 媒体库: the signed-in account's NetEase playlists, grouped
+/// into 我创建的 and 我收藏的.
 class PlaylistsTab extends ConsumerStatefulWidget {
   const PlaylistsTab({super.key});
 
@@ -26,26 +22,50 @@ class PlaylistsTab extends ConsumerStatefulWidget {
 }
 
 class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
-  bool _neteaseExpanded = false;
   bool _createdExpanded = true;
   bool _collectedExpanded = true;
 
   @override
   Widget build(BuildContext context) {
-    final local = ref.watch(localPlaylistsProvider);
     final neteaseLoggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
+    if (!neteaseLoggedIn) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+        children: [
+          Center(
+            child: Text(
+              '登录网易云账号后查看歌单',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: FilledButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NeteaseLoginPage(),
+                ),
+              ),
+              child: const Text('去登录'),
+            ),
+          ),
+        ],
+      );
+    }
 
     return RefreshIndicator(
-      onRefresh: () =>
-          _refresh(ref, netease: neteaseLoggedIn),
+      onRefresh: () => ref.read(neteasePlaylistsProvider.notifier).reload(),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
             child: SectionHeader(
-              title: '本地歌单',
+              title: '我的歌单',
               action: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -55,64 +75,20 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
                     onPressed: () => showPlaylistImportDialog(context, ref),
                   ),
                   IconButton(
-                    tooltip: '新建本地歌单',
+                    tooltip: '新建网易云歌单',
                     icon: const Icon(Icons.add_rounded),
-                    onPressed: () => _createLocal(context, ref),
+                    onPressed: () => _createNeteasePlaylist(context, ref),
                   ),
                 ],
               ),
             ),
           ),
-          SliverList.builder(
-            itemCount: local.length,
-            itemBuilder: (context, index) =>
-                _localTile(context, ref, local[index]),
-          ),
-          if (neteaseLoggedIn) ...[
-            SliverToBoxAdapter(
-              child: _cloudHeader(
-                title: '网易云音乐',
-                addTooltip: '新建网易云歌单',
-                expanded: _neteaseExpanded,
-                onToggle: () =>
-                    setState(() => _neteaseExpanded = !_neteaseExpanded),
-                onAdd: () => _createNeteasePlaylist(context, ref),
-              ),
-            ),
-            if (_neteaseExpanded) ..._neteasePlaylistSlivers(ref),
-          ],
+          ..._neteasePlaylistSlivers(ref),
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
     );
   }
-
-  Widget _cloudHeader({
-    required String title,
-    required String addTooltip,
-    required bool expanded,
-    required VoidCallback onToggle,
-    required VoidCallback onAdd,
-  }) => SectionHeader(
-    title: title,
-    action: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          tooltip: addTooltip,
-          icon: const Icon(Icons.add_rounded),
-          onPressed: onAdd,
-        ),
-        IconButton(
-          tooltip: expanded ? '收起' : '展开',
-          icon: Icon(
-            expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-          ),
-          onPressed: onToggle,
-        ),
-      ],
-    ),
-  );
 
   List<Widget> _neteasePlaylistSlivers(WidgetRef ref) {
     final playlists = ref.watch(neteasePlaylistsProvider);
@@ -204,89 +180,6 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
     ];
   }
 
-  Future<void> _refresh(
-    WidgetRef ref, {
-    required bool netease,
-  }) async {
-    final futures = <Future<void>>[];
-    if (netease) {
-      futures.add(ref.read(neteasePlaylistsProvider.notifier).reload());
-    }
-    await Future.wait(futures);
-  }
-
-  Widget _localTile(
-    BuildContext context,
-    WidgetRef ref,
-    LocalPlaylist playlist,
-  ) {
-    final reference = PlaylistRef(
-      source: PlaylistSource.local,
-      id: playlist.id,
-      title: playlist.name,
-      count: playlist.tracks.length,
-    );
-    return ListTile(
-      leading: playlist.isLiked
-          ? const _LeadingIcon(icon: Icons.favorite_rounded, highlighted: true)
-          : playlist.cover.isEmpty
-          ? const _LeadingIcon(icon: Icons.queue_music_rounded)
-          : CoverImage(url: playlist.cover, size: 44, radius: 8),
-      title: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${playlist.tracks.length} 首'),
-      onLongPress: playlist.isLiked
-          ? null
-          : () => _localActions(context, ref, playlist),
-      onTap: () => _open(context, reference),
-    );
-  }
-
-  Future<void> _localActions(
-    BuildContext context,
-    WidgetRef ref,
-    LocalPlaylist playlist,
-  ) async {
-    final action = await _showTileMenu(context, playlist.name);
-    if (action == null || !context.mounted) return;
-    switch (action) {
-      case _TileAction.rename:
-        await _renameLocal(context, ref, playlist);
-      case _TileAction.delete:
-        await _deleteLocal(context, ref, playlist);
-      case _TileAction.unsubscribe:
-        break;
-    }
-  }
-
-  Future<void> _renameLocal(
-    BuildContext context,
-    WidgetRef ref,
-    LocalPlaylist playlist,
-  ) async {
-    final name = await _askName(
-      context,
-      title: '重命名歌单',
-      initialValue: playlist.name,
-      confirmLabel: '保存',
-    );
-    if (name == null) return;
-    await ref.read(localPlaylistsProvider.notifier).rename(playlist.id, name);
-  }
-
-  void _open(BuildContext context, PlaylistRef reference) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PlaylistDetailPage(playlist: reference),
-      ),
-    );
-  }
-
-  Future<void> _createLocal(BuildContext context, WidgetRef ref) async {
-    final name = await _askName(context, title: '新建歌单');
-    if (name == null) return;
-    await ref.read(localPlaylistsProvider.notifier).create(name);
-  }
-
   Future<void> _createNeteasePlaylist(
     BuildContext context,
     WidgetRef ref,
@@ -299,20 +192,6 @@ class _PlaylistsTabState extends ConsumerState<PlaylistsTab> {
     } on ApiException catch (error) {
       if (context.mounted) _toast(context, error.message);
     }
-  }
-
-  Future<void> _deleteLocal(
-    BuildContext context,
-    WidgetRef ref,
-    LocalPlaylist playlist,
-  ) async {
-    final confirmed = await _confirm(
-      context,
-      title: '删除歌单',
-      message: '确定删除「${playlist.name}」吗？歌单中的歌曲不会被删除。',
-    );
-    if (!confirmed) return;
-    await ref.read(localPlaylistsProvider.notifier).remove(playlist.id);
   }
 }
 
@@ -354,31 +233,6 @@ Future<String?> _askName(
   );
   if (name == null || name.isEmpty) return null;
   return name;
-}
-
-Future<bool> _confirm(
-  BuildContext context, {
-  required String title,
-  required String message,
-}) async {
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('删除'),
-        ),
-      ],
-    ),
-  );
-  return result ?? false;
 }
 
 class _TileActionSheet extends StatelessWidget {

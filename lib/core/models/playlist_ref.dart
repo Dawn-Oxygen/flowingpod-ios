@@ -1,5 +1,5 @@
-/// Where a playlist lives.
-enum PlaylistSource { local, netease }
+/// Where a playlist lives. Only NetEase playlists are supported.
+enum PlaylistSource { netease }
 
 /// Lightweight reference to a playlist, shared by the library lists and the
 /// playlist detail page.
@@ -13,7 +13,7 @@ class PlaylistRef {
 
   final PlaylistSource source;
 
-  /// Local playlist id or NetEase playlist id.
+  /// NetEase playlist id.
   final String id;
   final String title;
   final int count;

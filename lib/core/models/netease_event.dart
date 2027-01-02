@@ -113,8 +113,11 @@ class NeteaseEvent {
   /// Original post of a forwarded event.
   final NeteaseEvent? forward;
 
-  String get effectiveThreadId =>
-      threadId.isNotEmpty ? threadId : 'A_EV_2_$id';
+  String get effectiveThreadId {
+    if (threadId.isNotEmpty) return threadId;
+    // Event threads are keyed by both the event and its author.
+    return userId > 0 ? 'A_EV_2_${id}_$userId' : 'A_EV_2_$id';
+  }
 
   factory NeteaseEvent.fromJson(
     Map<String, dynamic> json, {
@@ -144,6 +147,24 @@ class NeteaseEvent {
       ..._pictures(json['pics']),
       ..._pictures(decoded['pics']),
     }.toList();
+
+    final commentThread = JsonUtils.map(info['commentThread']);
+    String firstNonEmpty(List<Object?> values) {
+      for (final value in values) {
+        final text = JsonUtils.string(value);
+        if (text.isNotEmpty) return text;
+      }
+      return '';
+    }
+
+    final threadId = firstNonEmpty([
+      json['threadId'],
+      info['threadId'],
+      info['commentThreadId'],
+      commentThread['id'],
+      decoded['threadId'],
+      decoded['commentThreadId'],
+    ]);
 
     final songJson = JsonUtils.map(decoded['song']);
     final song = songJson.isEmpty ? null : _trackFromJson(songJson);
@@ -180,11 +201,7 @@ class NeteaseEvent {
       avatarUrl: JsonUtils.string(user['avatarUrl'] ?? json['avatarUrl']),
       text: text,
       time: time,
-      threadId: JsonUtils.string(
-        info['commentThreadId'] ??
-            json['commentThreadId'] ??
-            decoded['commentThreadId'],
-      ),
+      threadId: threadId,
       likedCount: JsonUtils.integer(
         info['likedCount'] ?? json['likedCount'],
       ),

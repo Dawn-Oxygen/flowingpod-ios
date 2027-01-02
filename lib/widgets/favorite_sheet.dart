@@ -1,41 +1,45 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/widgets/playlist_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Favouriting stores the track in 我喜欢的音乐 (locally and on the NetEase
-/// cloud when signed in) and then lets the user pick additional playlists.
+/// Favouriting likes the track in the NetEase cloud 我喜欢的音乐 playlist and
+/// then lets the user pick additional NetEase playlists to add it to.
 abstract final class FavoriteSheet {
+  static const String likedPlaylistName = '我喜欢的音乐';
+
   static Future<void> show(
     BuildContext context,
     WidgetRef ref, {
     required MediaTrack track,
   }) async {
-    await ref
-        .read(localPlaylistsProvider.notifier)
-        .addTracks(LocalPlaylist.likedId, [track]);
-    var cloudError = false;
-    if (ref.read(neteaseAuthProvider).isLoggedIn) {
-      try {
-        await ref
-            .read(cloudLikedSongIdsProvider.notifier)
-            .setLike(track.songId, like: true);
-      } catch (_) {
-        cloudError = true;
-      }
+    if (track.songId <= 0) return;
+    if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+      _toast(context, '请先登录网易云账号');
+      return;
+    }
+    try {
+      await ref
+          .read(cloudLikedSongIdsProvider.notifier)
+          .setLike(track.songId, like: true);
+    } on ApiException catch (error) {
+      if (context.mounted) _toast(context, error.message);
+      return;
+    } catch (_) {
+      if (context.mounted) _toast(context, '收藏失败，请稍后重试');
+      return;
     }
     if (!context.mounted) return;
 
+    final playlists = ref.read(neteasePlaylistsProvider).value ?? const [];
     final initial = {
-      for (final playlist in ref.read(localPlaylistsProvider))
-        if (playlist.tracks.any((item) => item.id == track.id))
-          PlaylistSelection(PlaylistSource.local, playlist.id),
+      for (final playlist in playlists)
+        if (playlist.isLiked)
+          PlaylistSelection(PlaylistSource.netease, '${playlist.id}'),
     };
     final selected = await showPlaylistPickerSheet(
       context,
@@ -44,9 +48,7 @@ abstract final class FavoriteSheet {
       origin: PlaylistSource.netease,
       initialSelection: initial,
       title: '收藏到歌单',
-      subtitle: cloudError
-          ? '已加入本机「${LocalPlaylist.likedName}」（云端同步失败）'
-          : '已加入「${LocalPlaylist.likedName}」',
+      subtitle: '已加入「$likedPlaylistName」',
     );
     if (selected == null || !context.mounted) return;
 
@@ -57,17 +59,11 @@ abstract final class FavoriteSheet {
       initial: initial,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error ?? '已更新收藏'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    _toast(context, error ?? '已更新收藏');
   }
 
   /// Player heart button behaviour: unfavourites when already liked, otherwise
-  /// runs [show]. Unliking also drops the track from the local liked list so the
-  /// local-first indicator turns off immediately.
+  /// runs [show].
   static Future<void> toggle(
     BuildContext context,
     WidgetRef ref, {
@@ -85,28 +81,28 @@ abstract final class FavoriteSheet {
     WidgetRef ref, {
     required MediaTrack track,
   }) async {
-    await ref
-        .read(localPlaylistsProvider.notifier)
-        .removeTracks(LocalPlaylist.likedId, [track]);
-
-    var failed = false;
-    if (ref.read(neteaseAuthProvider).isLoggedIn && track.songId > 0) {
-      try {
-        await ref
-            .read(cloudLikedSongIdsProvider.notifier)
-            .setLike(track.songId, like: false);
-      } on ApiException {
-        failed = true;
-      } catch (_) {
-        failed = true;
-      }
+    if (track.songId <= 0) return;
+    if (!ref.read(neteaseAuthProvider).isLoggedIn) {
+      _toast(context, '请先登录网易云账号');
+      return;
+    }
+    try {
+      await ref
+          .read(cloudLikedSongIdsProvider.notifier)
+          .setLike(track.songId, like: false);
+    } on ApiException catch (error) {
+      if (context.mounted) _toast(context, error.message);
+      return;
+    } catch (_) {
+      if (context.mounted) _toast(context, '取消收藏失败，请稍后重试');
+      return;
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(failed ? '已取消本地收藏（云端取消失败）' : '已取消收藏'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    _toast(context, '已取消收藏');
   }
+
+  static void _toast(BuildContext context, String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+      );
 }

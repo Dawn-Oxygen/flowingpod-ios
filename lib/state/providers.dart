@@ -1,8 +1,8 @@
 import 'package:flowingpod/core/api/netease_account_store.dart';
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/utils/system_share.dart';
+import 'package:flowingpod/data/repositories/local_downloads_repository.dart';
 import 'package:flowingpod/data/repositories/local_history_repository.dart';
-import 'package:flowingpod/data/repositories/local_playlist_repository.dart';
 import 'package:flowingpod/data/repositories/local_recent_playlists_repository.dart';
 import 'package:flowingpod/data/repositories/local_search_history_repository.dart';
 import 'package:flowingpod/data/repositories/netease_repository.dart';
@@ -68,6 +68,7 @@ final Provider<DownloadService> downloadServiceProvider =
     Provider<DownloadService>((ref) {
       final service = DownloadService(
         ref.watch(neteaseRepositoryProvider),
+        downloads: ref.watch(localDownloadsRepositoryProvider),
       );
       ref.onDispose(service.dispose);
       return service;
@@ -127,10 +128,10 @@ localSearchHistoryRepositoryProvider =
       ),
     );
 
-/// On-device playlists, including the built-in 我喜欢的音乐.
-final Provider<LocalPlaylistRepository> localPlaylistRepositoryProvider =
-    Provider<LocalPlaylistRepository>(
-      (ref) => LocalPlaylistRepository(ref.watch(sharedPreferencesProvider)),
+/// On-device metadata of downloaded NetEase tracks.
+final Provider<LocalDownloadsRepository> localDownloadsRepositoryProvider =
+    Provider<LocalDownloadsRepository>(
+      (ref) => LocalDownloadsRepository(ref.watch(sharedPreferencesProvider)),
     );
 
 /// On-device app preferences.

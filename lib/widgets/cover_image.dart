@@ -71,6 +71,7 @@ class CoverImage extends StatelessWidget {
             ? fallback()
             : CachedNetworkImage(
                 imageUrl: resolved,
+                httpHeaders: ImageUrl.headers,
                 fit: BoxFit.cover,
                 memCacheWidth: decodeWidth,
                 fadeInDuration: const Duration(milliseconds: 150),

@@ -57,6 +57,9 @@ void main() {
   testWidgets('the home page has no app bar and shows search and history', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final prefs = await _seedHistory(3);
     await tester.pumpWidget(_wrap(prefs));
     await tester.pumpAndSettle();
@@ -68,6 +71,9 @@ void main() {
   });
 
   testWidgets('recent tracks page three at a time across pages', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final prefs = await _seedHistory(9);
     await tester.pumpWidget(_wrap(prefs));
     await tester.pumpAndSettle();
@@ -76,6 +82,9 @@ void main() {
   });
 
   testWidgets('an empty history keeps its hint', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final prefs = await _seedHistory(0);
     await tester.pumpWidget(_wrap(prefs));
     await tester.pumpAndSettle();

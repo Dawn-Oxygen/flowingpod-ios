@@ -109,6 +109,9 @@ void main() {
   testWidgets('the 私人漫游 card is the first thing on the home page', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final repository = _FakeFmRepository(_client);
     final player = _RecordingPlayer();
     await tester.pumpWidget(

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flowingpod/core/api/netease_client.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/play_mode.dart';
@@ -55,15 +53,9 @@ class _FakeNeteasePlayer extends PlayerController {
 
 Future<void> _pumpPlayer(
   WidgetTester tester, {
-  List<MediaTrack> localFavorites = const [],
   PlayerController Function()? player,
 }) async {
-  SharedPreferences.setMockInitialValues({
-    if (localFavorites.isNotEmpty)
-      'local_favorites_v1': jsonEncode([
-        for (final track in localFavorites) track.toJson(),
-      ]),
-  });
+  SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final netease = await NeteaseClient.create(prefs);
 
@@ -84,13 +76,16 @@ Future<void> _pumpPlayer(
 }
 
 void main() {
-  testWidgets('signed-out player shows the local favourite as collected', (
+  testWidgets('signed-out player asks to sign in when favouriting', (
     tester,
   ) async {
-    await _pumpPlayer(tester, localFavorites: const [_track]);
+    await _pumpPlayer(tester);
 
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+    await tester.pump();
+
+    expect(find.text('请先登录网易云账号'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
   });
 
   testWidgets('signed-out player leaves an unknown track uncollected', (

@@ -23,6 +23,18 @@ abstract final class ImageUrl {
   /// Requested pixel size for list thumbnails.
   static const int thumbnailWidth = 360;
 
+  /// Browser User-Agent: NetEase CDN rejects requests carrying Dart's default
+  /// `Dart/...` agent with 403.
+  static const String userAgent =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
+  /// Headers required by the NetEase image CDN.
+  static const Map<String, String> headers = {
+    'User-Agent': userAgent,
+    'Referer': 'https://music.163.com',
+  };
+
   static bool _isNeteaseHost(String host) =>
       host == '126.net' || host.endsWith('.126.net');
 }

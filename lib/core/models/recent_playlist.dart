@@ -16,7 +16,7 @@ class RecentPlaylist {
 
   final PlaylistSource source;
 
-  /// Local playlist id or NetEase playlist id.
+  /// NetEase playlist id.
   final String id;
   final String title;
 

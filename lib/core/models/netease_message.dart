@@ -82,7 +82,13 @@ class NeteasePrivateMessage {
   }
 
   factory NeteasePrivateMessage.fromJson(Map<String, dynamic> json) {
-    final rawContent = json['content'];
+    // Real history rows keep the payload JSON in `msg`; older fixtures use
+    // `content`. Accept both, as a JSON string, a map or plain text.
+    Object? rawContent = json['msg'];
+    if (rawContent == null ||
+        (rawContent is String && rawContent.trim().isEmpty)) {
+      rawContent = json['content'];
+    }
     Map<String, dynamic> contentMap = const {};
     var fallbackText = '';
     if (rawContent is Map) {
@@ -100,6 +106,7 @@ class NeteasePrivateMessage {
       }
     }
 
+    final generalMsg = JsonUtils.map(contentMap['generalMsg']);
     NeteaseMessageSong? song;
     final songJson = contentMap['song'] is Map
         ? JsonUtils.map(contentMap['song'])
@@ -118,11 +125,25 @@ class NeteasePrivateMessage {
       song = NeteaseMessageSong.fromJson(
         songJson.isEmpty ? {'id': songId} : songJson,
       );
+    } else if (generalMsg.isNotEmpty && JsonUtils.integer(generalMsg['resId']) > 0) {
+      final generalId = JsonUtils.integer(generalMsg['resId']);
+      song = NeteaseMessageSong(
+        songId: generalId,
+        name: JsonUtils.string(
+          generalMsg['title'] ?? generalMsg['resName'],
+          fallback: '未知歌曲',
+        ),
+        artist: JsonUtils.string(generalMsg['subTitle']),
+        cover: JsonUtils.string(generalMsg['cover']),
+      );
     }
 
     final typeRaw = json['type'] ?? contentMap['type'] ?? 'text';
     final text = JsonUtils.string(
-      contentMap['msg'] ?? contentMap['text'],
+      contentMap['msg'] ??
+          contentMap['text'] ??
+          contentMap['pushMsg'] ??
+          generalMsg['inboxBriefContent'],
       fallback: fallbackText,
     ).trim();
 
@@ -160,10 +181,17 @@ class NeteasePrivateSession {
   final int unreadCount;
 
   /// Parses `/api/msg/private/users` defensively across response layouts:
-  /// either `privateUser` + `msgs` arrays, or self-contained entries.
+  /// the real inbox carries one `msgs[]` entry per conversation with both
+  /// `fromUser` / `toUser` profiles and a `lastMsg` payload; older layouts
+  /// pair a `privateUser` array with flat `msgs` entries.
+  ///
+  /// [currentUserId] is the signed-in account so the peer is always the other
+  /// side of the conversation; without it the sender of the last message is
+  /// assumed to be the peer.
   static List<NeteasePrivateSession> listFromResponse(
-    Map<String, dynamic> json,
-  ) {
+    Map<String, dynamic> json, {
+    int currentUserId = 0,
+  }) {
     final body = JsonUtils.map(json['data']).isNotEmpty
         ? JsonUtils.map(json['data'])
         : json;
@@ -172,6 +200,78 @@ class NeteasePrivateSession {
     );
     final rawMsgs = JsonUtils.list(body['msgs'] ?? body['messages']);
 
+    if (rawUsers.isNotEmpty) {
+      return _legacySessions(rawUsers, rawMsgs);
+    }
+
+    final sessions = <NeteasePrivateSession>[];
+    final seen = <int>{};
+    for (final map in rawMsgs) {
+      final summary = JsonUtils.map(map['user']);
+      final fromUser = JsonUtils.map(map['fromUser']);
+      final toUser = JsonUtils.map(map['toUser']);
+      final fromId = JsonUtils.integer(
+        fromUser['userId'] ?? summary['fromUserId'],
+      );
+      final toId = JsonUtils.integer(
+        toUser['userId'] ?? summary['toUserId'],
+      );
+
+      // `user.id` is the conversation key, not a user id; prefer the profile
+      // on the other side of the signed-in account.
+      final peerIsTo = currentUserId > 0 && fromId == currentUserId;
+      final peerProfile = peerIsTo ? toUser : fromUser;
+      var peerId = JsonUtils.integer(peerProfile['userId']);
+      if (peerId <= 0) peerId = peerIsTo ? toId : fromId;
+      if (peerId <= 0 || peerId == currentUserId || !seen.add(peerId)) {
+        continue;
+      }
+
+      final lastTime = JsonUtils.integer(
+        map['lastMsgTime'] ?? summary['lastMsgTime'],
+      );
+      NeteasePrivateMessage? lastMessage;
+      final lastRaw = map['lastMsg'] ?? map['lastMessage'];
+      if (lastRaw != null) {
+        lastMessage = NeteasePrivateMessage.fromJson({
+          'id': map['lastMsgId'],
+          'fromUser': fromUser,
+          'toUser': toUser,
+          'time': lastTime,
+          'msg': lastRaw,
+        });
+      }
+
+      sessions.add(
+        NeteasePrivateSession(
+          user: NeteaseUser(
+            userId: peerId,
+            nickname: JsonUtils.string(
+              peerProfile['nickname'],
+              fallback: '网易云用户',
+            ),
+            avatarUrl: JsonUtils.string(peerProfile['avatarUrl']),
+            signature: JsonUtils.string(peerProfile['signature']),
+          ),
+          lastMessage: lastMessage,
+          lastTime: lastTime > 0 ? lastTime : (lastMessage?.time ?? 0),
+          unreadCount: JsonUtils.integer(
+            map['newMsgCount'] ??
+                summary['newMsgCount'] ??
+                map['unreadCount'],
+          ),
+        ),
+      );
+    }
+
+    sessions.sort((a, b) => b.lastTime.compareTo(a.lastTime));
+    return sessions;
+  }
+
+  static List<NeteasePrivateSession> _legacySessions(
+    List<Map<String, dynamic>> rawUsers,
+    List<Map<String, dynamic>> rawMsgs,
+  ) {
     final msgByUser = <int, NeteasePrivateMessage>{};
     for (final raw in rawMsgs) {
       final msg = NeteasePrivateMessage.fromJson(raw);

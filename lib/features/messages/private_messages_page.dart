@@ -9,71 +9,78 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 私信会话列表页。
-class PrivateMessagesPage extends ConsumerWidget {
+class PrivateMessagesPage extends StatelessWidget {
   const PrivateMessagesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const PlayerScaffold(
+    title: Text('私信'),
+    body: PrivateMessagesView(),
+  );
+}
+
+/// 私信会话列表内容，可独立嵌入消息中心的分页中。
+class PrivateMessagesView extends ConsumerWidget {
+  const PrivateMessagesView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
-    return PlayerScaffold(
-      title: const Text('私信'),
-      body: !loggedIn
-          ? const Center(child: Text('请先登录网易云账号查看私信'))
-          : ref
-                .watch(privateSessionsProvider)
-                .when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, _) => _ErrorRetry(
-                    message: '$error',
-                    onRetry: () =>
-                        ref.read(privateSessionsProvider.notifier).refresh(),
-                  ),
-                  data: (sessions) => RefreshIndicator(
-                    onRefresh: () => ref
-                        .read(privateSessionsProvider.notifier)
-                        .refresh(),
-                    child: sessions.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: const [
-                              Padding(
-                                padding: EdgeInsets.all(32),
-                                child: Center(child: Text('还没有私信会话')),
+    if (!loggedIn) {
+      return const Center(child: Text('请先登录网易云账号查看私信'));
+    }
+    return ref
+        .watch(privateSessionsProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => _ErrorRetry(
+            message: '$error',
+            onRetry: () =>
+                ref.read(privateSessionsProvider.notifier).refresh(),
+          ),
+          data: (sessions) => RefreshIndicator(
+            onRefresh: () =>
+                ref.read(privateSessionsProvider.notifier).refresh(),
+            child: sessions.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Center(child: Text('还没有私信会话')),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: sessions.length,
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, indent: 80),
+                    itemBuilder: (context, index) {
+                      final session = sessions[index];
+                      return _SessionTile(
+                        session: session,
+                        onTap: () {
+                          ref
+                              .read(privateSessionsProvider.notifier)
+                              .markRead(session.user.userId);
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ChatPage(
+                                peerUserId: session.user.userId,
+                                peerName: session.user.nickname,
+                                peerAvatar: session.user.avatarUrl,
                               ),
-                            ],
-                          )
-                        : ListView.separated(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            itemCount: sessions.length,
-                            separatorBuilder: (_, _) =>
-                                const Divider(height: 1, indent: 80),
-                            itemBuilder: (context, index) {
-                              final session = sessions[index];
-                              return _SessionTile(
-                                session: session,
-                                onTap: () {
-                                  ref
-                                      .read(privateSessionsProvider.notifier)
-                                      .markRead(session.user.userId);
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => ChatPage(
-                                        peerUserId: session.user.userId,
-                                        peerName: session.user.nickname,
-                                        peerAvatar: session.user.avatarUrl,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
-                ),
-    );
+          ),
+        );
   }
 }
 

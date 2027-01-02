@@ -1046,12 +1046,6 @@ class FlowingAudioService extends BaseAudioHandler
         }
       }
 
-      if (local == null &&
-          resolved.localFilePath != null &&
-          resolved.songId <= 0) {
-        throw const ApiException(code: -404, message: '本地文件不存在，可能已被删除');
-      }
-
       if (local == null) {
         final playable = await _playableFor(resolved);
         if (token != _loadToken) return;
@@ -1323,10 +1317,9 @@ class FlowingAudioService extends BaseAudioHandler
     await _loadCurrent(autoplay: wasPlaying, initialPosition: position);
   }
 
-  /// Validates that the entry at [index] carries a playable song id.
+  /// Validates that the entry at [index] carries a playable NetEase song id.
   Future<int> _resolveIndexIfNeeded(int index) async {
     if (index < 0 || index >= _queue.length) return index;
-    if (_queue[index].localFilePath != null) return index;
     if (_queue[index].songId <= 0) {
       throw const ApiException(code: -400, message: '无效的歌曲');
     }
@@ -1628,7 +1621,7 @@ class FlowingAudioService extends BaseAudioHandler
             for (final item in decoded)
               if (item is Map)
                 MediaTrack.fromJson(item.map((k, v) => MapEntry('$k', v))),
-          ];
+          ]..removeWhere((track) => track.songId <= 0);
         }
       } on FormatException {
         _queue = [];

@@ -1,9 +1,7 @@
 import 'package:flowingpod/core/api/api_exception.dart';
-import 'package:flowingpod/core/models/local_playlist.dart';
 import 'package:flowingpod/core/models/media_track.dart';
 import 'package:flowingpod/core/models/netease_playlist.dart';
 import 'package:flowingpod/core/models/playlist_ref.dart';
-import 'package:flowingpod/state/local_playlists_controller.dart';
 import 'package:flowingpod/state/netease_auth_controller.dart';
 import 'package:flowingpod/state/netease_library_controllers.dart';
 import 'package:flowingpod/state/providers.dart';
@@ -55,8 +53,8 @@ Future<Set<PlaylistSelection>?> showPlaylistPickerSheet(
 /// Limits concurrent playlist writes so large selections stay within rate limits.
 const int _maxConcurrentWrites = 4;
 
-/// Applies the picker result: adds to newly checked playlists, removes the
-/// track from local playlists that were unchecked, then reports failures.
+/// Applies the picker result: adds to newly checked NetEase playlists, removes
+/// the tracks from unchecked ones, then reports failures.
 Future<String?> applyPlaylistSelections(
   WidgetRef ref,
   List<MediaTrack> tracks,
@@ -64,22 +62,6 @@ Future<String?> applyPlaylistSelections(
   Set<PlaylistSelection> initial = const {},
 }) async {
   try {
-    final localPlaylists = ref.read(localPlaylistsProvider);
-    for (final playlist in localPlaylists) {
-      final selection = PlaylistSelection(PlaylistSource.local, playlist.id);
-      final wasSelected = initial.contains(selection);
-      final isSelected = selected.contains(selection);
-      if (isSelected && !wasSelected) {
-        await ref
-            .read(localPlaylistsProvider.notifier)
-            .addTracks(playlist.id, tracks);
-      } else if (!isSelected && wasSelected) {
-        await ref
-            .read(localPlaylistsProvider.notifier)
-            .removeTracks(playlist.id, tracks);
-      }
-    }
-
     final neteaseToAdd = {
       for (final selection in selected)
         if (selection.source == PlaylistSource.netease &&
@@ -194,7 +176,6 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
     final neteaseLoggedIn = ref.watch(
       neteaseAuthProvider.select((state) => state.isLoggedIn),
     );
-    final showNetease = neteaseLoggedIn;
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.72,
@@ -206,12 +187,11 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
           Expanded(
             child: ListView(
               children: [
-                _sectionTitle(context, '本地歌单'),
-                _localPlaylists(),
-                if (showNetease) ...[
+                if (neteaseLoggedIn) ...[
                   _sectionTitle(context, '网易云音乐'),
                   _neteasePlaylists(),
-                ],
+                ] else
+                  const _EmptyRow(message: '登录网易云账号后可将歌曲添加到歌单'),
               ],
             ),
           ),
@@ -257,38 +237,6 @@ class _PlaylistPickerSheetState extends ConsumerState<_PlaylistPickerSheet> {
       style: Theme.of(context).textTheme.labelLarge
           ?.copyWith(color: Theme.of(context).colorScheme.primary),
     ),
-  );
-
-  Widget _localPlaylists() {
-    final playlists = ref.watch(localPlaylistsProvider);
-    return Column(
-      children: [
-        for (final playlist in playlists)
-          if (_show(playlist.id, PlaylistSource.local))
-            _tile(
-              playlist: playlist,
-              checked: _selected.contains(
-                PlaylistSelection(PlaylistSource.local, playlist.id),
-              ),
-              onChanged: () =>
-                  _toggle(PlaylistSelection(PlaylistSource.local, playlist.id)),
-            ),
-      ],
-    );
-  }
-
-  Widget _tile({
-    required LocalPlaylist playlist,
-    required bool checked,
-    required VoidCallback onChanged,
-  }) => ListTile(
-    leading: playlist.isLiked
-        ? const Icon(Icons.favorite_rounded)
-        : const Icon(Icons.queue_music_rounded),
-    title: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-    subtitle: Text('${playlist.tracks.length} 首'),
-    trailing: Checkbox(value: checked, onChanged: (_) => onChanged()),
-    onTap: onChanged,
   );
 
   Widget _neteasePlaylists() {
